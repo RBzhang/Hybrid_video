@@ -13,7 +13,9 @@ cd paper
 latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build main.tex
 ```
 
-输出 `build/main.pdf`。用 `latexmk -c -outdir=build main.tex` 清理辅助文件。编译生成物默认不纳入 Git。引用文献后在主文件末尾启用 IEEEtran BibTeX 两行；[references.bib](references.bib) 仅收录本研究实际引用的条目。
+输出 `build/main.pdf`。用 `latexmk -c -outdir=build main.tex` 清理辅助文件。编译生成物默认不纳入 Git。主文件已启用 IEEEtran BibTeX；[references.bib](references.bib) 仅收录本研究实际引用的条目。
+
+请从 `paper/` 目录运行完整的 `latexmk` 配方，而不是只运行一次 `xelatex main.tex`。目录中的 `.latexmkrc` 已将默认编译器设为 XeLaTeX、输出目录设为 `build/`，因此也可运行 `latexmk main.tex`。本稿已经启用 BibTeX；`latexmk` 会按需执行 XeLaTeX、BibTeX 和后续 XeLaTeX 轮次。引用新文献时，先在 `references.bib` 新增条目，再在正文写 `\cite{条目键}`，然后运行上述配方。首次编译或修改章节、引用后，单次 XeLaTeX 日志中的 `main.out has changed`、`Rerun to get outlines right`、未定义引用等提示表示辅助文件尚未收敛。确认结果时查看 `build/main.log` 和 `build/main.pdf`。
 
 ## 正文与证据索引
 

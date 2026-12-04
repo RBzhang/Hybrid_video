@@ -1,6 +1,6 @@
 % Frame-level paired CIs; conditions are labels, not SNR values.
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.96\columnwidth,height=5.65cm,xlabel={Paired PSNR gain (dB)},xmin=0,xmax=2.8,ymin=-.5,ymax=7.5,ytick={0,1,2,3,4,5,6,7},yticklabels={Wireless,$-70$,$-60$,$-50$,$-40$,$-20$,$-10$,$0$},ylabel={Attenuation label (dB)},grid=major]
+\begin{axis}[paperaxis,width=.92\columnwidth,height=5.65cm,xlabel={Paired PSNR gain (dB)},xmin=0,xmax=2.8,ymin=-.5,ymax=7.5,ytick={0,1,2,3,4,5,6,7},yticklabels={Wireless,$-70$,$-60$,$-50$,$-40$,$-20$,$-10$,$0$},ylabel={Attenuation label (dB)},grid=major]
 \addplot+[methodviolet,only marks,mark=*,error bars/.cd,x dir=both,x explicit] coordinates {
 (2.053,0) +=(.045,0) -=(.047,0)
 (2.382,1) +=(.081,0) -=(.079,0)
