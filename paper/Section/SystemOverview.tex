@@ -18,7 +18,7 @@
 \item \textbf{接收端（SDR 解调与参考辅助重建）}：USRP 接收机以 $5\text{ MSPS}$ 采样率捕获复数基带 IQ 信号。模拟支路经逐档数字中频下变频、$35\text{ kHz}$ 低通滤波、载波频偏补偿、Barker 同步与九级灰度校准后，输出解码图像（BMP）及帧级元数据（JSON）；滤波前的原始 FC32 IQ 亦同步分叉记录以供物理链路辨识。离线重建实验将解码后的模拟非关键帧与理想无误码 GT 关键帧输入两阶段单帧先验及多尺度对齐融合模块。真实数字关键帧的接收输出尚未进入该评估。
 \end{enumerate}
 
-目前，单节点采集--反向散射--接收/播放闭环及五档速率真实模拟链路数据（135,000 帧）已完整归档，理想无误码关键帧下的离线参考重建亦已完成两组实测批次验证；数字关键帧实际射频开关切换时序、真实数字误码下的混合链路性能及系统级功耗占比仍在独立实测推进中。
+已实现模拟采集、反向散射及解码，并完成两批真实模拟接收数据上的离线参考恢复。数字支路可靠性与混合系统的资源收益作为独立待验证问题。
 
 \subsection{系统模型与符号定义}
 \label{subsec:system_model}
@@ -28,7 +28,11 @@
 \widehat{x}_t = f_{\theta}\!\left(y_t^A,\,\mathcal{N}_t^A,\,y_{gL}^D,\,y_{(g+1)L}^D\right),\quad gL<t<(g+1)L,
 \label{eq:generic_gop_reconstruction}
 \end{equation}
-其中 $\mathcal{N}_t^A$ 表示可用的邻近模拟帧。当前离线实验以真值帧 $x_{gL}$ 替代 $y_{gL}^D$，因此式~\eqref{eq:generic_gop_reconstruction} 尚不代表真实数字链路的端到端结果。本文已评测 $L\in\{5,10,20\}$；$L=17$（一帧关键帧加十六帧模拟帧）仅为拟定的系统评估基线，尚无正式恢复结果。使用未来关键帧的双向窗口还需至少等待相应帧到达，其在线延迟须另行实测。
+其中 $\mathcal{N}_t^A$ 表示可用的邻近模拟帧。当前离线实验以真值帧 $x_{gL}$ 替代 $y_{gL}^D$，因此式~\eqref{eq:generic_gop_reconstruction} 尚不代表真实数字链路的端到端结果。本文已评测 $L\in\{5,10,20\}$；$L=17$（一帧关键帧加十六帧模拟帧）仅为拟定的系统评估基线，尚无正式恢复结果。若未来关键帧存在，其到达时间为 $a_{(g+1)L}$，当前模拟帧到达时间为 $a_t$，则该帧的额外参考等待下界为
+\begin{equation}
+W_t=\max(0,a_{(g+1)L}-a_t).
+\end{equation}
+实际交付延迟还包含解码、预对齐、推理及排队，不能以单次网络前向耗时替代。
 
 \begin{figure*}[t]
 \centering
@@ -54,7 +58,7 @@ C_D = \sum_{i=1}^{L} B_{D,\text{base},i} T_{D,\text{base},i} + C_{\text{base,ext
 \subsection{设计目标与资源约束}
 \label{subsec:design_goals_constraints}
 
-在一致的频谱分配与活动占用统计口径下，假设数字关键帧与全数字基线单帧开销及额外控制开销相当，由式~\eqref{eq:gop_resource} 与式~\eqref{eq:digital_baseline_resource} 可知，混合系统取得时频资源占优的必要条件为
+在一致的频谱分配与活动占用统计口径下，假设数字关键帧与全数字基线单帧开销及额外控制开销相当，由式~\eqref{eq:gop_resource} 与式~\eqref{eq:digital_baseline_resource} 可知，在上述简化假设下，混合系统时频乘积低于全数字系统的充要条件为
 \begin{equation}
 B_A T_A < B_D T_D.
 \label{eq:resource_advantage}
@@ -65,5 +69,7 @@ B_A T_A < B_D T_D.
 \item \textbf{真实失败样本纳入}：模拟与数字传输中均可能出现同步失败或重传开销，计算有效吞吐与平均每帧资源时必须计入失败尝试；
 \item \textbf{全链路能量边界}：能量模型 $E_G$ 须按同一测量边界覆盖 DAC、MCU/FPGA、射频开关、图像传感器及空闲态功耗，不能预先假定模拟路径在所有工作占空比下必然省电。
 \end{enumerate}
+
+
 
 \drafttodo{待数字关键帧真实无线物理层实测与全数字基线日志归档后，填入对应的实测 $T_D$、$B_D$、$T_{\text{extra}}$ 及匹配全数字对比参数边界。}

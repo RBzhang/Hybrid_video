@@ -5,7 +5,7 @@
 \subsection{变容二极管模拟反射调制}
 \label{subsec:varactor_modulation}
 
-为在受限单节点上实现连续灰度像素的无载波发送，系统射频前端采用外部连续波（CW）激励下的混合反向散射架构：数字关键帧通过数字阻抗切换路径发送，而模拟非关键帧则由数模转换器（DAC）输出灰度控制电压 $V(t)$，直接驱动变容二极管（SMV2201-040LF）及其匹配与偏置网络，连续改变天线的等效负载阻抗 $Z(V)$。对于参考阻抗 $Z_0$，节点端的复反射系数可表示为
+为在受限单节点上实现连续灰度像素的无源射频调制，系统射频前端采用外部连续波（CW）激励下的混合反向散射架构：数字关键帧通过数字阻抗切换路径发送，而模拟非关键帧则由数模转换器（DAC）输出灰度控制电压 $V(t)$，直接驱动变容二极管（SMV2201-040LF）及其匹配与偏置网络，连续改变天线的等效负载阻抗 $Z(V)$。对于参考阻抗 $Z_0$，节点端的复反射系数可表示为
 \begin{equation}
 \Gamma(V) = \frac{Z(V) - Z_0}{Z(V) + Z_0} = |\Gamma(V)| \exp\!\big(j\phi(V)\big),
 \label{eq:gamma_varactor}
@@ -45,19 +45,49 @@ ADG902 串联移频，$20\text{ MHz}$ & 不足 $10^\circ$ \\
 \Gamma_{\text{in}} = S_{11} + \frac{S_{12} S_{21} \Gamma}{1 - S_{22} \Gamma},
 \label{eq:twoport_coupling}
 \end{equation}
-其中 $S_{ij}$ 为前置开关网络的散射参数，$\Gamma$ 为后级调相网络反射系数。由式~\eqref{eq:twoport_coupling} 可知，非理想隔离、端口失配与双向传输损耗会对 $\Gamma$ 施加非线性莫比乌斯变换，从而收缩最终输入反射系数 $\Gamma_{\text{in}}$ 的复平面轨迹跨度。需要强调的是，高速周期开关本质上属于时变网络，实际接收相位同时受路径泄漏、传播信道、阻抗时变与多次反射影响，因此式~\eqref{eq:twoport_coupling} 仅作为定性机理假设，而非唯一因果归因。
+其中 $S_{ij}$ 为前置开关网络的散射参数，$\Gamma$ 为后级调相网络反射系数。由式~\eqref{eq:twoport_coupling} 可知，非理想隔离、端口失配与双向传输损耗会对 $\Gamma$ 施加非线性莫比乌斯变换，从而改变最终输入反射系数的复平面轨迹与相位灵敏度；该变换本身并不保证相位跨度收缩。需要强调的是，高速周期开关本质上属于时变网络，实际接收相位同时受路径泄漏、传播信道、阻抗时变与多次反射影响，因此式~\eqref{eq:twoport_coupling} 仅作为定性机理假设，而非唯一因果归因。
+
+为将静态反射模型与实际移频联系起来，定义开关状态 $b\in\{0,1\}$ 下的散射参数 $S_{ij}^{(b)}$，并以 $\Gamma_b(V)$ 表示由式~\eqref{eq:twoport_coupling} 计算的对应输入反射系数。在固定状态且 $\Gamma_b\ne0$ 的条件下，相位灵敏度满足
+\begin{align}
+\frac{\partial\Gamma_b}{\partial V}
+&=\frac{S_{12}^{(b)}S_{21}^{(b)}}{(1-S_{22}^{(b)}\Gamma_a)^2}
+\frac{\partial\Gamma_a}{\partial V},\\
+\frac{\partial\arg\Gamma_b}{\partial V}
+&=\operatorname{Im}\left\{\frac{1}{\Gamma_b}
+\frac{\partial\Gamma_b}{\partial V}\right\}.
+\end{align}
+因此，端口反射项和负载相互作用可改变相位灵敏度，具体方向取决于复数参数。设周期切换函数 $u(t)\in\{0,1\}$ 的周期为 $T_s=1/f_{\rm shift}$、占空比为 $d$，高电平位于 $[0,dT_s)$。在灰度电压相对切换缓变、忽略开关瞬态的准静态近似下，
+\begin{align}
+\Gamma_{\rm ser}(t,V)&=\Gamma_0(V)
++u(t)[\Gamma_1(V)-\Gamma_0(V)],\\
+c_m&=\frac{1}{T_s}\int_0^{T_s}u(t)e^{-j2\pi mt/T_s}\,dt\\
+&=e^{-j\pi md}\frac{\sin(\pi md)}{\pi m},\quad m\ne0.
+\end{align}
+第 $m$ 阶非零侧带系数为
+\begin{equation}
+a_m^{\rm ser}(V)=c_m[\Gamma_1(V)-\Gamma_0(V)].
+\label{eq:serial_sideband}
+\end{equation}
+接收侧带相位由两个状态的复反射差决定，未必保留单独调相负载的相位变化。该结果为历史压缩现象提供可检验的机制解释，而非对压缩程度的数值预测；实测两状态 S 参数与瞬态响应仍是建立定量模型的必要条件。
 
 \subsection{基于环形器的功能分离结构}
 \label{subsec:circulator_separation}
 
 为解除移频开关与模拟调相负载之间的直接射频端口耦合，本系统引入三端口环形器，将“连续相位调制”与“周期性开关移频”安排在各自独立的反射路径上。具体而言，定义环形器三端口为：端口 P1 连接天线（负责入射 CW 接收与已调信号回传），端口 P2 连接变容二极管模拟调相反射负载，端口 P3 连接周期性开关移频反射负载，信号沿 $\text{P1}\rightarrow\text{P2}\rightarrow\text{P3}\rightarrow\text{P1}$ 单向环流传播。
 
-在理想单向传输、端口匹配良好且忽略多次往返反射的条件下，记 P2 处调相反射系数为 $\Gamma_a(V(t))$，P3 处周期开关反射波形的第 $m$ 次傅里叶展开系数为 $c_m$，则经 P1 返回天线的第 $m$ 阶移频侧带复包络可近似表示为
+在理想单向传输、端口匹配良好且忽略多次往返反射的条件下，记 P2 处调相反射系数为 $\Gamma_a(V(t))$，P3 处周期开关反射波形的第 $m$ 次傅里叶展开系数为 $c_m$，则经 P1 返回天线的第 $m$ 阶移频侧带的复解析信号可近似表示为
 \begin{equation}
 r_m(t) \propto K\, c_m\, \Gamma_a\!\big(V(t)\big) \exp\!\big[j 2\pi (f_c + m f_{\text{shift}}) t\big],
 \label{eq:circulator_sideband}
 \end{equation}
 其中 $K$ 为链路复增益系数，$f_c$ 为激励载波频率，$f_{\text{shift}}$ 为射频开关移频频率。由于调相与移频处于级联单向环路的不同端口，若开关侧带系数 $c_m$ 不随灰度控制电压 $V(t)$ 发生显著变化，则目标侧带 $r_m(t)$ 的复包络能够完整保留 $\Gamma_a(V(t))$ 的调相轨迹。
+
+与式~\eqref{eq:serial_sideband} 相比，理想分离结构的侧带系数为 $a_m^{\rm circ}(V)=K_m c_m\Gamma_a(V)$。当 $K_m c_m$ 为非零且不依赖灰度电压的复常数时，有
+\begin{equation}
+\frac{\partial\arg a_m^{\rm circ}}{\partial V}
+=\frac{\partial\arg\Gamma_a}{\partial V}.
+\end{equation}
+这表明幅度缩放与固定相位旋转不改变连续调相跨度。有限隔离、插损、非理想反射及动态记忆会使真实系统偏离该理想关系。
 
 历史对照测试验证了该结构的有效性（如图~\ref{fig:rf_topology} 所示）：在 $20\text{ MHz}$ 移频条件下，采用三端口环形器分离反射功能后，观测到的调相跨度基本恢复至无移频基线水平，未见串联结构中的剧烈压缩（注：该历史测试仅记录了恢复趋势而未归档精确数值，且静态相位跨度的恢复并不等同于环形器无插损、具备完美隔离度或拥有无限动态带宽，端到端动态带宽受限与像素间干扰特性将在第~\ref{sec:linkcharacterization} 节详述）。
 
