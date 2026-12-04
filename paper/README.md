@@ -1,6 +1,6 @@
 # TMC 中文论文工作稿
 
-基于用户提供的 XeLaTeX / IEEEtran journal 双栏中文模板，入口改为 [main.tex](main.tex)，正文按章节拆分，暂不代写论文。题目、作者、摘要均可编辑。本目录是正式写作入口；[研究主文档](../docs/Research_Draft.md) 继续作为研究记录和证据索引，不替换。
+基于用户提供的 XeLaTeX / IEEEtran journal 双栏中文模板，入口改为 [main.tex](main.tex)，正文按章节拆分，暂不代写论文。题目、作者、摘要均可编辑。本目录是正式写作入口；[研究主文档](../docs/system/Research_Draft.md) 继续作为研究记录和证据索引，不替换。
 
 ## 编译
 
@@ -19,12 +19,12 @@ latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-e
 
 | 正文 | 主要写作依据 |
 |---|---|
-| [引言](Section/Introduction.tex) | [研究主文档](../docs/Research_Draft.md)，先定问题、挑战与贡献 |
-| [系统概述](Section/SystemOverview.tex) | [研究主文档](../docs/Research_Draft.md)，采用通用 GOP 长度变量 |
-| [射频硬件](Section/HardwareDesign.tex) | [电路设计](../docs/Backscatter_Hardware.md)，区分历史测试和当前批次 |
-| [模拟协议](Section/AnalogProtocol.tex) | [接收协议与实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)、[频率计划](../docs/frequency_synthesis_local_feedback_design.md) |
+| [引言](Section/Introduction.tex) | [研究主文档](../docs/system/Research_Draft.md)，先定问题、挑战与贡献 |
+| [系统概述](Section/SystemOverview.tex) | [研究主文档](../docs/system/Research_Draft.md)，采用通用 GOP 长度变量 |
+| [射频硬件](Section/HardwareDesign.tex) | [电路设计](../docs/hardware/Backscatter_Hardware.md)，区分历史测试和当前批次 |
+| [模拟协议](Section/AnalogProtocol.tex) | [接收协议与实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)、[频率计划](../docs/hardware/frequency_synthesis_local_feedback_design.md) |
 | [链路特性](Section/LinkCharacterization.tex) | [Stage 1](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_DATA_ANALYSIS_REPORT.md)、[Stage 2](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE2_REPORT.md)、[Stage 3](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE3_REPORT.md)、[Stage 4](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE4_REPORT.md)、[Stage 5](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md) |
-| [视频重建](Section/Reconstruction.tex) | [五档模拟恢复核查](../docs/Analog_Restoration_Results.md)、[八条件恢复核查](../docs/Restoration_Results.md) |
+| [视频重建](Section/Reconstruction.tex) | [五档模拟恢复核查](../docs/evaluation/Analog_Restoration_Results.md)、[八条件恢复核查](../docs/evaluation/Restoration_Results.md) |
 | [实验评估](Section/Evaluation.tex) | 上述两组恢复报告及 [真实数据指南](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVED_DATA_GUIDE.md) |
 | [相关工作与讨论](Section/RelatedWorks.tex) | 待开展文献核验并整理 BibTeX |
 | [结论](Section/Conclusion.tex) | 完成正文后凝练已验证贡献 |

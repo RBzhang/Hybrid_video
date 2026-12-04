@@ -12,7 +12,7 @@
 
 约 400 MHz 下的静态 VNA S11 偏置扫描，以及无移频的实际收发均给出约 40° 相位跨度。原串联频移结构造成显著压缩，说明必须关注时变移频网络与调相负载的相互作用。
 
-![图：串联结构与环形器优化结构](figures/fig09_backscatter_topology.svg)
+![图：串联结构与环形器优化结构](../figures/hardware/fig09_backscatter_topology.svg)
 
 *功能级示意，非引脚级原理图。P1 天线、P2 调相反射负载、P3 反射式移频负载为讨论中的端口定义；方向 P1→P2→P3→P1，实际装配以实物为准。*
 
@@ -38,7 +38,7 @@
 
 `rₘ(t) ∝ K cₘ Γa(V(t)) exp[j2π(fc + m fshift)t]`。
 
-若 cₘ 不随灰度显著变化，侧带复包络可以保留调相轨迹。20 MHz 的恢复记录支持该设计方向，但不证明环形器无损、完美隔离、镜像抑制或整体功耗优势。保持现有硬件，不因文档更新要求重新制作 PCB。静态相位范围恢复不等同于动态带宽无限；当前剩余 ISI 和非对称动态响应见 [实测链路表征](Research_Draft.md#3-真实模拟链路数据与结果)。
+若 cₘ 不随灰度显著变化，侧带复包络可以保留调相轨迹。20 MHz 的恢复记录支持该设计方向，但不证明环形器无损、完美隔离、镜像抑制或整体功耗优势。保持现有硬件，不因文档更新要求重新制作 PCB。静态相位范围恢复不等同于动态带宽无限；当前剩余 ISI 和非对称动态响应见 [实测链路表征](../system/Research_Draft.md#3-真实模拟链路数据与结果)。
 
 ## 4. 当前频率计划与控制
 
@@ -54,4 +54,4 @@
 
 原始 VNA 扫描、完整 PCB 原理图、逐批开关时钟/偏置记录、插损隔离度及功耗未完整归档。现有示意图不用于直接制板。后续优先补齐已有记录，不强制新增大规模采集。
 
-[返回系统研究稿](Research_Draft.md) · [接收机实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md) · [Stage 5 实测模型](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md)
+[返回系统研究稿](../system/Research_Draft.md) · [接收机实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md) · [Stage 5 实测模型](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md)

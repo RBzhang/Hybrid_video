@@ -1,6 +1,6 @@
 # main 分支：320×180 实测数据恢复核查
 
-**核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](Research_Draft.md)，不修改训练仓库。第二组五档真实模拟数据及独立模型见 [feat/analog-v3 核查](Analog_Restoration_Results.md)。
+**核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](../system/Research_Draft.md)，不修改训练仓库。第二组五档真实模拟数据及独立模型见 [feat/analog-v3 核查](Analog_Restoration_Results.md)。
 
 ## 1 数据、任务与当前系统的关系
 
@@ -10,7 +10,7 @@
 
 ## 2 网络及机制
 
-![图5：window v3 参考辅助恢复](figures/fig12_window_v3.svg)
+![图5：window v3 参考辅助恢复](../figures/reconstruction/fig12_window_v3.svg)
 
 单帧 NAFNet (1.67 M) 先修复当前帧及邻居，Key 保留 GT；用修复目标与各参考估计 Farneback 光流并预对齐，v3 将当前接收帧与单帧先验联合编码、六个参考共享编码，在 1/4、1/2、1/1 尺度做残差对齐、基于相似度/分歧/方差/光度一致性与元数据的逐像素 softmax 门控及融合，预测相对接收帧的残差。来源：[结构代码](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/window_models_v3.py)、[预对齐缓存](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/build_warped_reference_cache.py)、[v3 方法](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/WINDOW_V3_PREALIGNED_2026-11-28.md)。预对齐脚本默认 flow-scale=0.5，实际缓存配置以本地记录为准；每条件预对齐缓存约 8.7 GiB。不是仅一个网络的一次前向。
 
@@ -27,7 +27,7 @@
 | −70 dB | 14.923 | 23.132 | 25.514 | +2.382 | [2.303, 2.463] | 92.7% | 0.7896 | 0.3% | 6.3% |
 | wireless | 20.042 | 28.413 | 30.466 | +2.053 | [2.006, 2.098] | 97.9% | 0.9167 | 12.6% | 80.5% |
 
-![图6：最终恢复 PSNR 与相对 NAFNet 增益](figures/fig13_window_v3_results.svg)
+![图6：最终恢复 PSNR 与相对 NAFNet 增益](../figures/reconstruction/fig13_window_v3_results.svg)
 
 八条件等权平均配对增益 +1.845 dB，范围 +1.441～+2.422 dB。八份配对 JSON 与八份最终 test_best.json 的模型均值、帧数一致；配对脚本按 (sequence_id, frame) 连接，5,000 次逐帧重采样，CI 均为正、逐帧胜率 92.7–99.8%。帧间相关性未纳入该 CI，论文宜再按 27 个测试序列做 cluster bootstrap。Tier A/B/C 是仓库定义的逐帧联合 PSNR/SSIM 门槛（35/0.98、30/0.95、25/0.90），不是主观无损或通用应用验收标准。Tier A 最高仅 4.8%，重损伤下 Tier C 仅 56.6%/6.3%；不声称所有场景可用。
 

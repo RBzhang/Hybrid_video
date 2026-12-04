@@ -23,4 +23,4 @@
 
 RF 结构采用 [环形器优化](Backscatter_Hardware.md)，保持当前单节点方案。具体频移时钟来源、器件型号、实际每批频率、上/下侧带、谐波、插损及功耗应以实物与记录为准。本地数字时钟计数只能验证时钟存在，不代表天线实际发射侧带；需要 RF/SDR 测量才能确认。现阶段不强制实现新的本地频率闭环、不引入旧倍频方案、不重新制板。
 
-[返回总体设计](Research_Draft.md) · [实际接收机与 IF](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)
+[返回总体设计](../system/Research_Draft.md) · [实际接收机与 IF](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)

@@ -8,7 +8,7 @@
 
 网络沿用预对齐与三级融合，新增速率/版式五通道（速率、行列、组号、奇偶行）、12维元数据 FiLM、参考类型感知门控、HF-L1；Key 与 prior 比光度一致性，邻居与 noisy 比。初始 AnalogNAFNet 1.68M、AnalogWindowV3 2.84M，四参考（t±1 和两 Key）；增强版 24k 先验加 FFT 幅度损失，六参考（t±1/±2、两 Key），融合 12k + 4k SSIM 微调。五速率共享一套模型；逐率微调专家为可选对照。没有使用原始 IQ 或逐帧解码 JSON 作为模型输入。
 
-![图7：两组实测数据及模拟 v2 恢复结果](figures/fig14_analog_restoration.svg)
+![图7：两组实测数据及模拟 v2 恢复结果](../figures/reconstruction/fig14_analog_restoration.svg)
 
 ## 初始 GOP5，12k 先验 + 12k 四参考融合
 

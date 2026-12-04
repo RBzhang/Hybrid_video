@@ -2,19 +2,31 @@
 
 **当前版本 v2.2（2026-12-04）：** 单节点采集—反向散射—接收/播放闭环已实现，环形器结构改善移频时的相位范围压缩；五档真实模拟 v2 数据与分析已归档。取消多节点设想，聚焦单节点电路、模拟链路、数字关键帧和混合恢复。两个分支均已完成实测接收数据的理想 Key 离线恢复：main 八条件 +1.44～+2.42 dB；feat/analog-v3 五档 GOP5 +4.074 dB（对各自 NAFNet 先验）；数字 Key 的完整无线性能、资源和能量优势仍待量化。
 
-![单节点系统架构](docs/figures/fig01_hybrid_video_node.svg)
+![单节点系统架构](docs/figures/system/fig01_hybrid_video_node.svg)
 
 | 文档 | 内容 |
 |---|---|
+| [研究资料目录](docs/README.md) | 系统、硬件、实验评估与研究图表分层索引 |
+| [实验依据与指标](docs/evaluation/README.md) | 两组实验核查、CSV 汇总及上游固定证据 |
 | [TMC 中文 LaTeX 论文工程](paper/README.md) | 正式写作入口，IEEEtran journal 双栏、XeLaTeX、章节骨架和实验溯源 |
-| [研究主文档](docs/Research_Draft.md) | 研究动机、当前系统、GOP17、真实测量、最新恢复结果和实验路线 |
-| [HTML 版研究稿](docs/Research_Draft.html) | 与 Markdown 同步，图片相对路径 |
-| [Backscatter 电路设计](docs/Backscatter_Hardware.md) | 原串联结构、ADG901 对照、环形器优化、证据边界 |
-| [单节点频率计划](docs/frequency_synthesis_local_feedback_design.md) | 硬件 RF 移频、数字 IF、像素率、接收采样率 |
-| [main 分支恢复核查](docs/Restoration_Results.md) | window v3、八条件最终指标、协议修正、鲁棒性与复现边界 |
-| [模拟 v2 恢复核查](docs/Analog_Restoration_Results.md) | 五档 320×240、AnalogWindowV3、GOP5/10/20、负结果及缓存核查 |
+| [研究主文档](docs/system/Research_Draft.md) | 研究动机、当前系统、GOP17、真实测量、最新恢复结果和实验路线 |
+| [HTML 版研究稿](docs/system/Research_Draft.html) | 与 Markdown 同步，图片相对路径 |
+| [Backscatter 电路设计](docs/hardware/Backscatter_Hardware.md) | 原串联结构、ADG901 对照、环形器优化、证据边界 |
+| [单节点频率计划](docs/hardware/frequency_synthesis_local_feedback_design.md) | 硬件 RF 移频、数字 IF、像素率、接收采样率 |
+| [main 分支恢复核查](docs/evaluation/Restoration_Results.md) | window v3、八条件最终指标、协议修正、鲁棒性与复现边界 |
+| [模拟 v2 恢复核查](docs/evaluation/Analog_Restoration_Results.md) | 五档 320×240、AnalogWindowV3、GOP5/10/20、负结果及缓存核查 |
 | [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/README.md) | 与 main 独立的实测数据/模型 |
 | [main 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md) | 320×180、GOP10、理想 Key；独立于当前五档实验 |
 | [真实模拟链路分析仓库](https://github.com/RBzhang/hybrid_receive/tree/03732398b6572008e4c1e0dc5b243fcd4def0e54) | 接收机、协议、135,000 帧、75 IQ、Stage 1–5 结果 |
 
 旧版多节点预算、10 MHz 倍频/VCO 候选及 GOP10 离线实验的历史原稿可通过 [旧提交](https://github.com/RBzhang/Hybrid_video/tree/384e9b13638520a55d94c8b872e6e9be3e32030a) 查看；旧离线数值以修正后的主结果为准。未重新计算原始实测数据或修改硬件/接收机。
+
+## 项目结构
+
+- `paper/`：正式中文 TMC LaTeX 工作稿、章节与投稿图表。
+- `docs/system/`：总体研究稿（Markdown / HTML）。
+- `docs/hardware/`：电路设计与频率计划。
+- `docs/evaluation/`：实验核查及 `data/` 汇总指标。
+- `docs/figures/`：按系统、硬件、链路、重建与历史资料分类的研究图源。
+
+原始分析与训练代码由上游仓库维护；正式论文与研究记录分开维护。

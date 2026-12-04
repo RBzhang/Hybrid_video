@@ -10,7 +10,7 @@
 
 **核心问题：** 在低功耗单节点的视频传输中，如何通过可用的模拟灰度反射调制、稀疏数字关键帧及接收端恢复，在给定画质、帧率与可靠性约束下改善传输资源使用？
 
-![图1：单节点系统架构](figures/fig01_hybrid_video_node.svg)
+![图1：单节点系统架构](../figures/system/fig01_hybrid_video_node.svg)
 
 *图1：单节点功能架构。模拟 v2 实测链路与数字 Key / 恢复研究分开标注；数字与模拟实际 RF 频带、切换时序及联合性能以未来测量为准。*
 
@@ -39,9 +39,9 @@
 
 ### 2.1 Backscatter 电路演进
 
-详见 [单节点硬件设计](Backscatter_Hardware.md)，其历史数据来自 [分析仓库硬件记录](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/BACKSCATTER_HARDWARE.md)。
+详见 [单节点硬件设计](../hardware/Backscatter_Hardware.md)，其历史数据来自 [分析仓库硬件记录](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/BACKSCATTER_HARDWARE.md)。
 
-![图2：原串联与优化后的射频结构](figures/fig09_backscatter_topology.svg)
+![图2：原串联与优化后的射频结构](../figures/hardware/fig09_backscatter_topology.svg)
 
 | 对照条件 | 相位跨度 |
 |---|---:|
@@ -67,13 +67,13 @@ USRP TX 支路仅产生 CW；外部调制端发送灰度数据。RX 为 5 MSPS �
 | 400 | 200 | 0.250 | 4 |
 | 500 | 250 | 0.200 | 5 |
 
-硬件 RF 移频、数字 IF 与像素率不应混淆；[频率计划](frequency_synthesis_local_feedback_design.md) 已更新为当前单节点口径。旧 8 kHz/65-tap FIR、25.6 kSPS DAC 抽取仅是离线设计候选，未证实在本批硬件启用；不以该候选替代当前真实链路。
+硬件 RF 移频、数字 IF 与像素率不应混淆；[频率计划](../hardware/frequency_synthesis_local_feedback_design.md) 已更新为当前单节点口径。旧 8 kHz/65-tap FIR、25.6 kSPS DAC 抽取仅是离线设计候选，未证实在本批硬件启用；不以该候选替代当前真实链路。
 
 ### 2.3 GOP 与单节点资源评价
 
 GOP17 评估基线为一张数字 Key 和 16 张模拟帧。若每组串行发送，完整组时长为 `T_G = T_D + 16 T_A + T_extra`，平均名义输出帧率为 `17/T_G`（不计失败）。其中 T_A 取完整模拟帧时间；T_D 为实际数字码流及协议的发送时间，T_extra 为额外切换、保护、重传等不重复计算的时间。若采用不同调度，需按实际日志计算。
 
-![图3：GOP17 与资源评价](figures/fig10_gop_resource.svg)
+![图3：GOP17 与资源评价](../figures/system/fig10_gop_resource.svg)
 
 定义在一致的占用/分配口径下每组资源 `C_H = B_D T_D + 16 B_A T_A + C_extra`。全数字基线为 `C_D = 17 B_D,base T_D,base + C_base,extra`（实际每帧可不同，应求和）。若数字 Key 与基线每帧开销相同且额外开销相同，混合资源优势条件为 `B_A T_A < B_D T_D`。该式是时频乘积而非固定总信道宽度，不保证节省。实际 RF 载波、上下侧带、保护带和持续占用均需计入；预先固定频带分配时还应分别报告分配资源与实际活动资源。
 
@@ -93,7 +93,7 @@ GOP17 评估基线为一张数字 Key 和 16 张模拟帧。若每组串行发�
 | 400 | 19.64 | .439 | .974/.482 | .710 | 18.90 | 3.63 |
 | 500 | 19.17 | .412 | .967/.430 | .677 | 19.86 | 3.05 |
 
-![图4：真实模拟链路画质及信息保留](figures/fig11_measured_link.svg)
+![图4：真实模拟链路画质及信息保留](../figures/link/fig11_measured_link.svg)
 
 *图4：根据固定版本的已发布统计重绘；不是本次重新采集或重新运行分析。*
 
@@ -121,7 +121,7 @@ GOP17 评估基线为一张数字 Key 和 16 张模拟帧。若每组串行发�
 
 ### 4.2 网络及机制
 
-![图5：window v3 参考辅助恢复](figures/fig12_window_v3.svg)
+![图5：window v3 参考辅助恢复](../figures/reconstruction/fig12_window_v3.svg)
 
 单帧 NAFNet (1.67 M) 先修复当前帧及邻居，Key 保留 GT；用修复目标与各参考估计 Farneback 光流并预对齐，v3 将当前接收帧与单帧先验联合编码、六个参考共享编码，在 1/4、1/2、1/1 尺度做残差对齐、基于相似度/分歧/方差/光度一致性与元数据的逐像素 softmax 门控及融合，预测相对接收帧的残差。来源：[结构代码](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/window_models_v3.py)、[预对齐缓存](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/build_warped_reference_cache.py)、[v3 方法](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/WINDOW_V3_PREALIGNED_2026-11-28.md)。预对齐脚本默认 flow-scale=0.5，实际缓存配置以本地记录为准；每条件预对齐缓存约 8.7 GiB。不是仅一个网络的一次前向。
 
@@ -138,7 +138,7 @@ GOP17 评估基线为一张数字 Key 和 16 张模拟帧。若每组串行发�
 | −70 dB | 14.923 | 23.132 | 25.514 | +2.382 | [2.303, 2.463] | 92.7% | 0.7896 | 0.3% | 6.3% |
 | wireless | 20.042 | 28.413 | 30.466 | +2.053 | [2.006, 2.098] | 97.9% | 0.9167 | 12.6% | 80.5% |
 
-![图6：最终恢复 PSNR 与相对 NAFNet 增益](figures/fig13_window_v3_results.svg)
+![图6：最终恢复 PSNR 与相对 NAFNet 增益](../figures/reconstruction/fig13_window_v3_results.svg)
 
 八条件等权平均配对增益 +1.845 dB，范围 +1.441～+2.422 dB。八份配对 JSON 与八份最终 test_best.json 的模型均值、帧数一致；配对脚本按 (sequence_id, frame) 连接，5,000 次逐帧重采样，CI 均为正、逐帧胜率 92.7–99.8%。帧间相关性未纳入该 CI，论文宜再按 27 个测试序列做 cluster bootstrap。Tier A/B/C 是仓库定义的逐帧联合 PSNR/SSIM 门槛（35/0.98、30/0.95、25/0.90），不是主观无损或通用应用验收标准。Tier A 最高仅 4.8%，重损伤下 Tier C 仅 56.6%/6.3%；不声称所有场景可用。
 
@@ -153,7 +153,7 @@ wireless：输入 20.042 → NAFNet 28.413 → v3 30.466 dB，SSIM 0.5290 → 0.
 
 ### 4.5 核查范围及后续衔接
 
-详细 [训练结果核查与证据索引](Restoration_Results.md)。本次核查依据提交的结果 JSON、配对 JSON、配置样例、源码和报告，没有原始训练图像、逐帧 dump、实际缓存及 checkpoint，不能重新执行推理、验证缓存覆盖或重算帧级 CI。尤其修复缓存脚本默认用 clean 初始化整个数组，未写入的非 Key 会保留 GT；需在本机确认每条件 27,000 帧完整覆盖、非 Key 均由老师推理写入并记录哈希，再作最终论文复现。未发现已提交汇总数字矛盾，不等于独立排除所有数据泄漏风险。
+详细 [训练结果核查与证据索引](../evaluation/Restoration_Results.md)。本次核查依据提交的结果 JSON、配对 JSON、配置样例、源码和报告，没有原始训练图像、逐帧 dump、实际缓存及 checkpoint，不能重新执行推理、验证缓存覆盖或重算帧级 CI。尤其修复缓存脚本默认用 clean 初始化整个数组，未写入的非 Key 会保留 GT；需在本机确认每条件 27,000 帧完整覆盖、非 Key 均由老师推理写入并记录哈希，再作最终论文复现。未发现已提交汇总数字矛盾，不等于独立排除所有数据泄漏风险。
 
 main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已在最新五档真实模拟数据上完成训练及测试，见独立专项报告。后续应验证 GOP17、实际数字 Key、未来参考等待与真实联合系统指标，不能声称尚未开展五档恢复训练。
 
@@ -163,7 +163,7 @@ main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已
 
 网络沿用预对齐与三级融合，新增速率/版式五通道（速率、行列、组号、奇偶行）、12维元数据 FiLM、参考类型感知门控、HF-L1；Key 与 prior 比光度一致性，邻居与 noisy 比。初始 AnalogNAFNet 1.68M、AnalogWindowV3 2.84M，四参考（t±1 和两 Key）；增强版 24k 先验加 FFT 幅度损失，六参考（t±1/±2、两 Key），融合 12k + 4k SSIM 微调。五速率共享一套模型；逐率微调专家为可选对照。没有使用原始 IQ 或逐帧解码 JSON 作为模型输入。
 
-![图7：两组实测数据及模拟 v2 恢复结果](figures/fig14_analog_restoration.svg)
+![图7：两组实测数据及模拟 v2 恢复结果](../figures/reconstruction/fig14_analog_restoration.svg)
 
 #### 初始 GOP5，12k 先验 + 12k 四参考融合
 
@@ -209,11 +209,11 @@ main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已
 - 13500份测试场景 JSON 中与10,800个No-Key配对的全局解码特征，对老师恢复增益的速率内线性拟合R²=0.0187，对输入PSNR为0.109。pilot均值与输入PSNR为负相关−0.300，不是“同步越好画质越好”的证据。仅说明这些统计量的线性解释力弱，不能排除逐像素 IQ 或非线性先验价值。
 - self-reference（目标 GT 替代全部参考）为刻意泄漏的 oracle，100/500档34.68/35.39 dB，不能用于实际系统主结果。观察支持参考质量重要，但不证明模型容量或对齐不存在其他瓶颈。
 
-完整指标、源码检查和证据链接见 [模拟 v2 恢复专项核查](Analog_Restoration_Results.md)。
+完整指标、源码检查和证据链接见 [模拟 v2 恢复专项核查](../evaluation/Analog_Restoration_Results.md)。
 
 ## 5. 实验路线与现阶段决策
 
-![图7：单节点验证路线](figures/fig08_validation_roadmap.svg)
+![图7：单节点验证路线](../figures/system/fig08_validation_roadmap.svg)
 
 | 工作 | 证据 / 计划 | 状态 |
 |---|---|---|
@@ -238,4 +238,4 @@ main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已
 
 后续决策围绕单节点硬件记录、数字关键帧真实链路、匹配资源基线及真实混合恢复展开。历史模型与早期预滤波候选在 [v1.2 历史研究稿](https://github.com/RBzhang/Hybrid_video/blob/384e9b13638520a55d94c8b872e6e9be3e32030a/docs/Research_Draft.md) 保留，不属于当前实测参数。
 
-[硬件设计](Backscatter_Hardware.md) · [频率计划](frequency_synthesis_local_feedback_design.md) · [原始实验分析仓库](https://github.com/RBzhang/hybrid_receive)
+[硬件设计](../hardware/Backscatter_Hardware.md) · [频率计划](../hardware/frequency_synthesis_local_feedback_design.md) · [原始实验分析仓库](https://github.com/RBzhang/hybrid_receive)
