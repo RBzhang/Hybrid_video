@@ -6,6 +6,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [TMC 中文 LaTeX 论文工程](paper/README.md) | 正式写作入口，IEEEtran journal 双栏、XeLaTeX、章节骨架和实验溯源 |
 | [研究主文档](docs/Research_Draft.md) | 研究动机、当前系统、GOP17、真实测量、最新恢复结果和实验路线 |
 | [HTML 版研究稿](docs/Research_Draft.html) | 与 Markdown 同步，图片相对路径 |
 | [Backscatter 电路设计](docs/Backscatter_Hardware.md) | 原串联结构、ADG901 对照、环形器优化、证据边界 |

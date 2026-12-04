@@ -1,0 +1,52 @@
+% 中文 IEEE 双栏论文模板（由用户提供的模板适配）。使用 XeLaTeX。
+\RequirePackage[T1]{fontenc}
+\documentclass[letterpaper,journal]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xeCJK}
+\usepackage{hyperref}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{SimSun}{%
+  \setCJKmainfont[BoldFont=Microsoft YaHei,ItalicFont=KaiTi,BoldItalicFont=Microsoft YaHei,SmallCapsFont=SimSun]{SimSun}
+  \setCJKsansfont{Microsoft YaHei}\setCJKmonofont{SimSun}
+}{%
+  \setCJKmainfont[BoldFont=Noto Serif CJK SC Bold,AutoFakeSlant=true]{Noto Serif CJK SC}
+  \setCJKsansfont{Noto Sans CJK SC}\setCJKmonofont{Noto Sans Mono CJK SC}
+}
+\graphicspath{{Figures/}}
+\hypersetup{hidelinks}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\IEEEkeywordsname}{关键词}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\newcommand{\drafttodo}[1]{\par\noindent\textit{（待撰写：#1）}\par}
+
+\begin{document}
+\title{面向视频通信的混合数字--模拟反向散射系统设计与参考辅助重建}
+\author{作者待定}
+\markboth{IEEE Transactions on Mobile Computing（中文工作稿）}{混合数字--模拟反向散射视频通信}
+\maketitle
+\begin{abstract}
+\drafttodo{研究动机、关键挑战、系统设计、实测结果与适用边界。}
+\end{abstract}
+\begin{IEEEkeywords}
+反向散射通信，混合数字--模拟传输，视频通信，关键帧，视频恢复
+\end{IEEEkeywords}
+
+\input{Section/Introduction}
+\input{Section/SystemOverview}
+\input{Section/HardwareDesign}
+\input{Section/AnalogProtocol}
+\input{Section/LinkCharacterization}
+\input{Section/Reconstruction}
+\input{Section/Evaluation}
+\input{Section/RelatedWorks}
+\input{Section/Conclusion}
+
+% 正式引用就绪后启用以下两行，并使用 \cite{}。
+% \bibliographystyle{IEEEtran}
+% \bibliography{references}
+\end{document}
