@@ -1,0 +1,15 @@
+% General illustrative schedule; widths are not measured durations.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\foreach \x/\lab in {0/$K_g$,2.6/$Y_1$,4.3/$Y_2$,6.0/$\cdots$,7.7/$Y_{L-1}$,9.4/$K_{g+1}$}{
+\pgfmathparse{\x==0 || \x==9.4}
+\ifdim\pgfmathresult pt>0pt
+\node[paperkey,minimum width=1.45cm] at (\x,0){\lab};
+\else
+\node[paperanalog,minimum width=1.4cm] at (\x,0){\lab};
+\fi}
+\draw[|-|,line width=.6pt] (-.78,-.72)--node[below]{$T_G=T_D+(L-1)T_A+T_{\rm extra}$}(8.46,-.72);
+\draw[paperarrow,keyblue] (0,.55) to[bend left=25] (4.3,.55);
+\draw[paperarrow,keyblue] (9.4,.55) to[bend right=25] (4.3,.55);
+\node at (4.7,1.30) {Bidirectional reference window};
+\draw[paperarrow] (10.25,0)--(11.1,0) node[right]{Time};
+\end{tikzpicture}

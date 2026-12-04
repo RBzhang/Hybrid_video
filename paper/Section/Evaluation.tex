@@ -22,8 +22,8 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{fig14_analog_restoration.pdf}
-\caption{主实验 $320\times 240$ 真实模拟 v2 数据集上五档像素速率的恢复趋势：包含原始接收输入、12k 单帧 NAFNet 先验以及 GOP5/GOP10/GOP20 口径下的 \texttt{AnalogWindowV3} 性能（各 GOP 按各自非关键帧测试集统计，配对增益另基于公共帧子集计算）。}
+\input{Figures/gop5_performance.tex}
+\caption{GOP5 同一测试子集上的原始、12k 单帧先验与四参考融合结果。右图为相对匹配先验的逐帧配对增益及帧级 bootstrap 95\% CI（非场景级 CI）。}
 \label{fig:analog_v3_results}
 \end{figure*}
 
@@ -58,6 +58,12 @@
 
 \subsection{关键帧密度与画质权衡}
 \label{subsec:gop_density_tradeoff}
+\begin{figure}[t]
+\centering
+\input{Figures/gop_tradeoff.tex}
+\caption{相同 GOP10 无遮挡+SSIM 权重在 GOP5/10/20 上的交叉评估。各 GOP 的非关键帧集合不同，曲线为描述性趋势。}
+\label{fig:gop_tradeoff}
+\end{figure}
 
 \begin{table}[t]
 \centering
@@ -91,12 +97,12 @@
 \subsection{不同衰减条件下的恢复性能}
 \label{subsec:attenuation_perf}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{fig13_window_v3_results.pdf}
-\caption{补充验证批次（$320\times 180$ MetaIoT 八衰减条件，GOP10）下 \texttt{Window v3} 与单帧 NAFNet 及原始输入的 PSNR 对比。}
+\input{Figures/eight_condition_gain.tex}
+\caption{八条件独立训练模型相对匹配单帧先验的逐帧配对 PSNR 增益及帧级 95\% CI；衰减标签不等同于 SNR。}
 \label{fig:window_v3_results}
-\end{figure*}
+\end{figure}
 
 \begin{table*}[t]
 \centering
@@ -128,6 +134,12 @@ $-70\text{ dB}$ & 14.923 & 23.132 & 25.514 & +2.382 & [2.303, 2.463] & 92.7\% & 
 
 \subsection{消融与鲁棒性分析}
 \label{subsec:ablation_robustness}
+\begin{figure*}[t]
+\centering
+\input{Figures/reference_diagnostics.tex}
+\caption{500 kSPS 的两种参考诊断。(a) GOP17 的关键帧重复、直接高低频融合和全局平移融合；(b) GOP5 固定权重的邻居、Key 或全部参考替换。两图使用不同测试子集，不作跨面板的绝对 PSNR 比较。}
+\label{fig:reference_diagnostics}
+\end{figure*}
 
 为拆解系统增益来源并验证模型边界，本节报告参考替换压力测试、负结果消融及统计先验诊断：
 \begin{enumerate}

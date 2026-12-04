@@ -1,0 +1,12 @@
+% Fixed-weight replacement and Stage 2 heuristic, distinct experiments.
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=.46\textwidth,height=4.8cm,ymin=0,ymax=28,ylabel={PSNR (dB)},symbolic x coords={Raw,Repeat,Direct,Shift},xtick=data,title={(a) GOP17 heuristic},ybar,bar width=12pt,nodes near coords,nodes near coords style={font=\scriptsize}]
+\addplot[fill=rawgray!40,draw=rawgray] coordinates {(Raw,19.17)(Repeat,14.46)(Direct,16.95)(Shift,17.23)};
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=.46\textwidth,height=4.8cm,ymin=0,ymax=29,ylabel={PSNR (dB)},symbolic x coords={Normal,Neighbor,Key,All},xtick=data,title={(b) GOP5 replacement},ybar,bar width=12pt,nodes near coords,nodes near coords style={font=\scriptsize}]
+\addplot[fill=methodviolet!30,draw=methodviolet] coordinates {(Normal,26.16)(Neighbor,26.10)(Key,23.53)(All,22.01)};
+\end{axis}
+\end{tikzpicture}

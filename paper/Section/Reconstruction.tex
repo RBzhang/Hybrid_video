@@ -35,8 +35,8 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{fig12_window_v3.pdf}
-\caption{两阶段参考辅助视频恢复框架示意：先由单帧 NAFNet 生成先验并执行 Farneback 光流预对齐，再由共享参考编码器与多尺度门控融合网络预测残差重建帧。}
+\resizebox{\textwidth}{!}{\input{Figures/network_architecture.tex}}
+\caption{AnalogWindowV3 的两阶段结构。粗尺度计算参考门控，权重插值至细尺度，各尺度独立特征对齐，最终预测相对模拟输入的残差。}
 \label{fig:window_v3_arch}
 \end{figure*}
 

@@ -1,0 +1,38 @@
+% AnalogWindowV3 (four/six reference slots); shape and gate from analog_models.py.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[paperanalog,text width=2cm] (raw) at (1.2,4.7) {Analog target $Y_t$\\and neighbours};
+\node[paperkey,text width=1.9cm] (keys) at (1.2,2.9) {Previous/next\\Key};
+\node[paperanalog,text width=2cm] (prior) at (3.95,4.7) {AnalogNAFNet\\target prior $P_t$};
+\node[paperblock,text width=2cm] (flow) at (3.95,2.9) {Farneback warp\\restored refs};
+\node[paperanalog,text width=2.05cm] (te) at (6.75,4.7) {Target encoder\\$[Y_t,P_t,\mathbf C_t]$};
+\node[paperkey,text width=2.05cm] (re) at (6.75,2.9) {Shared reference\\encoder};
+\draw[paperarrow] (raw)--(prior);
+\draw[paperarrow] (prior)--(te);
+\draw[paperarrow] (keys)--(flow);
+\draw[paperarrow] (prior)--(flow);
+\draw[paperarrow] (flow)--(re);
+\node[font=\footnotesize] at (6.75,5.65) {7 input channels};
+\node[font=\footnotesize] at (6.75,2.15) {1 channel per slot};
+\node[paperblock,text width=2cm] (meta) at (6.75,1.1) {12-D metadata\\shared FiLM};
+\draw[paperarrow,dashed] (meta.east)--++(.35,0)|-(te.east);
+\draw[paperarrow,dashed] (meta.north)--(re.south);
+\foreach \y/\l/\c in {4.9/1/32,3.65/2/64,2.4/3/128}{
+\node[paperblock,text width=2.45cm] (align\l) at (9.85,\y) {Scale \l: \c\ channels\\Independent alignment};
+\draw[paperarrow] (te.east)--++(.35,0)|-(align\l.west);
+\draw[paperarrow] (re.east)--++(.15,0)|-(align\l.west);
+}
+\node[papermethod,text width=2.5cm] (gate) at (12.8,1.0) {Gate at $H/4\times W/4$\\Evidence + metadata\\Softmax over references};
+\draw[paperarrow,methodviolet] (align3.south)--++(0,-.28)-|(gate.west);
+\foreach \y/\l in {4.9/1,3.65/2,2.4/3}{
+\node[papermethod,text width=2.0cm] (f\l) at (12.8,\y) {Weighted fusion\\$M_{\l}$};
+\draw[paperarrow] (align\l)--(f\l);
+\draw[paperarrow,methodviolet,dashed] (gate.east)--++(.2,0)|-(f\l.east);
+}
+\node[papermethod,text width=2.1cm] (d) at (15.75,3.65) {Coarse-to-fine\\decoder};
+\foreach \l in {1,2,3}{\draw[paperarrow] (f\l.east)--++(.18,0)|-(d.west);}
+\node[paperblock,text width=2.1cm] (out) at (15.75,1.0) {$\operatorname{clip}(Y_t+\Delta)$\\Restored frame};
+\draw[paperarrow,methodviolet] (d)--(out);
+\node[font=\footnotesize,anchor=west] at (0,5.95) {\textbf{Stage I: prior and image-space alignment}};
+\node[font=\footnotesize,anchor=west] at (8.35,5.95) {\textbf{Stage II: multiscale fusion}};
+\node[font=\footnotesize,align=center,text=methodviolet] at (11.1,.05) {One coarse gate; bilinear interpolation to finer scales};
+\end{tikzpicture}

@@ -42,7 +42,13 @@ T_{\rm pad}&=T_A-T_{\rm content}.
 \end{tabular}
 \end{table}
 
-\drafttodo{绘制模拟 v2 协议 100,000 字节固定帧时隙结构示意图（标出 Barker-13、九级校准、12 个蛇形分组、Barker-7 及零填充区间）并转为 PDF 插入此处。}
+\begin{figure*}[t]
+\centering
+\resizebox{0.95\textwidth}{!}{\input{Figures/protocol_structure.tex}}
+\caption{模拟协议的帧结构与蛇形扫描。上方各区间宽度仅为示意；固定时长标记与像素时间按正文公式计算。}
+\label{fig:analog_protocol}
+\end{figure*}
+图~\ref{fig:analog_protocol} 展示协议组结构及组内像素顺序。
 
 \subsection{蛇形扫描与分组同步}
 \label{subsec:serpentine_group_sync}

@@ -1,0 +1,28 @@
+% 100,000 periods; lengths in upper diagram symbolic.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[anchor=west] at (0,2.4) {\textbf{(a) Frame format}};
+\draw[fill=keyblue!12,draw=keyblue] (0,1.45) rectangle (1.8,2.1);
+\node at (.9,1.77) {Barker-13};
+\draw[fill=diagorange!14,draw=diagorange] (1.8,1.45) rectangle (3.7,2.1);
+\node at (2.75,1.77) {9 levels};
+\draw[fill=analoggreen!10,draw=analoggreen] (3.7,1.45) rectangle (12.7,2.1);
+\foreach \i in {1,...,12}{\draw[analoggreen!45] ({3.7+.75*\i},1.45)--({3.7+.75*\i},2.1);\node at ({3.325+.75*\i},1.77) {\i};}
+\draw[fill=rawgray!10,draw=rawgray] (12.7,1.45) rectangle (15.1,2.1);
+\node at (13.9,1.77) {Zero padding};
+\draw[|-|] (0,1.15)--node[below]{100,000 sample periods}(15.1,1.15);
+\draw[densely dashed,rawgray] (3.7,1.45)--(0,.15);
+\draw[densely dashed,rawgray] (4.45,1.45)--(7.9,.15);
+\draw[fill=diagorange!14,draw=diagorange] (0,-.5) rectangle (1.6,.15);
+\node[align=center] at (.8,-.17){Guard\\$T_c$};
+\draw[fill=analoggreen!10,draw=analoggreen] (1.6,-.5) rectangle (6,.15);
+\node at (3.8,-.17){20 rows $\times$ 320 pixels};
+\draw[fill=keyblue!12,draw=keyblue] (6,-.5) rectangle (7.9,.15);
+\node at (6.95,-.17){Barker-7};
+\node[anchor=west] at (0,-1.05){One group: $6400/F_s+8T_c$, $T_c=160\,\mu$s};
+\node[anchor=west] at (9.1,.73) {\textbf{(b) Serpentine order}};
+\foreach \r in {0,...,3}{\foreach \c in {0,...,7}{\draw[rawgray!45,fill=analoggreen!7] ({9.1+.72*\c},{.18-.38*\r}) rectangle ++(.72,.38);}}
+\foreach \r in {0,2}{\draw[paperarrow,analoggreen] (9.28,{.37-.38*\r})--(14.65,{.37-.38*\r});}
+\foreach \r in {1,3}{\draw[paperarrow,analoggreen] (14.65,{.37-.38*\r})--(9.28,{.37-.38*\r});}
+\foreach \r in {0,2}{\draw[paperarrow,analoggreen] (14.65,{.37-.38*\r})--(14.65,{-.01-.38*\r});}
+\draw[paperarrow,analoggreen] (9.28,-.01)--(9.28,-.39);
+\end{tikzpicture}

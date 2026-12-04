@@ -7,8 +7,8 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\textwidth]{fig01_hybrid_video_node.pdf}
-\caption{单节点混合数字--模拟反向散射视频传输系统架构。实线部分为已打通并完成实测表征的模拟 v2 采集--反向散射--接收解码链路；虚线部分为待完善物理层实测指标的数字关键帧与真实混合闭环评估路径。}
+\resizebox{\textwidth}{!}{\input{Figures/system_architecture.tex}}
+\caption{混合反向散射视频架构。实线模拟路径已采集真实数据；虚线为拟验证的数字无线支路。当前离线恢复使用理想关键帧而非真实数字解码输出。}
 \label{fig:system_arch}
 \end{figure*}
 
@@ -36,8 +36,8 @@ W_t=\max(0,a_{(g+1)L}-a_t).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\textwidth]{fig10_gop_resource.pdf}
-\caption{以 $L=17$（1 帧数字关键帧 + 16 帧模拟帧）为例的串行调度时隙与资源评价模型示意（图中各块宽度仅为功能示意，不代表实测时间比例）。}
+\input{Figures/gop_schedule.tex}
+\caption{通用 GOP 串行调度与双向参考窗口。各块宽度仅为示意，非实测发送时间。}
 \label{fig:gop_resource}
 \end{figure*}
 

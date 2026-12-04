@@ -5,6 +5,17 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{keyblue}{HTML}{2458A6}
+\definecolor{analoggreen}{HTML}{087E83}
+\definecolor{methodviolet}{HTML}{7052A0}
+\definecolor{rawgray}{HTML}{586779}
+\definecolor{diagorange}{HTML}{B66B18}
+\tikzset{paperblock/.style={draw=rawgray,rounded corners=1pt,minimum height=9mm,align=center,font=\footnotesize,inner sep=3pt},paperarrow/.style={-{Latex[length=1.8mm]},line width=.65pt,draw=rawgray},paperkey/.style={paperblock,draw=keyblue,fill=keyblue!8},paperanalog/.style={paperblock,draw=analoggreen,fill=analoggreen!8},papermethod/.style={paperblock,draw=methodviolet,fill=methodviolet!8}}
+\pgfplotsset{paperaxis/.style={font=\footnotesize,tick label style={font=\footnotesize},label style={font=\footnotesize},legend style={font=\footnotesize,draw=none,fill=none,cells={anchor=west}},axis line style={black!75},grid=major,major grid style={black!12},tick align=outside,mark size=2pt,thick}}
 \usepackage{xeCJK}
 \usepackage{hyperref}
 

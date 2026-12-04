@@ -1,0 +1,29 @@
+% Functional topology; component-level netlist and S-parameter trajectories unavailable.
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[font=\footnotesize,anchor=west] at (0,3.4) {\textbf{(a) Serial switching}};
+\node[paperblock,text width=1.55cm] (ant) at (.9,1.85) {Antenna};
+\node[paperblock,text width=1.8cm] (sw) at (3.35,1.85) {ADG902\\RF switch};
+\node[paperanalog,text width=1.8cm] (var) at (6.0,1.85) {ADG919 +\\SMV2201};
+\draw[paperarrow] (ant)--(sw);
+\draw[paperarrow] (sw)--(var);
+\draw[paperarrow] (var.south)--++(0,-.45)-|(ant.south);
+\node[font=\footnotesize] at (3.35,2.85) {$u(t)$};
+\draw[paperarrow] (3.35,2.65)--(sw.north);
+\node[font=\footnotesize] at (6,2.85) {$V(t)$};
+\draw[paperarrow,analoggreen] (6,2.65)--(var.north);
+\node[align=center,font=\footnotesize] at (3.5,.35) {$a_m=c_m[\Gamma_1(V)-\Gamma_0(V)]$\\State-dependent reflection difference};
+\draw[rawgray!40,densely dotted] (7.55,-.1)--(7.55,3.45);
+\node[font=\footnotesize,anchor=west] at (7.9,3.4) {\textbf{(b) Circulator-separated reflections}};
+\node[paperblock,text width=1.4cm] (a) at (8.8,1.75) {Antenna};
+\draw[draw=rawgray,line width=.8pt,fill=rawgray!5] (11,1.75) circle (.65);
+\draw[paperarrow] (10.7,1.75) arc[start angle=180,end angle=40,radius=.30];
+\draw[paperarrow] (11.25,1.95) arc[start angle=40,end angle=-110,radius=.30];
+\draw[paperarrow] (10.9,1.47) arc[start angle=-110,end angle=-180,radius=.30];
+\node[font=\footnotesize,anchor=south] at (10.25,1.75) {P1};
+\draw[<->,line width=.7pt,draw=rawgray] (a.east)--(10.35,1.75);
+\node[paperanalog,text width=2cm] (v) at (14.1,2.7) {Phase load\\$\Gamma_a(V)$};
+\node[paperblock,text width=2cm] (s) at (14.1,.85) {Shift load\\$\Gamma_s(t)$};
+\draw[<->,line width=.7pt,draw=analoggreen] (11.46,2.21)--node[above,font=\footnotesize]{P2}(v.west);
+\draw[<->,line width=.7pt,draw=rawgray] (11.46,1.29)--node[below,font=\footnotesize]{P3}(s.west);
+\node[font=\footnotesize,align=center] at (12.8,-.03) {$a_m=K_m c_m\Gamma_a(V)$; ideal P1$\to$P2$\to$P3$\to$P1};
+\end{tikzpicture}
