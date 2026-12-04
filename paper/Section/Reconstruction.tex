@@ -84,7 +84,7 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 针对第~\ref{sec:analogprotocol} 与第~\ref{sec:linkcharacterization} 节所述的 $320\times 240$ 五档速率蛇形扫描真实数据，\texttt{AnalogWindowV3} 并未从其它批次权重迁移，而是完全从零训练，并实现了\textbf{五档速率（$100\text{–}500\text{ kSPS}$）共享同一套融合权重}。为使单个模型准确感知不同传输速率与蛇形版式下的非平稳失真，网络引入四项物理适配机制：
 \begin{enumerate}
 \item \textbf{五通道速率与空间版式先验}：向输入端显式注入像素速率归一化编码、当前张量的行列归一化坐标、每 20 行分组编号以及行奇偶标志（源码在裁剪张量内生成坐标，尚需核查训练裁剪与整图推理的全局位置一致性），使卷积核能够自适应不同扫描方向与组边界效应；
-\item \textbf{12 维元数据 FiLM 调制}：将速率等级、参考时间跨度与边界有效性映射为特征仿射调制参数（缩放与偏置），在多尺度特征层动态调节特征分布；
+\item \textbf{12 维元数据 FiLM 调制}：将常数 1、未来 Key 有效标志、归一化前后 Key 距离、速率除以 500 kSPS、五档速率 one-hot、尾部无未来 Key 标志和 $L/10$ 组成 12 维向量，映射为特征仿射调制参数（缩放与偏置），在多尺度特征层动态调节特征分布；
 \item \textbf{参考类型感知的光度一致性}：针对数字关键帧与模拟邻居的噪声属性差异，在计算光度一致性时将关键帧与低噪先验 $\tilde{X}_t$ 比对，而将邻近模拟帧与原始接收帧 $Y_t$ 比对；
 \item \textbf{高频敏感损失与微调配方}：融合阶段联合高频 L1（HF-L1）损失优化边缘重建，并在增强配方中采用“$12\text{k}$ 步基础融合 + $4\text{k}$ 步 SSIM 结构微调”；同时严格未使用原始 IQ 或帧级 JSON 统计量作为网络输入。
 \end{enumerate}
@@ -104,6 +104,32 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 \mathcal L_{\rm FFT}&=\langle||\mathcal FZ|-|\mathcal FX||\rangle,\\
 \mathcal L_{\rm SSIM}&=1-\operatorname{SSIM}(Z,X).
 \end{align}
-实际训练在 $\mathcal L_0$ 上按实验配置加入加权高频、FFT 及 SSIM 项，并在启用不确定性预测时加入对应损失（系数 0.05）；不将所有增强项描述为每个模型均使用。初始 GOP5 与增强 GOP10/GOP20 的训练预算不同，评价时分别匹配对应单帧基线。SSIM 使用 11 像素高斯窗（$\sigma=1.5$），与链路分析的 7 像素均匀窗口径不同。
+融合网络的不确定性头输出正值 $u$（softplus）。令 $\ell=\log\max(u,10^{-4})$，$e=\operatorname{stopgrad}(|Z-X|)$，其辅助损失为 $\mathcal L_u=\langle e^{-\ell}e+\ell\rangle$，系数为 0.05；不确定性头并不直接产生门控权重。实际训练目标为
+\begin{equation}
+\mathcal L=\mathcal L_0+
+\lambda_h\mathcal L_{\rm HF}+\lambda_f\mathcal L_{\rm FFT}
++\lambda_s\mathcal L_{\rm SSIM}
++\lambda_u\mathcal L_u.
+\end{equation}
+各阶段使用的权重与优化配置见表~\ref{tab:training_recipe}。初始 GOP5 与增强 GOP10/GOP20 的训练预算不同，评价时分别匹配对应单帧基线。SSIM 使用 11 像素高斯窗（$\sigma=1.5$），与链路分析的 7 像素均匀窗口径不同。
+
+\begin{table*}[t]
+\centering
+\caption{主实验已归档的训练配置（AdamW，batch 16，crop 128，base 32，seed 1234，weight decay $10^{-4}$）。步数为配置中的累计训练目标。}
+\label{tab:training_recipe}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+配置 & GOP & 累计步数 & 学习率 & $\lambda_h$ & $\lambda_f$ & $\lambda_s$ & 初始化 \\
+\midrule
+AnalogNAFNet & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
+增强先验 & 5 & 24k & $10^{-4}$ & .10 & .05 & 0 & 12k 先验 \\
+四参考 V3 & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
+六参考 V3（SSIM 微调） & 10/20 & 16k & $5\times10^{-5}$ & .10 & .05 & .30 & 对应 12k 融合 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+四参考及六参考融合配置的参考替换增强概率分别设置为：参考整体替换 0.20、Key shuffle 0.10、prior dropout 0.05、整组错配 0.15（各增强按源码依次采样，不是互斥事件）。最终评估在完整图像上进行；先验增强的验证配置为整图，初始先验及融合模型验证裁剪为 128。具体缓存覆盖率、教师检查点与跨 GOP 索引仍须在本地逐项核验。
 
 对于 $320\times 180$ 顺序扫描的八衰减条件补充批次，主分支模型 \texttt{Window v3} 采用与上述同源的预对齐多尺度融合骨干（$6$ 参考输入），按各衰减条件独立训练 $18\text{k}\text{–}22\text{k}$ 步（配合对应条件 $10\text{k}/20\text{k}$ 步 NAFNet 先验），并在训练中引入序列错配增强以提升参考异常时的稳定性。两组数据集均严格采用 REDS 场景级 $216/27/27$ 划分（训练 \texttt{000–215}、验证 \texttt{216–242}、测试 \texttt{243–269}），训练时统一使用 \texttt{crop=128}、\texttt{batch=16} 与固定随机种子 \texttt{1234}，并在完整测试帧上仅对非关键帧计算评测指标。

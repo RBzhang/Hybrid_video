@@ -17,7 +17,9 @@
 
 \drafttodo{待正式锁定论文模型前补充：1）按 27 个测试场景执行考虑帧间/跨速率相关性的 cluster bootstrap 置信区间；2）在本地复现环境中记录完整先验/预对齐缓存覆盖率与防 GT 泄漏哈希校验；3）补齐真实数字关键帧编码器与物理层对比基线配置参数。}
 
-\subsection{五档像素速率下的恢复性能}
+实验围绕六项研究问题展开：RQ1 量化模拟观测的信息保留与画质；RQ2 检验高质量参考是否有实际恢复价值；RQ3 比较参考辅助与单帧基线；RQ4 分析关键帧密度；RQ5 考察接收条件与参考失配；RQ6 评价系统级资源与时延。RQ1 的物理与图像指标见第~\ref{sec:linkcharacterization} 节，RQ6 当前仅有模拟时隙与条件调制资源，尚无完整混合优势的实测证据。
+
+\subsection{主实验：模拟观测与参考辅助恢复（RQ1--RQ3）}
 \label{subsec:five_rate_perf}
 
 \begin{figure*}[t]
@@ -29,34 +31,54 @@
 
 \begin{table*}[t]
 \centering
-\caption{主实验（$320\times 240$ 模拟 v2）：五档速率下 \texttt{AnalogWindowV3} 恢复性能（GOP5 10,800 帧及增强 GOP10 12,150 帧）}
+\caption{GOP5 的匹配测试帧恢复性能。五档各 2,160 帧，理想 GT Key。PSNR 单位为 dB，增益相对条件化单帧先验。}
 \label{tab:analog_v3_rates}
 \small
-\setlength{\tabcolsep}{5pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}rccccccccc@{}}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-像素率 & 接收输入 & 12k 先验 & V3 GOP5 & 对先验增益 & GOP5 & GOP5 & 24k 先验 & V3 GOP10 (遮挡) & GOP10 \\
-(kSPS) & (dB) & (dB) & (dB) & (dB) & SSIM & Tier C & (GOP5 子集, dB) & (dB / SSIM) & Tier C \\
+速率 (kSPS) & 原始 & B0 & Vanilla NAFNet & 条件化先验 & V3 & 增益 & V3 SSIM \\
 \midrule
-100 & 23.78 & 27.03 & 30.49 & +3.46 & 0.915 & 72.5\% & 27.49 & 30.28 / 0.911 & 65.6\% \\
-200 & 21.64 & 24.74 & 28.97 & +4.23 & 0.888 & 43.6\% & 25.00 & 28.43 / 0.873 & 32.7\% \\
-300 & 20.61 & 23.61 & 28.07 & +4.47 & 0.865 & 27.5\% & 23.80 & 27.35 / 0.845 & 20.1\% \\
-400 & 19.91 & 22.78 & 27.06 & +4.29 & 0.841 & 13.9\% & 22.94 & 26.37 / 0.819 & 10.7\% \\
-500 & 19.42 & 22.24 & 26.16 & +3.92 & 0.817 & 4.0\%  & 22.36 & 25.56 / 0.795 & 4.8\%  \\
+100 & 23.78 & 26.66 & 27.25 & 27.03 & \textbf{30.49} & +3.46 & .915 \\
+200 & 21.64 & 24.49 & 24.89 & 24.74 & \textbf{28.97} & +4.23 & .888 \\
+300 & 20.61 & 23.42 & 23.73 & 23.61 & \textbf{28.07} & +4.47 & .865 \\
+400 & 19.91 & 22.64 & 22.90 & 22.78 & \textbf{27.06} & +4.29 & .841 \\
+500 & 19.42 & 22.13 & 22.33 & 22.24 & \textbf{26.16} & +3.92 & .817 \\
 \midrule
-五档均值 & 21.07 & 24.08 & 28.15 & +4.07 & 0.865 & 32.3\% & 24.32 & 27.60 / 0.849 & 26.8\% \\
+均值 & 21.07 & 23.87 & 24.22 & 24.08 & \textbf{28.15} & +4.07 & .865 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table*}
+\begin{table}[t]
+\centering
+\caption{增强六参考模型结果（各自完整非关键帧子集，非跨 GOP 配对）。}
+\label{tab:analog_enhanced}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+速率 & \multicolumn{2}{c}{GOP10} & GOP20 \\
+(kSPS) & PSNR & SSIM & PSNR \\
+\midrule
+100 & 30.28 & .911 & 29.64 \\
+200 & 28.43 & .873 & 27.46 \\
+300 & 27.35 & .845 & 26.26 \\
+400 & 26.37 & .819 & 25.34 \\
+500 & 25.56 & .795 & 24.61 \\
+\midrule
+均值 & 27.60 & .849 & 26.66 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-图~\ref{fig:analog_v3_results} 与表~\ref{tab:analog_v3_rates} 展示了单个五速率共享模型 \texttt{AnalogWindowV3} 在真实模拟 v2 数据集上的离线重建表现。在初始 GOP5 配置（$12\text{k}$ 先验 + $12\text{k}$ 四参考融合，共 $10{,}800$ 个非关键帧）下，五档平均 PSNR 由接收输入的 $21.07\text{ dB}$ 经单帧先验提升至 $24.077\text{ dB}$，再经参考辅助融合大幅跃升至 \textbf{$28.151\text{ dB}$}：同一 $10{,}800$ 帧上的配对增益达 \textbf{$+4.074\text{ dB}$}，逐帧胜率高达 \textbf{$99.935\%$}，且五个速率档位的逐帧 $95\%$ 配对置信区间全部严格为正（相对同预算无条件 vanilla NAFNet 的 $24.219\text{ dB}$ 亦提升 $+3.932\text{ dB}$）。尤其在带宽压缩严重的 $200\text{–}400\text{ kSPS}$ 区间，参考辅助带来了 $+4.23\text{ dB}$ 至 $+4.47\text{ dB}$ 的显著改善。
 
-在采用增强训练配方（$24\text{k}$ FFT 幅度增强先验 + 六参考融合 + SSIM 微调）的 GOP10（遮挡+SSIM）评测中，模型在完整 $12{,}150$ 个非关键帧上取得五档均值 $27.596\text{ dB}$（$100\text{ kSPS}$ 达 $30.28\text{ dB}$ / SSIM $0.911$，Tier C 达标率 $65.6\%$；$500\text{ kSPS}$ 达 $25.56\text{ dB}$ / SSIM $0.795$）。在公共 $10{,}800$ 帧配对子集上，其相对 $24\text{k}$ 先验的配对增益为 \textbf{$+3.353\text{ dB}$}（胜率 $99.88\%$）。
+图~\ref{fig:analog_v3_results} 与表~\ref{tab:analog_v3_rates} 展示了单个五速率共享模型 \texttt{AnalogWindowV3} 在真实模拟 v2 数据集上的离线重建表现。在初始 GOP5 配置（$12\text{k}$ 先验 + $12\text{k}$ 四参考融合，共 $10{,}800$ 个非关键帧）下，五档平均 PSNR 由接收输入的 $21.07\text{ dB}$ 经单帧先验提升至 $24.077\text{ dB}$，再经参考辅助融合大幅跃升至 \textbf{$28.151\text{ dB}$}：同一 $10{,}800$ 帧上的配对增益达 \textbf{$+4.074\text{ dB}$}，逐帧胜率高达 \textbf{$99.935\%$}，且五个速率档位的逐帧 $95\%$ 配对置信区间全部严格为正（相对同预算无条件 vanilla NAFNet 的 $24.219\text{ dB}$ 亦提升 $+3.932\text{ dB}$）。尤其在结构性失真显著的 $200\text{–}400\text{ kSPS}$ 区间，参考辅助带来了 $+4.23\text{ dB}$ 至 $+4.47\text{ dB}$ 的显著改善。
+
+表~\ref{tab:analog_enhanced} 给出增强模型在自身非关键帧集合的描述性结果。在采用增强训练配方（$24\text{k}$ FFT 幅度增强先验 + 六参考融合 + SSIM 微调）的 GOP10（遮挡+SSIM）评测中，模型在完整 $12{,}150$ 个非关键帧上取得五档均值 $27.596\text{ dB}$（$100\text{ kSPS}$ 达 $30.28\text{ dB}$ / SSIM $0.911$，Tier C 达标率 $65.6\%$；$500\text{ kSPS}$ 达 $25.56\text{ dB}$ / SSIM $0.795$）。在公共 $10{,}800$ 帧配对子集上，其相对 $24\text{k}$ 先验的配对增益为 \textbf{$+3.353\text{ dB}$}（胜率 $99.88\%$）。
 
 \drafttodo{补充五档速率下典型测试场景（如高速运动与静态细节区域）的视觉质量对比图（接收输入 vs 单帧 NAFNet vs \texttt{AnalogWindowV3} vs 真值 GT），以及可选跨数据集（如 Xiph）和视频时序一致性指标。}
 
-\subsection{关键帧密度与画质权衡}
+\subsection{关键帧密度与画质权衡（RQ4）}
 \label{subsec:gop_density_tradeoff}
 \begin{figure}[t]
 \centering
@@ -94,7 +116,7 @@
 
 \drafttodo{补充基线口径 GOP17（1 关键帧 + 16 模拟帧）的正式训练与全帧评测结果（不从 GOP10/20 线性插值），并结合实测数字关键帧码率绘制 GOP 密度--画质--时频资源帕累托权衡曲线。}
 
-\subsection{不同衰减条件下的恢复性能}
+\subsection{不同接收条件下的恢复性能（RQ5）}
 \label{subsec:attenuation_perf}
 
 \begin{figure}[t]
@@ -132,7 +154,7 @@ $-70\text{ dB}$ & 14.923 & 23.132 & 25.514 & +2.382 & [2.303, 2.463] & 92.7\% & 
 
 具体分析可见：在 $0\text{–}-40\text{ dB}$ 较强信号条件下，即使单帧 NAFNet 已达 $31.5\text{–}31.9\text{ dB}$，参考融合仍能稳定提供 $+1.44\text{–}+1.52\text{ dB}$ 的纹理增补（Tier B 达标率由 $37.3\%\text{–}62.2\%$ 提升至 $79.6\%\text{–}89.8\%$）；而在 $-50\text{ dB}$、$-60\text{ dB}$ 及真实无线 \texttt{wireless} 等中重度损伤条件下，多参考融合发挥出更大的互补价值（增益 $+1.95\text{–}+2.42\text{ dB}$，虽非严格单调但总体显著放大）。在最贴近真实部署的 \texttt{wireless} 条件下，PSNR 从输入的 $20.042\text{ dB}$ 依次提升至单帧先验 $28.413\text{ dB}$ 与 \texttt{Window v3} 的 \textbf{$30.466\text{ dB}$}（SSIM 从 $0.5290 \rightarrow 0.8708 \rightarrow 0.9167$，Tier C 从 $15.8\%$ 跃升至 $80.5\%$）。此外，该批次下 \texttt{wireless} 多种子复现（seed 2024 14k 为 $30.594\text{ dB}$）与双模型集成（$30.651\text{ dB}$、Tier C $83.9\%$）均保持一致结论，主表严格保留预定 seed 1234 单模型结果；在极重度损伤（$-70\text{ dB}$）下，Tier C 达标率仅 $6.3\%$，且最高门槛 Tier A 在全条件中最高仅 $4.8\%$，客观反映了极端信噪比下的恢复上限。
 
-\subsection{消融与鲁棒性分析}
+\subsection{参考依赖与鲁棒性诊断（RQ2、RQ5）}
 \label{subsec:ablation_robustness}
 \begin{figure*}[t]
 \centering
@@ -172,7 +194,7 @@ $500\text{ kSPS}$ 全部替换 & 固定权重压力测试（vs $26.16\text{ dB}$
 
 \drafttodo{补充以下真实链路鲁棒性实验：1）真实数字关键帧误码与丢包率对端到端混合恢复的影响曲线；2）单节点在受控发射功率与通信距离变化下的无线链路稳定性测试（记录包含失锁/漏帧在内的真实交付帧率）；3）仅利用历史过去帧的因果参考窗口消融对照。}
 
-\subsection{系统资源与延迟评估}
+\subsection{系统资源与延迟评估（RQ6）}
 \label{subsec:resource_latency}
 
 在当前已归档的模拟 v2 物理层口径下，单帧完整模拟协议时隙耗时 $T_A$ 为 $1.000\text{ s}$（$100\text{ kSPS}$）至 $0.200\text{ s}$（$500\text{ kSPS}$），原始 IQ 测得的条件可检测像素调制时间带宽积（BWT）为 $15.23\text{ kHz}\cdot\text{s}$（$100\text{ kSPS}$）降至 $3.05\text{ kHz}\cdot\text{s}$（$500\text{ kSPS}$）。再次强调，上述数值仅反映成功解码模拟帧的有效像素调制窗口，未包含数字关键帧、持续载波、镜像边带以及模式切换与失败重传开销，因此不能单独据此宣称整套混合系统的频谱或能量节省比例。

@@ -2,12 +2,13 @@
 \begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
 \node[paperanalog,text width=2cm] (raw) at (1.2,4.7) {Analog target $Y_t$\\and neighbours};
 \node[paperkey,text width=1.9cm] (keys) at (1.2,2.9) {Previous/next\\Key};
-\node[paperanalog,text width=2cm] (prior) at (3.95,4.7) {AnalogNAFNet\\target prior $P_t$};
+\node[paperanalog,text width=2cm] (prior) at (3.95,4.7) {AnalogNAFNet\\target + neighbour priors};
 \node[paperblock,text width=2cm] (flow) at (3.95,2.9) {Farneback warp\\restored refs};
 \node[paperanalog,text width=2.05cm] (te) at (6.75,4.7) {Target encoder\\$[Y_t,P_t,\mathbf C_t]$};
 \node[paperkey,text width=2.05cm] (re) at (6.75,2.9) {Shared reference\\encoder};
 \draw[paperarrow] (raw)--(prior);
 \draw[paperarrow] (prior)--(te);
+\draw[paperarrow,analoggreen] (raw.north)--++(0,.32)-|(te.north west);
 \draw[paperarrow] (keys)--(flow);
 \draw[paperarrow] (prior)--(flow);
 \draw[paperarrow] (flow)--(re);

@@ -1,0 +1,19 @@
+% Receiver implementation: raw capture before DDC, decoded frame only after checks.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[paperblock,text width=1.6cm] (iq) at (1,2.2) {USRP RX\\5 MSPS IQ};
+\node[paperblock,text width=1.7cm] (ddc) at (3.35,2.2) {DDC\\$-f_{\rm IF}$};
+\node[paperblock,text width=1.8cm] (lpf) at (5.75,2.2) {35 kHz LPF\\$\downarrow2$};
+\node[paperblock,text width=1.7cm] (rs) at (8.1,2.2) {Resample\\$5F_s$};
+\node[paperblock,text width=2.1cm] (ph) at (10.75,2.2) {Phase and\\jump repair};
+\node[paperanalog,text width=2.45cm] (sync) at (14.2,2.2) {Barker-13/7\\timing anchors};
+\foreach \a/\b in {iq/ddc,ddc/lpf,lpf/rs,rs/ph,ph/sync}{\draw[paperarrow](\a)--(\b);}
+\node[paperblock,text width=2.05cm] (dump) at (1,.5) {Raw FC32\\IQ diagnostics};
+\draw[paperarrow,dashed] (iq)--(dump);
+\node[paperanalog,text width=2.45cm] (cfo) at (14.2,.5) {Marker baseline fit\\CFO correction};
+\node[paperanalog,text width=2.3cm] (cal) at (10.75,.5) {Nine-level inverse\\gray calibration};
+\node[paperanalog,text width=2.2cm] (pix) at (7.8,.5) {Pixel-center sampling\\local 0/255 endpoints};
+\node[paperanalog,text width=2.0cm] (snake) at (4.9,.5) {Inverse scan\\BMP + JSON};
+\draw[paperarrow] (sync)--(cfo);
+\foreach \a/\b in {cfo/cal,cal/pix,pix/snake}{\draw[paperarrow](\a)--(\b);}
+\node[font=\footnotesize,anchor=west] at (3.9,-.4) {Save only successfully synchronized and calibrated frames};
+\end{tikzpicture}

@@ -39,3 +39,6 @@ latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-e
 ## 第二轮修订
 
 [修订要求及验收清单](REVISION_PLAN.md) 记录已完成正文修订、图表重建计划及待补实验，保持真实模拟接收与理想 Key 评估的边界。
+
+
+第二轮图表使用 TikZ 与 PGFPlots（compat 1.18），请安装相应 TeX Live/MiKTeX 包。`Figures/measured/` 保留上游实测分析 PDF 原文件与哈希索引。正文、图源、数据及训练配置溯源见 [修订计划](REVISION_PLAN.md) 和 [图表说明](Figures/README.md)。

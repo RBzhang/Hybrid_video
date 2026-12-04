@@ -71,6 +71,12 @@ rW+W-1-c,&r\bmod2=1.
 
 \subsection{接收端频偏补偿与灰度校准}
 \label{subsec:rx_cfo_calibration}
+\begin{figure*}[t]
+\centering
+\resizebox{.96\textwidth}{!}{\input{Figures/receiver_pipeline.tex}}
+\caption{模拟 v2 接收机处理流程。IQ 从 DDC 之前分流；相位流同步、频偏补偿与灰度映射仅在帧级及全部分组校验通过后输出 BMP/JSON。}
+\label{fig:receiver_pipeline}
+\end{figure*}
 
 在接收端，USRP TX 支路仅发射单音 CW 激励，USRP RX 支路以 $5\text{ MSPS}$ 采样率捕获复数基带 IQ 数据流。模拟 v2 在线接收处理流水线包含以下核心步骤：
 \begin{enumerate}
