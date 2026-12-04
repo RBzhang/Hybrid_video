@@ -31,3 +31,15 @@
 | reference_diagnostics.tex | hybrid_receive Stage 2 GOP17 简单融合；analog-v3 GOP5 固定模型替换 |
 
 图中颜色辅以标记和线型。新图源仍需整篇 XeLaTeX 编译、逐页检查实际浮动位置和尺寸。原始硬件 VNA 曲线、真实测试帧视觉对照与系统资源图待实测。
+
+
+## 固定版本实测分析原图（已插入链路章节）
+
+以下 PDF 从 hybrid_receive @ 03732398b6572008e4c1e0dc5b243fcd4def0e54 原样复制，blob SHA 与上游相同。它们是实际测量分析图，不是新绘的示意图；下一轮可依据上游绘图脚本统一字号和面板，不改变数据。
+
+| 文件 | 原始来源 | Git blob |
+|---|---|---|
+| [iq_gray_amplitude_phase.pdf](measured/iq_gray_amplitude_phase.pdf) | [源图](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/analysis/results/stage3/figures/10_iq_gray_amplitude_phase_response.pdf) | `5ec25cf0c73bb8f8d095c35bd4e110159394b47e` |
+| [iq_step_response.pdf](measured/iq_step_response.pdf) | [源图](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/analysis/results/stage4/figures/04_sample_level_barker_step_response.pdf) | `df6db44382c0069790d98dfae6be6d6bc9b9ae26` |
+| [group_fir_response.pdf](measured/group_fir_response.pdf) | [源图](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/analysis/results/stage5/figures/04_group_continuous_bmp_model.pdf) | `9fc679fc40537ac8c6c23fab1b573c9a34efeb5c` |
+| [ideal_measured_spectrum.pdf](measured/ideal_measured_spectrum.pdf) | [源图](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/analysis/results/stage2/figures/05_ideal_vs_measured_modulation_spectrum.pdf) | `9df558879396bd1056a67601cbc70bb427c562ba` |

@@ -9,7 +9,23 @@
 
 在滤波前原始 IQ 的九级灰度校准段上，五档速率的接收等效相位跨度均稳定落在约 $39^\circ\text{–}41^\circ$ 区间，对应的 IQ 相位跨度中位数分别为 $0.689$、$0.696$、$0.709$、$0.710$ 与 $0.677\text{ rad}$（如表~\ref{tab:analog_link_stats} 所示），与第~\ref{sec:hardwaredesign} 节所述的基线调相范围基本吻合。与此同时，九级校准电平间的相对幅度变化中位数约为 $4.9\%\text{–}6.3\%$，表明优化后的反射调相链路以相位调制为主导，仅伴随轻度寄生幅度波动，且九级校准能够有效覆盖单帧灰度动态范围。
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.90\textwidth]{measured/iq_gray_amplitude_phase.pdf}
+\caption{滤波前 IQ 九级灰度校准的实测幅相响应（每档 15 组捕获）。该图为固定版本 Stage 3 原始分析图，包含重新采集的 200 kSPS 样本。}
+\label{fig:iq_gray_response}
+\end{figure*}
+图~\ref{fig:iq_gray_response} 展示灰度变化对应的复反射响应。幅度波动及相位轨迹反映整条捕获路径，而非独立器件的 S 参数。
+
 在频域资源占用方面，对原始 IQ 实施逐文件 IF 下变频，以有效像素段相对零填充段的正向超额功率谱为基础，扣除五倍稳健离带噪声尺度，排除中心 $\pm1$ kHz 并在 $\pm100$ kHz 内积分后，测得五档速率下的条件可检测调制 $95\%$ 占用带宽（$\text{OBW}_{95}$）（每档 10 张自然图的中位数）处于 $18.29\text{–}19.86\text{ kHz}$ 之间，对应的像素调制时间带宽积（按 $\text{BWT} = \text{OBW}_{95} \times 76{,}800 / F_s$ 计算）由 $100\text{ kSPS}$ 时的 $15.23\text{ kHz}\cdot\text{s}$ 随速率提升单调下降至 $500\text{ kSPS}$ 时的 $3.05\text{ kHz}\cdot\text{s}$。需要严谨界定的是，上述 $\text{OBW}_{95}$ 与像素调制 $\text{BWT}$ 属条件性有效调制资源描述，未计入帧头同步开销、持续载波泄漏及镜像边带，不可直接等同于总射频绝对占用带宽。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.90\textwidth]{measured/ideal_measured_spectrum.pdf}
+\caption{理想无记忆相位调制参考与实测可检测基带调制谱的对照。理想参考为离线计算，实测谱为选取 IQ 的条件性超额谱，不是总 RF 占用。}
+\label{fig:modulation_spectrum}
+\end{figure*}
+图~\ref{fig:modulation_spectrum} 给出了理想参考与实测结果的差别：理想相位参考 OBW95 随速率由 54.00 kHz 增至 115.32 kHz，而实际条件可检测 OBW95 未呈现相应展宽，说明不能仅用源内容相关性解释带宽现象。
 
 \subsection{动态响应与链路记忆}
 \label{subsec:dynamic_response_memory}
@@ -20,6 +36,14 @@
 \item \textbf{组连续等效 FIR 模型（BMP 层）}：基于分组内连续像素的幅频辨识表明，解码图像域可由共享一阶幅频响应模型良好拟合，等效时间常数约 $16.15\ \mu\text{s}$、$-3\text{ dB}$ 截止带宽约 $9.85\text{ kHz}$（幅频拟合均方根误差仅 $0.143\text{ dB}$），但其相频响应并不等同于理想一阶最小相位系统。须强调该模型是包含发射端、无线信道与接收机（含 $35\text{ kHz}$ 数字低通等）在内的端到端等效表征，并非针对单个硬件器件的独立 RC 标定，不能将 $9.85\text{ kHz}$ 单独归因于 DAC、变容二极管或环形器中的任一元件。
 \item \textbf{误差统计与杂散成分检验}：解码像素误差呈现出非高斯性、灰度电平依赖性与沿扫描路径的序列记忆特征；尽管原始 IQ 谱中观测到约 $-6.108\text{ kHz}$ 的固定候选谱峰，但统计检验未发现其导致画质下降的稳定证据，且离线单频扣除未明显改善相位残差或稳健阶跃估计；该诊断没有重新生成 BMP，不能据此判断图像恢复增益。
 \end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.92\textwidth]{measured/iq_step_response.pdf}
+\caption{Barker 极端灰度跳变附近的原始 IQ 阶跃响应诊断（Stage 4）。瞬态数值依赖估计法；正文采用 Stage 5 的 PAVA 时间统计。}
+\label{fig:iq_step_response}
+\end{figure*}
+图~\ref{fig:iq_step_response} 展示从滤波前 IQ 提取的方向性阶跃形态。不同速率、捕获及响应估计方法需要分别考虑。
 
 为区分链路记忆与独立噪声，以协议组内连续序列为单位建立解码图像域前向模型
 \begin{equation}
@@ -35,6 +59,14 @@ H_s(f)=\sum_{k=0}^{K-1}h_s[k]e^{-j2\pi fk/F_s}.
 A_\tau(f)=[1+(2\pi f\tau)^2]^{-1/2}.
 \end{equation}
 216 个训练场景的成簇重采样得到 $\tau=16.15~\mu$s，95\% 区间为 $[15.91,16.39]~\mu$s，幅频拟合 RMSE 为 0.143 dB。27 个测试场景未用于 FIR 拟合或阶数选择。五档相频响应与一阶最小相位模型仍有约 0.22--0.50 rad 的 RMSE，故仅采用共享幅频近似。作为独立的前向预测诊断，Stage 3 的偏置加独立噪声模型在 100/500 kSPS 的 RMSE 为 16.58/27.24 灰度级，而 FIR 加残差模型为 12.84/14.87 灰度级，支持显式考虑序列记忆。两种辨识阶段的边界处理不同，不混作同一拟合。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.92\textwidth]{measured/group_fir_response.pdf}
+\caption{按协议组连续辨识的 BMP 等效模型及其频率响应（Stage 5）。共享一阶模型仅拟合 1--25 kHz 归一化幅频，不能视为唯一物理 RC 或共享相频模型。}
+\label{fig:fir_response}
+\end{figure*}
+图~\ref{fig:fir_response} 中的辨识结果用于检验共享幅频近似及其边界。
 
 \subsection{空间和时间信息保留特性}
 \label{subsec:spatiotemporal_preservation}
