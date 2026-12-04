@@ -1,14 +1,81 @@
 % !TeX root = ../main.tex
 \section{反向散射射频硬件设计}
 \label{sec:hardwaredesign}
+
 \subsection{变容二极管模拟反射调制}
-\drafttodo{变容二极管模拟反射调制。}
+\label{subsec:varactor_modulation}
+
+为在受限单节点上实现连续灰度像素的无载波发送，系统射频前端采用外部连续波（CW）激励下的混合反向散射架构：数字关键帧通过数字阻抗切换路径发送，而模拟非关键帧则由数模转换器（DAC）输出灰度控制电压 $V(t)$，直接驱动变容二极管（SMV2201-040LF）及其匹配与偏置网络，连续改变天线的等效负载阻抗 $Z(V)$。对于参考阻抗 $Z_0$，节点端的复反射系数可表示为
+\begin{equation}
+\Gamma(V) = \frac{Z(V) - Z_0}{Z(V) + Z_0} = |\Gamma(V)| \exp\!\big(j\phi(V)\big),
+\label{eq:gamma_varactor}
+\end{equation}
+其中 $|\Gamma(V)|$ 与 $\phi(V)$ 分别对应反射幅度与反射相位。通过将像素灰度值线性或校准映射至偏置电压 $V$，变容二极管结电容随反偏电压连续变化，从而将图像亮度直接编码至反向散射信号的复包络相位轨迹上。
+
+在约 $400\text{ MHz}$ 工作频段下，对纯调相反射网络进行的静态矢量网络分析仪（VNA）$S_{11}$ 偏置扫描以及无移频条件下的无线收发测试，均观测到约 $40^\circ$ 的有效调相动态跨度。该静态范围构成了后续评估射频移频网络耦合效应的基线参考。
 
 \subsection{串联移频引起的相位范围压缩}
-\drafttodo{串联移频引起的相位范围压缩。}
+\label{subsec:serial_compression}
+
+在实际反向散射链路中，为避免微弱反射信号被强发射直达泄漏信号淹没，通常需要利用射频开关的周期性切换对反射信号进行频移，使目标侧带远离中心激励载波（注：频移用于分离目标侧带与直达分量，但并不保证彻底消除直达泄漏）。早期单节点前端采用串联耦合结构，将频移开关（ADG902）直接串联在天线与调相反射网络（含 ADG919 与 SMV2201-040LF，两者间节点不接地）之间。
+
+\begin{table}[t]
+\centering
+\caption{不同射频开关移频拓扑下的历史观测相位跨度对比}
+\label{tab:rf_phase_span}
+\begin{tabular}{@{}lc@{}}
+\toprule
+结构 / 测试条件 & 观测相位跨度 \\
+\midrule
+静态 VNA $S_{11}$ 扫描（约 $400\text{ MHz}$） & 约 $40^\circ$ \\
+无移频无线收发基线 & 约 $40^\circ$ \\
+ADG902 串联移频，$1\text{ MHz}$ & 约 $14^\circ$ \\
+ADG902 串联移频，$5\text{ MHz}$ & 约 $14^\circ$ \\
+ADG902 串联移频，$20\text{ MHz}$ & 不足 $10^\circ$ \\
+替换为吸收型开关 ADG901，$1\text{ MHz}$ & 约 $14^\circ$ \\
+三端口环形器分离反射路径，$20\text{ MHz}$ & 基本恢复（未见明显衰减） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+如表~\ref{tab:rf_phase_span} 所示，历史实测记录表明，串联移频结构会引发严重的相位动态范围压缩：当开关移频频率为 $1\text{ MHz}$ 与 $5\text{ MHz}$ 时，接收端有效相位跨度由约 $40^\circ$ 急剧压缩至约 $14^\circ$；当移频提高至 $20\text{ MHz}$ 时，相位跨度进一步跌至不足 $10^\circ$。即便将反射型开关 ADG902 替换为吸收型开关 ADG901，在 $1\text{ MHz}$ 移频下观测到的相位跨度仍约为 $14^\circ$，未能消除压缩现象（该现象仅说明替换 ADG901 未解决本电路在 $1\text{ MHz}$ 下的压缩，并不足以推断所有吸收型开关均不适用）。
+
+在固定开关导通状态的静态近似下，串联开关与后级调相负载之间的相互作用可借助二端口级联反射模型定性解释：
+\begin{equation}
+\Gamma_{\text{in}} = S_{11} + \frac{S_{12} S_{21} \Gamma}{1 - S_{22} \Gamma},
+\label{eq:twoport_coupling}
+\end{equation}
+其中 $S_{ij}$ 为前置开关网络的散射参数，$\Gamma$ 为后级调相网络反射系数。由式~\eqref{eq:twoport_coupling} 可知，非理想隔离、端口失配与双向传输损耗会对 $\Gamma$ 施加非线性莫比乌斯变换，从而收缩最终输入反射系数 $\Gamma_{\text{in}}$ 的复平面轨迹跨度。需要强调的是，高速周期开关本质上属于时变网络，实际接收相位同时受路径泄漏、传播信道、阻抗时变与多次反射影响，因此式~\eqref{eq:twoport_coupling} 仅作为定性机理假设，而非唯一因果归因。
 
 \subsection{基于环形器的功能分离结构}
-\drafttodo{基于环形器的功能分离结构。}
+\label{subsec:circulator_separation}
+
+为解除移频开关与模拟调相负载之间的直接射频端口耦合，本系统引入三端口环形器，将“连续相位调制”与“周期性开关移频”安排在各自独立的反射路径上。具体而言，定义环形器三端口为：端口 P1 连接天线（负责入射 CW 接收与已调信号回传），端口 P2 连接变容二极管模拟调相反射负载，端口 P3 连接周期性开关移频反射负载，信号沿 $\text{P1}\rightarrow\text{P2}\rightarrow\text{P3}\rightarrow\text{P1}$ 单向环流传播。
+
+在理想单向传输、端口匹配良好且忽略多次往返反射的条件下，记 P2 处调相反射系数为 $\Gamma_a(V(t))$，P3 处周期开关反射波形的第 $m$ 次傅里叶展开系数为 $c_m$，则经 P1 返回天线的第 $m$ 阶移频侧带复包络可近似表示为
+\begin{equation}
+r_m(t) \propto K\, c_m\, \Gamma_a\!\big(V(t)\big) \exp\!\big[j 2\pi (f_c + m f_{\text{shift}}) t\big],
+\label{eq:circulator_sideband}
+\end{equation}
+其中 $K$ 为链路复增益系数，$f_c$ 为激励载波频率，$f_{\text{shift}}$ 为射频开关移频频率。由于调相与移频处于级联单向环路的不同端口，若开关侧带系数 $c_m$ 不随灰度控制电压 $V(t)$ 发生显著变化，则目标侧带 $r_m(t)$ 的复包络能够完整保留 $\Gamma_a(V(t))$ 的调相轨迹。
+
+历史对照测试验证了该结构的有效性（如图~\ref{fig:rf_topology} 所示）：在 $20\text{ MHz}$ 移频条件下，采用三端口环形器分离反射功能后，观测到的调相跨度基本恢复至无移频基线水平，未见串联结构中的剧烈压缩（注：该历史测试仅记录了恢复趋势而未归档精确数值，且静态相位跨度的恢复并不等同于环形器无插损、具备完美隔离度或拥有无限动态带宽，端到端动态带宽受限与像素间干扰特性将在第~\ref{sec:linkcharacterization} 节详述）。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig09_backscatter_topology.pdf}
+\caption{反向散射射频前端拓扑演进功能示意：原串联移频结构（A）与三端口环形器路径分离结构（B）对比。}
+\label{fig:rf_topology}
+\end{figure*}
 
 \subsection{硬件实现与验证}
-\drafttodo{硬件实现与验证。}
+\label{subsec:hardware_impl}
+
+在单节点系统实现与链路联调中，需严格区分四个不同的频率概念：硬件射频开关移频 $f_{\text{shift}}$、软件无线电（SDR）接收数字中频 $f_{\text{IF,rx}}$、模拟像素发送速率 $F_s$ 以及接收机原始 IQ 采样率。在忽略晶振频偏与多径相移的理想条件下，设 USRP 发射与接收本振中心频率分别为 $f_{\text{TX},c}$ 与 $f_{\text{RX},c}$，发射端 CW 支路引入的数字频移为 $f_{\text{TX,IF}}$，则硬件第 $m$ 阶移频侧带在接收端对应的理想数字中频为
+\begin{equation}
+f_{\text{IF,rx}} = f_{\text{TX},c} + f_{\text{TX,IF}} + m f_{\text{shift}} - f_{\text{RX},c}.
+\label{eq:freq_plan}
+\end{equation}
+实际系统中还存在载波频偏与时钟漂移，需通过接收机帧头同步进行估计与补偿。在当前实测的模拟 v2 GNU Radio（GRC）平台中，USRP TX 与 RX 中心频率分别设为 $400\text{ MHz}$ 和 $405\text{ MHz}$（TX 支路实施正向数字旋转、RX 实施负向旋转），原始复数 IQ 采样率固定为 $5\text{ MSPS}$；对应 $100\text{–}500\text{ kSPS}$ 五档像素发送速率，实际捕获文件测得的接收目标数字中频分别约为 $50$、$100$、$150$、$200$ 与 $250\text{ kHz}$。需要说明的是，历史电路对照中的 $20\text{ MHz}$ 为特定硬件移频设置，不应仅凭接收数字中频或历史测试反推所有采集批次的硬件移频时钟。
+
+\drafttodo{补充硬件实物平台照片、VNA 实测 $S_{11}$ 幅相曲线、环形器插损与端口隔离度实测数据、关键偏置器件参数表，以及数字关键帧切换期间 DAC 关断/固定偏置时序与分模块功耗测量结果。}

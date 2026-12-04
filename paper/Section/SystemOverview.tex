@@ -1,11 +1,69 @@
 % !TeX root = ../main.tex
 \section{系统概述}
 \label{sec:systemoverview}
+
 \subsection{混合视频传输架构}
-\drafttodo{混合视频传输架构。}
+\label{subsec:hybrid_architecture}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig01_hybrid_video_node.pdf}
+\caption{单节点混合数字--模拟反向散射视频传输系统架构。实线部分为已打通并完成实测表征的模拟 v2 采集--反向散射--接收解码链路；虚线部分为待完善物理层实测指标的数字关键帧与真实混合闭环评估路径。}
+\label{fig:system_arch}
+\end{figure*}
+
+本文聚焦单节点低功耗视频传输闭环（不涉及多节点并发或频分/时分多址复用），总体架构如图~\ref{fig:system_arch} 所示。系统由资源受限的单节点射频前端与算力充裕的接收机两部分构成：
+\begin{enumerate}
+\item \textbf{发射端（单节点反向散射前端）}：在外部连续波（CW）载波激励下，系统将输入的 $320\times 240$ 分辨率 8-bit 灰度视频流按图像组（GOP）划分为两类帧。设计中的稀疏关键帧采用数字阻抗切换路径；非关键帧进入已实测的模拟 v2 协议编码，由 DAC 驱动变容二极管实现连续灰度相位调制，并经三端口环形器分离调相反射与周期开关移频路径后回传天线。数字关键帧路径的实际无线性能仍待测量。
+\item \textbf{接收端（SDR 解调与参考辅助重建）}：USRP 接收机以 $5\text{ MSPS}$ 采样率捕获复数基带 IQ 信号。模拟支路经逐档数字中频下变频、$35\text{ kHz}$ 低通滤波、载波频偏补偿、Barker 同步与九级灰度校准后，输出解码图像（BMP）及帧级元数据（JSON）；滤波前的原始 FC32 IQ 亦同步分叉记录以供物理链路辨识。离线重建实验将解码后的模拟非关键帧与理想无误码 GT 关键帧输入两阶段单帧先验及多尺度对齐融合模块。真实数字关键帧的接收输出尚未进入该评估。
+\end{enumerate}
+
+目前，单节点采集--反向散射--接收/播放闭环及五档速率真实模拟链路数据（135,000 帧）已完整归档，理想无误码关键帧下的离线参考重建亦已完成两组实测批次验证；数字关键帧实际射频开关切换时序、真实数字误码下的混合链路性能及系统级功耗占比仍在独立实测推进中。
 
 \subsection{系统模型与符号定义}
-\drafttodo{系统模型与符号定义。}
+\label{subsec:system_model}
+
+为统一刻画不同关键帧密度下的调度与重建，设通用 GOP 长度为整数 $L\ge 2$，第 $g$ 组包含原视频帧 $\{x_{gL},\ldots,x_{gL+L-1}\}$。其中 $x_{gL}$ 为一帧数字关键帧（Key），其余 $L-1$ 帧为模拟非关键帧，名义关键帧比例为 $1/L$。若接收端的模拟解码帧记为 $y_t^A$，数字关键帧接收结果记为 $y_{gL}^D$，则双向参考重建可写为
+\begin{equation}
+\widehat{x}_t = f_{\theta}\!\left(y_t^A,\,\mathcal{N}_t^A,\,y_{gL}^D,\,y_{(g+1)L}^D\right),\quad gL<t<(g+1)L,
+\label{eq:generic_gop_reconstruction}
+\end{equation}
+其中 $\mathcal{N}_t^A$ 表示可用的邻近模拟帧。当前离线实验以真值帧 $x_{gL}$ 替代 $y_{gL}^D$，因此式~\eqref{eq:generic_gop_reconstruction} 尚不代表真实数字链路的端到端结果。本文已评测 $L\in\{5,10,20\}$；$L=17$（一帧关键帧加十六帧模拟帧）仅为拟定的系统评估基线，尚无正式恢复结果。使用未来关键帧的双向窗口还需至少等待相应帧到达，其在线延迟须另行实测。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig10_gop_resource.pdf}
+\caption{以 $L=17$（1 帧数字关键帧 + 16 帧模拟帧）为例的串行调度时隙与资源评价模型示意（图中各块宽度仅为功能示意，不代表实测时间比例）。}
+\label{fig:gop_resource}
+\end{figure*}
+
+以图~\ref{fig:gop_resource} 所示的串行发送调度为例，记单帧数字关键帧的实际码流及协议发送时间为 $T_D$、占用带宽为 $B_D$、消耗能量为 $E_D$；单帧完整模拟协议时隙时长为 $T_A$、等效带宽为 $B_A$、消耗能量为 $E_A$；模式切换、保护间隔与重传等不重复计入单帧的额外开销分别记为 $T_{\text{extra}}$、$C_{\text{extra}}$ 与 $E_{\text{extra}}$。则单个通用 GOP 的总持续时间、名义输出帧率（不计同步失败或丢帧）、时频资源消耗及总能耗分别定义为：
+\begin{align}
+T_G &= T_D + (L - 1) T_A + T_{\text{extra}}, \label{eq:gop_time}\\
+F_{\text{nom}} &= \frac{L}{T_G}, \label{eq:gop_fps}\\
+C_H &= B_D T_D + (L - 1) B_A T_A + C_{\text{extra}}, \label{eq:gop_resource}\\
+E_G &= E_D + (L - 1) E_A + E_{\text{extra}}. \label{eq:gop_energy}
+\end{align}
+作为对比基线，全数字方案在相同画质、帧率与可靠性约束下传输 $L$ 帧所需的总时频资源可表示为
+\begin{equation}
+C_D = \sum_{i=1}^{L} B_{D,\text{base},i} T_{D,\text{base},i} + C_{\text{base,extra}},
+\label{eq:digital_baseline_resource}
+\end{equation}
+全数字能耗 $E_{D,\text{base}}$ 亦按同口径对 $L$ 帧及附加控制开销求和。若采用并发或交织调度，则需依据实际硬件时序日志对上述重叠区间修正统计。
 
 \subsection{设计目标与资源约束}
-\drafttodo{设计目标与资源约束。}
+\label{subsec:design_goals_constraints}
+
+在一致的频谱分配与活动占用统计口径下，假设数字关键帧与全数字基线单帧开销及额外控制开销相当，由式~\eqref{eq:gop_resource} 与式~\eqref{eq:digital_baseline_resource} 可知，混合系统取得时频资源占优的必要条件为
+\begin{equation}
+B_A T_A < B_D T_D.
+\label{eq:resource_advantage}
+\end{equation}
+需要强调的是，式~\eqref{eq:resource_advantage} 度量的是单帧时频乘积（BWT），而非固定总信道宽度，其本身并不自动保证所有条件下均产生资源节省。严格的公平评价必须遵循三项约束：
+\begin{enumerate}
+\item \textbf{匹配约束与全口径占用}：全数字基线须采用实际视频压缩码流与实际物理层调制编码，在匹配重建画质、实际交付帧率及可靠性条件下对比；频谱统计须计入真实 RF 载波、上下边带、保护带以及固定分配下的持续占用；
+\item \textbf{真实失败样本纳入}：模拟与数字传输中均可能出现同步失败或重传开销，计算有效吞吐与平均每帧资源时必须计入失败尝试；
+\item \textbf{全链路能量边界}：能量模型 $E_G$ 须按同一测量边界覆盖 DAC、MCU/FPGA、射频开关、图像传感器及空闲态功耗，不能预先假定模拟路径在所有工作占空比下必然省电。
+\end{enumerate}
+
+\drafttodo{待数字关键帧真实无线物理层实测与全数字基线日志归档后，填入对应的实测 $T_D$、$B_D$、$T_{\text{extra}}$ 及匹配全数字对比参数边界。}

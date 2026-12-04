@@ -6,7 +6,7 @@
 
 安装 TeX Live 或 MiKTeX（含 IEEEtran、XeLaTeX、xeCJK、fontspec、latexmk、amsmath、graphicx、booktabs、hyperref）。上传模板中的 IEEEtran.cls 为标准 V1.8b，与本地 TeX Live 安装版本逐字节一致，因此直接使用发行版自带类文件，不重复存入仓库。Windows 默认沿用 Times New Roman、宋体、微软雅黑、楷体；没有这些字体的环境使用 Liberation Serif 和 Noto CJK（Serif/Sans/Mono SC）。不随项目分发字体。
 
-在 VS Code 单独打开 paper 目录，安装 LaTeX Workshop，打开 main.tex 并使用默认 XeLaTeX 配方；也可运行：
+在 VS Code 打开项目根目录或单独打开 paper 目录，安装 LaTeX Workshop，打开 main.tex 并使用默认 XeLaTeX 配方。若在其他编辑器中编译，请将编译器设为 XeLaTeX；pdfLaTeX 无法处理本稿的 xeCJK 和中文字符。也可运行：
 
 ```bash
 cd paper
