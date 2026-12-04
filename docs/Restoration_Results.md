@@ -1,12 +1,12 @@
-# 接收端神经网络恢复：结果核查与证据索引
+# main 分支：320×180 实测数据恢复核查
 
-**核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](Research_Draft.md)，不修改训练仓库。
+**核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](Research_Draft.md)，不修改训练仓库。第二组五档真实模拟数据及独立模型见 [feat/analog-v3 核查](Analog_Restoration_Results.md)。
 
 ## 1 数据、任务与当前系统的关系
 
-训练仓库 [hybrid_compansation 固定提交](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md) 的 MetaIoT 数据集为 270 序列×100 帧×8 条件（0、−10、−20、−40、−50、−60、−70 dB、wireless，共 216,000 manifest 记录），序列级 216/27/27 划分。训练 crop=128、batch=16，最终测试全帧 320×180；GOP10，每条件 2,430 个 No-Key 测试帧。主模型各条件独立训练，七个 NAFNet 老师为 10k 步，wireless 为 20k；v3 最终 18k–22k 步。所有参考 Key 来自 clean GT，非实际数字无线接收结果。模型使用前后两个 Key 和 t±1、t±2 四个邻居，属于双向离线评估，需要等待未来帧。
+第一组：main 分支 [hybrid_compansation 固定提交](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md) 的 MetaIoT 数据集为 270 序列×100 帧×8 条件（0、−10、−20、−40、−50、−60、−70 dB、wireless，共 216,000 manifest 记录），序列级 216/27/27 划分。训练 crop=128、batch=16，最终测试全帧 320×180；GOP10，每条件 2,430 个 No-Key 测试帧。主模型各条件独立训练，七个 NAFNet 老师为 10k 步，wireless 为 20k；v3 最终 18k–22k 步。所有参考 Key 来自 clean GT，非实际数字无线接收结果。模型使用前后两个 Key 和 t±1、t±2 四个邻居，属于双向离线评估，需要等待未来帧。
 
-与总体研究稿第 3 节 320×240、100–500 kSPS、135,000 帧实测数据及系统 GOP17 基线不同；仓库没有提供二者逐帧身份映射，不能把条件标签换算成像素率或标定接收 SNR，也不能宣称已在最新五档数据上训练。wireless 是该数据集的条件名称，不是当前混合 RF 端到端测量。两组证据分别支撑真实链路的失真特性与参考辅助恢复的可行性。
+两分支均为真实反向散射采集，源视频均为 REDS 270 场景，采用同一场景划分（216/27/27）；不属于两个完全独立的源视频集。main 为 320×180 顺序扫描、八个衰减条件；feat/analog-v3 为第3节的 320×240 蛇形扫描、五档像素速率数据。两组是不同接收批次和不同模型，均已完成理想 GT Key 的离线恢复。GOP、参考数量、训练预算与损伤类型不同，不能以绝对 PSNR 差推断哪个架构更优，也不能将衰减标签换算为 SNR 或像素率。
 
 ## 2 网络及机制
 
@@ -44,7 +44,7 @@ wireless：输入 20.042 → NAFNet 28.413 → v3 30.466 dB，SSIM 0.5290 → 0.
 
 详细 本页。本次核查依据提交的结果 JSON、配对 JSON、配置样例、源码和报告，没有原始训练图像、逐帧 dump、实际缓存及 checkpoint，不能重新执行推理、验证缓存覆盖或重算帧级 CI。尤其修复缓存脚本默认用 clean 初始化整个数组，未写入的非 Key 会保留 GT；需在本机确认每条件 27,000 帧完整覆盖、非 Key 均由老师推理写入并记录哈希，再作最终论文复现。未发现已提交汇总数字矛盾，不等于独立排除所有数据泄漏风险。
 
-当前建议以 v3 替代早期 Warp 为恢复研究的主结果，在 320×240 五档真实模拟数据及实际数字 Key（或明确标注理想 Key 的独立实验）上按 GOP17 重新验证；报告 Key-only / 邻居-only / 完整参考、未来参考等待、缓存和计算开销、失败帧与真实数字误码影响。保留早期模型图及历史稿作为发展记录，不再引用已被协议修正的旧主数字。
+main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已在最新五档真实模拟数据上完成训练及测试，见独立专项报告。后续应验证 GOP17、实际数字 Key、未来参考等待与真实联合系统指标，不能声称尚未开展五档恢复训练。
 
 
 ## 6. 逐条件结果溯源
@@ -69,4 +69,4 @@ wireless：输入 20.042 → NAFNet 28.413 → v3 30.466 dB，SSIM 0.5290 → 0.
 
 ## 7. 复现与研究边界
 
-建议本地保留数据/manifest/缓存/checkpoint 指纹、逐帧预测指标和序列级配对 CI；保证 teacher 不接触测试标签（允许的 GT Key 除外），检查每个缓存有效标记。GOP17、五档真实数据及真实数字 Key 验证仍需独立证据。所有引用固定到训练仓库提交；本次未运行训练或推理。
+建议本地保留数据/manifest/缓存/checkpoint 指纹、逐帧预测指标和序列级配对 CI；保证 teacher 不接触测试标签（允许的 GT Key 除外），检查每个缓存有效标记。五档真实数据恢复已在 feat/analog-v3 完成；GOP17 及真实数字 Key 验证仍需独立证据。所有引用固定到训练仓库提交；本次未运行训练或推理。
