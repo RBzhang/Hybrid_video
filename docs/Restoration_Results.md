@@ -1,0 +1,72 @@
+# 接收端神经网络恢复：结果核查与证据索引
+
+**核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](Research_Draft.md)，不修改训练仓库。
+
+## 1 数据、任务与当前系统的关系
+
+训练仓库 [hybrid_compansation 固定提交](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md) 的 MetaIoT 数据集为 270 序列×100 帧×8 条件（0、−10、−20、−40、−50、−60、−70 dB、wireless，共 216,000 manifest 记录），序列级 216/27/27 划分。训练 crop=128、batch=16，最终测试全帧 320×180；GOP10，每条件 2,430 个 No-Key 测试帧。主模型各条件独立训练，七个 NAFNet 老师为 10k 步，wireless 为 20k；v3 最终 18k–22k 步。所有参考 Key 来自 clean GT，非实际数字无线接收结果。模型使用前后两个 Key 和 t±1、t±2 四个邻居，属于双向离线评估，需要等待未来帧。
+
+与总体研究稿第 3 节 320×240、100–500 kSPS、135,000 帧实测数据及系统 GOP17 基线不同；仓库没有提供二者逐帧身份映射，不能把条件标签换算成像素率或标定接收 SNR，也不能宣称已在最新五档数据上训练。wireless 是该数据集的条件名称，不是当前混合 RF 端到端测量。两组证据分别支撑真实链路的失真特性与参考辅助恢复的可行性。
+
+## 2 网络及机制
+
+![图5：window v3 参考辅助恢复](figures/fig12_window_v3.svg)
+
+单帧 NAFNet (1.67 M) 先修复当前帧及邻居，Key 保留 GT；用修复目标与各参考估计 Farneback 光流并预对齐，v3 将当前接收帧与单帧先验联合编码、六个参考共享编码，在 1/4、1/2、1/1 尺度做残差对齐、基于相似度/分歧/方差/光度一致性与元数据的逐像素 softmax 门控及融合，预测相对接收帧的残差。来源：[结构代码](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/window_models_v3.py)、[预对齐缓存](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/build_warped_reference_cache.py)、[v3 方法](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/WINDOW_V3_PREALIGNED_2026-11-28.md)。预对齐脚本默认 flow-scale=0.5，实际缓存配置以本地记录为准；每条件预对齐缓存约 8.7 GiB。不是仅一个网络的一次前向。
+
+## 3 最终全帧结果（逐条件匹配 NAFNet）
+
+| 条件 | 输入 PSNR | NAFNet | window v3 | ΔPSNR | 帧级配对 95% CI | 胜率 | SSIM | Tier B | Tier C |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 0 dB | 23.007 | 31.895 | 33.399 | +1.504 | [1.477, 1.530] | 98.4% | 0.9601 | 89.8% | 98% |
+| −10 dB | 23.043 | 31.829 | 33.270 | +1.441 | [1.415, 1.468] | 98.8% | 0.9569 | 87.1% | 97.1% |
+| −20 dB | 23.301 | 31.868 | 33.390 | +1.522 | [1.495, 1.550] | 99.8% | 0.9588 | 88.1% | 97.4% |
+| −40 dB | 23.235 | 31.532 | 33.021 | +1.489 | [1.462, 1.517] | 99.4% | 0.9527 | 79.6% | 97.4% |
+| −50 dB | 22.984 | 29.845 | 31.793 | +1.948 | [1.912, 1.985] | 98.6% | 0.9381 | 40.3% | 95.3% |
+| −60 dB | 20.056 | 27.213 | 29.635 | +2.422 | [2.372, 2.471] | 97.8% | 0.8975 | 4.1% | 56.6% |
+| −70 dB | 14.923 | 23.132 | 25.514 | +2.382 | [2.303, 2.463] | 92.7% | 0.7896 | 0.3% | 6.3% |
+| wireless | 20.042 | 28.413 | 30.466 | +2.053 | [2.006, 2.098] | 97.9% | 0.9167 | 12.6% | 80.5% |
+
+![图6：最终恢复 PSNR 与相对 NAFNet 增益](figures/fig13_window_v3_results.svg)
+
+八条件等权平均配对增益 +1.845 dB，范围 +1.441～+2.422 dB。八份配对 JSON 与八份最终 test_best.json 的模型均值、帧数一致；配对脚本按 (sequence_id, frame) 连接，5,000 次逐帧重采样，CI 均为正、逐帧胜率 92.7–99.8%。帧间相关性未纳入该 CI，论文宜再按 27 个测试序列做 cluster bootstrap。Tier A/B/C 是仓库定义的逐帧联合 PSNR/SSIM 门槛（35/0.98、30/0.95、25/0.90），不是主观无损或通用应用验收标准。Tier A 最高仅 4.8%，重损伤下 Tier C 仅 56.6%/6.3%；不声称所有场景可用。
+
+wireless：输入 20.042 → NAFNet 28.413 → v3 30.466 dB，SSIM 0.5290 → 0.8708 → 0.9167；相对单帧 +2.053 dB、+0.04585 SSIM，Tier C 从 15.8% 到 80.5%，Tier B 从 0 到 12.6%。该增益属于多参考、预对齐和融合的整体增量，不是仅数字 Key 的独立贡献。0 至 −40 dB 即使使用强单帧先验仍有 +1.44～+1.52 dB；重损伤增益总体更大但绝非严格单调。
+
+## 4 机制、鲁棒性与修正后的历史对照
+
+- wireless 早期诊断中，用噪声目标估流的对齐参考 PSNR 24.69 dB，改用修复目标为 26.54 dB；干净目标/干净邻居 oracle 为 30.80 dB（仅诊断）。固定旧 v2 权重，预对齐修复邻居使 28.920→29.560 dB、Tier C 30.3%→65.7%。这些支持预对齐设计，不是最终 v3 的独立模块因果消融。
+- 全八条件最终模型使用序列错配增强；整组参考错配使 PSNR 下降 1.04–2.09 dB（wireless 30.470→28.719，Tier C 80.5%→19.8%）。该压力测试不是实际数字包错误率/丢包测量，仍有明显退化。
+- wireless seed 2024 14k：30.594 dB/0.9207；主表 seed 1234 20k：30.466/0.9167；双模型集成 30.651/0.9204、Tier C 83.9%。保留预定主表，不把不同步数或集成替换为单模型主结果。−70 dB SSIM-heavy 微调无益（−0.12 dB），保留原 18k。
+- 2026-11-25 已修正尾部未来 Key 泄漏（旧 manifest 错用 frame 99，可能把目标 GT 当参考）；修正后无真实未来 Key 时标记无效并回退最后真实 Key。早期裁剪结果不再作为主结果。−70 dB 的 Warp 10k 在修正 manifest 重训，GOP5/10/20 相对 N0 分别 +1.675/+0.969/+0.203 dB（全帧，2160/2430/2565 No-Key 帧）；子集不同，不能插值得到 GOP17 增益，更不是 v3 的 GOP 消融。
+
+## 5 核查范围及后续衔接
+
+详细 本页。本次核查依据提交的结果 JSON、配对 JSON、配置样例、源码和报告，没有原始训练图像、逐帧 dump、实际缓存及 checkpoint，不能重新执行推理、验证缓存覆盖或重算帧级 CI。尤其修复缓存脚本默认用 clean 初始化整个数组，未写入的非 Key 会保留 GT；需在本机确认每条件 27,000 帧完整覆盖、非 Key 均由老师推理写入并记录哈希，再作最终论文复现。未发现已提交汇总数字矛盾，不等于独立排除所有数据泄漏风险。
+
+当前建议以 v3 替代早期 Warp 为恢复研究的主结果，在 320×240 五档真实模拟数据及实际数字 Key（或明确标注理想 Key 的独立实验）上按 GOP17 重新验证；报告 Key-only / 邻居-only / 完整参考、未来参考等待、缓存和计算开销、失败帧与真实数字误码影响。保留早期模型图及历史稿作为发展记录，不再引用已被协议修正的旧主数字。
+
+
+## 6. 逐条件结果溯源
+
+| 条件 | 最终评测与配对统计 |
+|---|---|
+| 0 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/0dB.json) |
+| −10 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/neg10.json) |
+| −20 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/neg20.json) |
+| −40 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/neg40.json) |
+| −50 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/neg50.json) |
+| −60 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/neg60.json) |
+| −70 dB | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/neg70.json) |
+| wireless | [配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/paired_v3_final_vs_teacher/wireless.json) |
+
+- [最终指标审计报告](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/audit_report.txt)；[验收统计](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/acceptance_v3_final.json)；[配对脚本](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/paired_from_samples.py)。
+- [最终训练/测试总结](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/NETWORK_AND_RESULTS_SUMMARY.md)；[v3 机理与负结果](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/WINDOW_V3_PREALIGNED_2026-11-28.md)。
+- [修正 manifest](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/PROTOCOL_FIX_2026-11-25.md)；[GOP 正式重训](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/docs/GOP_RETRAIN_2026-11-27.md)。
+- [wireless 最终测试](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/window_v3_nafnet_wireless_ssim_20k/test_best.json)；[NAFNet 基线](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/nafnet_wireless_v2_20k/test_best.json)；[错配压力测试](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/diagnostics/v3_robustness_final_wireless_20k.json)。
+- [第二种子](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/window_v3_nafnet_wireless_seed2024_ssim_v1/test_best.json)；[集成](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/runs/window_v3_nafnet_wireless_ensemble/test_best.json)。
+- [缓存生成](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/build_restored_cache.py)；[预对齐](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/build_warped_reference_cache.py)；[结果审计脚本](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/audit_final_results.py)。
+
+## 7. 复现与研究边界
+
+建议本地保留数据/manifest/缓存/checkpoint 指纹、逐帧预测指标和序列级配对 CI；保证 teacher 不接触测试标签（允许的 GT Key 除外），检查每个缓存有效标记。GOP17、五档真实数据及真实数字 Key 验证仍需独立证据。所有引用固定到训练仓库提交；本次未运行训练或推理。
