@@ -1,22 +1,15 @@
-# Hybrid Video — Research Draft
+# Hybrid Video — 单节点混合数字–模拟反向散射视频
 
-混合数字–模拟背散射视频传输系统的研究构想与当前进度（MetaIoT Research Draft）。
+**当前版本 v2.0（2026-12-04）：** 单节点采集—反向散射—接收/播放闭环已实现，环形器结构改善移频时的相位范围压缩；五档真实模拟 v2 数据与分析已归档。取消多节点设想，聚焦单节点电路、模拟链路、数字关键帧和混合恢复。数字 Key 的完整无线性能、资源和能量优势仍待量化。
 
-**当前进度（2026-11-23）：** 单节点视频采集 → 反向散射 → 接收/播放端到端链路已打通；多节点数字 Key TDMA、模拟视频 FDMA、RF 带宽与功耗指标尚待系统级量化验证。
+![单节点系统架构](docs/figures/fig01_hybrid_video_node.svg)
 
-**阅读材料：**
-- [研究文档（Markdown，可在 GitHub 直接阅读）](docs/Research_Draft.md)
-- [独立 HTML（包含图像和公式）](docs/Research_Draft.html)
-- [频率合成、移频与 Tag 本地闭环反馈完整设计](docs/frequency_synthesis_local_feedback_design.md)
-- [Path-A 10 MHz→20 MHz 相干倍频 SVG](docs/figures/frequency_path_a.svg)
-- [Path-B Clapp VCO SVG](docs/figures/frequency_path_b_clapp.svg)
-- [Tag 本地频率检测闭环 SVG](docs/figures/local_feedback.svg)
-- [STM32U575/HM0360 资源核对 SVG](docs/figures/pinout_check.svg)
-- [单节点混合数字–模拟反向散射 SVG](docs/figures/fig01_hybrid_video_node.svg)
-- [多节点数字 TDMA / 模拟 FDMA 共享接收机 SVG](docs/figures/fig02_multinode_tdm_fdma.svg)
+| 文档 | 内容 |
+|---|---|
+| [研究主文档](docs/Research_Draft.md) | 研究动机、当前系统、GOP17、真实测量、历史恢复结果和实验路线 |
+| [HTML 版研究稿](docs/Research_Draft.html) | 与 Markdown 同步，图片相对路径 |
+| [Backscatter 电路设计](docs/Backscatter_Hardware.md) | 原串联结构、ADG901 对照、环形器优化、证据边界 |
+| [单节点频率计划](docs/frequency_synthesis_local_feedback_design.md) | 硬件 RF 移频、数字 IF、像素率、接收采样率 |
+| [真实模拟链路分析仓库](https://github.com/RBzhang/hybrid_receive/tree/03732398b6572008e4c1e0dc5b243fcd4def0e54) | 接收机、协议、135,000 帧、75 IQ、Stage 1–5 结果 |
 
-本文材料包含：研究背景与动机、混合 Backscatter 系统架构、数字/模拟频谱预算、10 节点带宽节省计算、KFM-Restore 已有实验、风险与验证路线。
-
-> 重要：8 kHz 模拟预滤波、20 kHz/节点的 RF OBW，以及约 72.8%–76.8% 的频谱节省属于待验证的设计预算，不是已经完成的真实 RF 实验结果。
-
-图像素材位于 [docs/figures/](docs/figures/)。
+旧版多节点预算、10 MHz 倍频/VCO 候选及 GOP10 离线实验的历史原稿可通过 [旧提交](https://github.com/RBzhang/Hybrid_video/tree/384e9b13638520a55d94c8b872e6e9be3e32030a) 查看；当前文档仅保留与单节点研究相关的离线恢复证据。未重新计算原始实测数据或修改硬件/接收机。
