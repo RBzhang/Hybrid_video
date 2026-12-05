@@ -45,3 +45,6 @@
 | [ideal_measured_spectrum.pdf](measured/ideal_measured_spectrum.pdf) | [源图](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/analysis/results/stage2/figures/05_ideal_vs_measured_modulation_spectrum.pdf) | `9df558879396bd1056a67601cbc70bb427c562ba` |
 
 - `receiver_pipeline.tex`：接收机实际数据流与滤波前 IQ 分流，依据 hybrid_receive @ 03732398 的 RECEIVER_IMPLEMENTATION.md / RECEIVED_DATA_GUIDE.md。
+
+
+2026-12-05：`burst_early_fusion.tex` 依据 [BurstNAFNet 源码](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/analog_models.py)，`burst_gop_latest.tex` 依据该提交 `runs/analog_burstk6_base48_30k_ssim_v1/{test_best,cross_gop5,cross_gop20}.json`。旧 V3 图继续作为对照，不标为最新最优。尚未编译检查。

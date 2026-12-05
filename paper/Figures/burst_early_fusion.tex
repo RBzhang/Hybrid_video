@@ -1,0 +1,21 @@
+% BurstNAFNet at 621954a: input-space concatenation, residual NAFNet.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[paperanalog,text width=2.1cm] (raw) at (1.3,3.3) {Current observation\\$Y_t$};
+\node[paperanalog,text width=2.1cm] (prior) at (1.3,2.15) {Single-frame prior\\$P_t$};
+\node[paperanalog,text width=2.1cm] (nb) at (1.3,1) {6 aligned\\neighbours};
+\node[paperkey,text width=2.1cm] (key) at (1.3,-.15) {2 aligned Keys};
+\node[paperblock,text width=2.1cm] (pos) at (1.3,-1.30) {5 conditioning\\planes};
+\node[papermethod,text width=1.5cm,minimum height=4.9cm] (cat) at (4.1,1) {Concat\\15 channels};
+\foreach \a in {raw,prior,nb,key,pos}{\draw[paperarrow] (\a.east)--(cat.west |- \a.east);}
+\node[paperblock,text width=2.1cm] (enc) at (7,1) {NAFNet\\encoder};
+\node[paperblock,text width=1.7cm] (mid) at (9.65,1) {Middle\\blocks};
+\node[paperblock,text width=2.1cm] (dec) at (12.3,1) {NAFNet\\decoder};
+\node[papermethod,text width=2.1cm] (out) at (15.3,1) {$\operatorname{clip}(Y_t+\Delta)$\\Restored frame};
+\draw[paperarrow] (cat)--(enc);
+\draw[paperarrow] (enc)--(mid);
+\draw[paperarrow] (mid)--(dec);
+\draw[paperarrow] (dec)--(out);
+\draw[paperarrow,dashed] (enc.north)--++(0,.6)-|node[pos=.25,above]{Multiscale skip connections}(dec.north);
+\draw[paperarrow,analoggreen] (raw.north)--++(0,.5)-|(out.north);
+\node[anchor=west] at (6.0,-.4) {No explicit reference gate or FiLM in fusion backbone};
+\end{tikzpicture}
