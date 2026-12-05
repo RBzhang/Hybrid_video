@@ -9,3 +9,5 @@
 | [historical/](historical/) | 早期恢复、GOP 与 ReferenceWarp 图，仅供追溯 |
 
 CSV 已移至 [实验汇总数据](../evaluation/data/)。原图不变，正式论文图表独立保存在 [paper/Figures](../../paper/Figures/README.md)。
+
+2026-12-05：原 V3 图源保留为历史基线，最新模型指标见 [五档早融合 CSV](../evaluation/data/analog_burst_latest_metrics.csv) 与 [八条件共享 CSV](../evaluation/data/window_v3_shared_latest_metrics.csv)。

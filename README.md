@@ -1,6 +1,6 @@
 # Hybrid Video — 单节点混合数字–模拟反向散射视频
 
-**当前版本 v2.2（2026-12-04）：** 单节点采集—反向散射—接收/播放闭环已实现，环形器结构改善移频时的相位范围压缩；五档真实模拟 v2 数据与分析已归档。取消多节点设想，聚焦单节点电路、模拟链路、数字关键帧和混合恢复。两个分支均已完成实测接收数据的理想 Key 离线恢复：main 八条件 +1.44～+2.42 dB；feat/analog-v3 五档 GOP5 +4.074 dB（对各自 NAFNet 先验）；数字 Key 的完整无线性能、资源和能量优势仍待量化。
+**当前版本 v2.3（2026-12-05）：** 单节点采集—反向散射—接收/播放闭环已实现，环形器结构改善移频时的相位范围压缩；五档真实模拟 v2 数据与分析已归档。取消多节点设想，聚焦单节点电路、模拟链路、数字关键帧和混合恢复。2026-12-05 最新：五档模拟 v2 的 BurstNAFNet 早融合（6 邻居+2 Key、base48、34k）同权重 GOP5/10/20 平均30.34/29.05/27.84 dB；八条件共享 Window v3（FiLM+蒸馏+重损伤微调27.5k）平均31.27 dB，相对八专用模型有符号差−0.038 dB（绝对差0.116）。两组同源不同接收批次，仍为理想 Key 离线结果。burst 无独立 Key 槽的实验仍可能从邻居槽获得真值 Key，不能称为纯模拟无 Key 基线。 数字 Key 的完整无线性能、资源和能量优势仍待量化。
 
 ![单节点系统架构](docs/figures/system/fig01_hybrid_video_node.svg)
 
@@ -15,8 +15,8 @@
 | [单节点频率计划](docs/hardware/frequency_synthesis_local_feedback_design.md) | 硬件 RF 移频、数字 IF、像素率、接收采样率 |
 | [main 分支恢复核查](docs/evaluation/Restoration_Results.md) | window v3、八条件最终指标、协议修正、鲁棒性与复现边界 |
 | [模拟 v2 恢复核查](docs/evaluation/Analog_Restoration_Results.md) | 五档 320×240、AnalogWindowV3、GOP5/10/20、负结果及缓存核查 |
-| [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/README.md) | 与 main 独立的实测数据/模型 |
-| [main 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md) | 320×180、GOP10、理想 Key；独立于当前五档实验 |
+| [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/README.md) | 与 main 独立的实测数据/模型 |
+| [main 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/README.md) | 320×180、GOP10、理想 Key；独立于当前五档实验 |
 | [真实模拟链路分析仓库](https://github.com/RBzhang/hybrid_receive/tree/03732398b6572008e4c1e0dc5b243fcd4def0e54) | 接收机、协议、135,000 帧、75 IQ、Stage 1–5 结果 |
 
 旧版多节点预算、10 MHz 倍频/VCO 候选及 GOP10 离线实验的历史原稿可通过 [旧提交](https://github.com/RBzhang/Hybrid_video/tree/384e9b13638520a55d94c8b872e6e9be3e32030a) 查看；旧离线数值以修正后的主结果为准。未重新计算原始实测数据或修改硬件/接收机。

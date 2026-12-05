@@ -1,5 +1,7 @@
 # 模拟 v2 真实接收数据恢复：feat/analog-v3 核查
 
+> **当前更新见下文 2026-12-05 章节**；原报告作为 2026-12-04 V3 基线保留。
+
 源提交：[bf0f8514](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/README.md)。与 [main 分支恢复核查](Restoration_Results.md) 并列，不是同一模型或同一接收数据的版本替换。
 
 两分支均为真实反向散射采集，源视频均为 REDS 270 场景，采用同一场景划分（216/27/27）；不属于两个完全独立的源视频集。main 为 320×180 顺序扫描、八个衰减条件；feat/analog-v3 为第3节的 320×240 蛇形扫描、五档像素速率数据。两组是不同接收批次和不同模型，均已完成理想 GT Key 的离线恢复。GOP、参考数量、训练预算与损伤类型不同，不能以绝对 PSNR 差推断哪个架构更优，也不能将衰减标签换算为 SNR 或像素率。
@@ -75,3 +77,47 @@
 - 配对负结果：[遮挡](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/runs/analog_v3_gop10_occ_ssim_v1/paired_vs_gop10_ssim.json) · [学习式流](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/runs/analog_v3_gop10_flow_ssim_v1/paired_vs_occ_ssim.json) · [监督门控](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/runs/analog_v3_gop10_rel_ssim_v1/paired_vs_occ_ssim.json) · [联合训练](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/runs/analog_v3j_gop10_ssim_v1/paired_vs_occ_ssim.json) · [JSON统计](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/runs/analog_iq_prior_analysis.json)。
 
 本次只核查已提交文件，不修改训练仓库，不执行新训练，不更改接收机。 
+
+
+## 2026-12-05 更新：多帧早融合与宽模型（当前最佳已归档结果）
+
+固定提交 [621954a](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/docs/ANALOG_ADAPTATION.md)，较前次增加 4 个提交。原 V3 结果保留为历史基线，不再称为当前最优。所有结果仍是同一 REDS 场景划分、真实模拟接收、理想 GT Key、双向离线评估。
+
+### 架构与实验演进
+
+`BurstNAFNet` 直接拼接当前观测、单帧先验、Farneback 预对齐的邻居和可选两个 Key、五个位置平面，再通过 NAFNet 编解码器预测相对于 noisy 的残差；没有显式参考门控、FiLM 特征调制或独立参考编码器。4 邻居+2 Key 为 13 通道，6 邻居+2 Key 为 15 通道。位置平面仍存在，不能声称整个模型完全无元数据。参考 [analog_models.py](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/analog_models.py)、[train_analog.py](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/train_analog.py)。
+
+| GOP10 模型 | 100 | 200 | 300 | 400 | 500 | 平均 PSNR |
+|---|---:|---:|---:|---:|---:|---:|
+| V3 遮挡+SSIM（历史） | 30.28 | 28.43 | 27.35 | 26.37 | 25.56 | 27.60 |
+| burst（无独立 Key 槽）+SSIM | 29.41 | 27.25 | 26.06 | 25.10 | 24.36 | 26.44 |
+| burstk 4 邻居+SSIM | 30.27 | 28.66 | 27.60 | 26.68 | 25.92 | 27.82 |
+| burstk6 base32+SSIM | 30.72 | 28.99 | 27.85 | 26.88 | 26.07 | 28.10 |
+| burstk6 base48 30k | 31.73 | 29.80 | 28.58 | 27.54 | 26.71 | 28.87 |
+| burstk6 base48 34k+SSIM | 31.95 | 29.99 | 28.75 | 27.69 | 26.86 | 29.05 |
+
+每档 2430 帧，共12150。burstk6 vs V3 同帧 +0.502728 dB（93.79%胜率）；vs 4 邻居 +0.275412 dB（88.58%）；base48 vs base32 +0.949299 dB（99.967%胜率，而非严格100%；各档帧级95% CI 均为正）。宽度、步数、batch、参考增强及验证配置同时改变，不可将全部增益归因于容量。base48 配置为 30k+4k、batch8、crop128、seed1234、HF .1/FFT .05，SSIM 微调 .3，lr 2e-4→5e-5；四种参考扰动概率均为0，遮挡关闭，验证最多200 batch。约3.73M融合参数（上游报告，未独立计数），不含先验与缓存。base32约1.67M。
+
+**关键核查：burst 并非严格无 Key。** [analog_data.py](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/analog_data.py) 的 `__getitem__` 在 prealigned 分支先按当前 GOP 将命中 prev/next Key 的邻居槽替换成 warped GT Key，再在 `use_clean_keys=False` 时清空独立 keys 张量。train/evaluate 的 burst 均走该分支。因此 +2.271929 dB（公共10800帧 vs 24k先验、胜率99.73%）只能称为无独立 Key 槽模型增益，不能证明纯模拟邻居独立贡献或严格 analog-only 性能。必须在禁用 Key 时同时禁止邻居替换，验证 teacher-only cache 并重训/重测；已合法提供 Key 的 burstk 不因此被判为目标 GT 泄漏，但仍需缓存核验。早融合优于 V3 的结果支持联合处理策略，不单独证明亚像素反卷积机制。
+
+### 同权重跨 GOP：base48 34k（GOP10 训练）
+
+| kSPS | GOP5 PSNR/SSIM | GOP10 PSNR/SSIM | GOP20 PSNR/SSIM | GOP5/10/20 Tier C |
+|---:|---:|---:|---:|---:|
+| 100 | 33.17 / 0.949 | 31.95 / 0.933 | 30.90 / 0.915 | 97.5% / 87.4% / 69.9% |
+| 200 | 31.38 / 0.929 | 29.99 / 0.903 | 28.73 / 0.871 | 83.8% / 59.3% / 35.6% |
+| 300 | 30.12 / 0.911 | 28.75 / 0.879 | 27.45 / 0.839 | 69.1% / 42.1% / 22.8% |
+| 400 | 28.98 / 0.892 | 27.69 / 0.856 | 26.44 / 0.811 | 51.7% / 27.4% / 13.8% |
+| 500 | 28.03 / 0.874 | 26.86 / 0.836 | 25.67 / 0.788 | 33.7% / 17.1% / 8.9% |
+| 均值 PSNR | 30.34 | 29.05 | 27.84 | — |
+
+每档 GOP5/10/20 分别2160/2430/2565帧，非关键帧集合不同，不能作跨 GOP 配对。GOP5 的 matched raw 均值21.070（约+9.27 dB，包含单帧和多帧及 Key 的全部增益，不是纯 Key 增益）；相对同 GOP 旧 V3 28.151 为描述性+2.19 dB，不是匹配预算消融。GOP20 旧 base32 4邻居专训均值27.049，不能与 base48 交叉测试混为同权重实验。GOP17未测。
+
+其他结果：4邻居 burstk vs 24k prior 公共10800帧 +3.582623 dB（99.84%胜率）；Key 遮挡筛选版微调后 vs 原始 Key −0.065467 dB（32.44%胜率），不建议默认采用；逐率专家仅+0.04～0.17 dB（上游报告），保留共享模型优先。当前未提供 base48 对匹配24k先验的逐帧配对文件；不可把描述性均值差写为配对 CI。
+
+### 源文件与核查差异
+
+- [base48 34k 全帧](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_ssim_v1/test_best.json)、[GOP5](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_ssim_v1/cross_gop5.json)、[GOP20](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_ssim_v1/cross_gop20.json)、[配对](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_ssim_v1/paired_vs_base32.json)、[配置](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_ssim_v1/config.json)。
+- [30k 未微调 JSON](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_v1/test_best.json) 五档算术均值 **28.873**，上游文字28.73有误；微调均值29.048，增益0.175 dB（描述性）。
+- [burst 配对](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burst_gop10_ssim_v1/paired_vs_prior24.json)、[burstk 配对](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk_gop10_ssim_v1/paired_vs_prior24.json)、[六邻居 vs V3](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_gop10_ssim_v1/paired_vs_v3.json)、[vs 四邻居](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_gop10_ssim_v1/paired_vs_burstk4.json)、[掩码对照](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_masked_gop10_ssim_v1/paired_vs_raw.json)。
+- [最新汇总 CSV](data/analog_burst_latest_metrics.csv)。未重新运行模型，未获取实际缓存/权重/逐帧文件；正式投稿需场景级CI、独立种子、真实数字Key、缓存覆盖与因果窗口、推理时延。

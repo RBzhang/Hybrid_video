@@ -1,5 +1,7 @@
 # main 分支：320×180 实测数据恢复核查
 
+> **当前更新见下文 2026-12-05 章节**；原报告为专用模型基线。
+
 **核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](../system/Research_Draft.md)，不修改训练仓库。第二组五档真实模拟数据及独立模型见 [feat/analog-v3 核查](Analog_Restoration_Results.md)。
 
 ## 1 数据、任务与当前系统的关系
@@ -70,3 +72,27 @@ main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已
 ## 7. 复现与研究边界
 
 建议本地保留数据/manifest/缓存/checkpoint 指纹、逐帧预测指标和序列级配对 CI；保证 teacher 不接触测试标签（允许的 GT Key 除外），检查每个缓存有效标记。五档真实数据恢复已在 feat/analog-v3 完成；GOP17 及真实数字 Key 验证仍需独立证据。所有引用固定到训练仓库提交；本次未运行训练或推理。
+
+
+## 2026-12-05 更新：单融合模型覆盖八条件
+
+固定提交 [3cdee39](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/docs/PROJECT_SUMMARY.md)，较前次增加11个提交。原八套专用模型及其配对 CI 保留为基线。共享模型使用同一数据与 GOP10、每条件2430非关键帧、理想 Key。一个融合 checkpoint 替代八个，但仍使用条件匹配的单帧先验、预对齐缓存（上游约8.7 GiB/条件），不是完整接收端仅一个模型或已经验证跨未知条件泛化。
+
+| 条件 | 专用 V3 | 共享22k | 共享24k | 共享26k | 共享27.5k | SSIM（27.5k） | Tier C | Δ vs 专用 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 33.399 | 33.393 | 33.393 | 33.479 | 33.442 | 0.9599 | 98.0% | 0.043 |
+| -10 | 33.270 | 33.232 | 33.252 | 33.336 | 33.331 | 0.9572 | 97.0% | 0.061 |
+| -20 | 33.390 | 33.153 | 33.275 | 33.249 | 33.179 | 0.9565 | 97.2% | -0.211 |
+| -40 | 33.021 | 32.816 | 32.982 | 32.933 | 32.896 | 0.9534 | 97.3% | -0.125 |
+| -50 | 31.793 | 31.461 | 31.573 | 31.580 | 31.661 | 0.9374 | 94.9% | -0.132 |
+| -60 | 29.635 | 29.317 | 29.412 | 29.426 | 29.528 | 0.8951 | 53.3% | -0.107 |
+| -70 | 25.514 | 25.194 | 25.346 | 25.344 | 25.471 | 0.7863 | 6.9% | -0.043 |
+| wireless | 30.466 | 30.542 | 30.556 | 30.589 | 30.671 | 0.9218 | 84.8% | 0.205 |
+
+27.5k 平均PSNR 31.273 dB，相对专用模型平均有符号差 -0.038 dB，平均绝对差 0.116 dB；相对旧匹配NAFNet均值差约 +1.81 dB（非新逐帧配对）。wireless 30.671/.9218、Tier C 84.8%，专用30.466/.9167、80.5%；−60 Tier C 53.3%仍低于专用56.6%，−70仅6.9%。
+
+训练：22k混合数据按条件分组 batch；从22k加零初始化的 target FiLM，使用8个冻结专用V3教师的输出蒸馏（0.5×Charbonnier），26k lr2e-5；27.5k从26k仅用−50/−60/−70续训1.5k（lr1e-5），重损伤验证选择，推理不需要八个蒸馏教师，但仍依赖相应先验。24k/26k差距说明继续训练配方有效，缺少同预算无蒸馏/无FiLM对照，不能证明增益唯一来自蒸馏或排除预算影响。A1三条件修改 condition id、SNR元数据的PSNR下降不超过0.034 dB（缓存与观测不变），不能据此宣称实际部署完全不需要条件或质量估计；无FiLM版本尚未验证。
+
+七条件种子复跑（−70除外）上游报告平均绝对差0.075 dB、最大0.128 dB（wireless）；wireless第二seed使用14k，与20k比较并非严格同预算。专用模型单Key平移4px在0/−50/wireless下降约0.29/0.20/0.42 dB。三条件 temporal JSON 中 flicker 4.56/5.72/6.80（2160相邻非Key对/条件），不是共享模型结果；需与原始/单帧基线对照才可声称时序改善。脚本实际 warp flow 与注释需核对，JSON说明各序列自身估流；不要把 warp error ratio 当作公共同一flow指标。LPIPS未测。
+
+证据：[训练总结](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/docs/WINDOW_V3_PREALIGNED_2026-11-28.md)、[27.5k配置](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/runs/window_v3_mixed_heavy_boost_275k/config.json)、[逐条件 JSON 目录](https://github.com/RBzhang/hybrid_compansation/tree/3cdee39b218b256d5c922dbc56e3ca9454542d5b/runs/window_v3_mixed_heavy_boost_275k)、[A1及时序](https://github.com/RBzhang/hybrid_compansation/tree/3cdee39b218b256d5c922dbc56e3ca9454542d5b/runs/diagnostics)、[蒸馏代码](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/train_window.py)、[FiLM代码](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/window_models_v3.py)、[CSV](data/window_v3_shared_latest_metrics.csv)。未重新推理或训练，无新模型场景级CI。
