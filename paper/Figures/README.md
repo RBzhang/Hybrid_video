@@ -48,3 +48,5 @@
 
 
 2026-12-05：`burst_early_fusion.tex` 依据 [BurstNAFNet 源码](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/analog_models.py)，`burst_gop_latest.tex` 依据该提交 `runs/analog_burstk6_base48_30k_ssim_v1/{test_best,cross_gop5,cross_gop20}.json`。旧 V3 图继续作为对照，不标为最新最优。尚未编译检查。
+
+2026-12-05 论文叙事整合：`gop5_performance.tex` 改为 GOP5 原始/先验/V3/BurstK6 与 GOP10 base48 相对 base32 配对增益双面板；右图源自 `runs/analog_burstk6_base48_30k_ssim_v1/paired_vs_base32.json`。`gop_tradeoff.tex` 保留历史 V3 源，不再作为正文主图。旧表的匹配先验增益仍在正文报告。
