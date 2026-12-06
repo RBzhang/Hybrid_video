@@ -57,7 +57,11 @@ I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 \label{fig:burst_early_fusion}
 \end{figure*}
 
-宽模型采用 base48、batch8、crop128、seed1234，训练 30k 步再从最佳检查点续训至 34k（学习率 $2\times10^{-4}$ 与 $5\times10^{-5}$，高频、FFT、SSIM 权重依次为 .1、.05、.3，SSIM 项仅在微调阶段启用）。四种参考扰动增强均关闭，验证最多 200 个 batch；融合网络参数量约 3.73M（上游记录），不包含单帧先验。该设置与 V3 或 base32 不构成严格等预算的容量消融。
+历史宽模型采用 base48、batch8、crop128、seed1234，训练 30k 步再从最佳检查点续训至 34k（学习率 $2\times10^{-4}$ 与 $5\times10^{-5}$，高频、FFT、SSIM 权重依次为 .1、.05、.3，SSIM 项仅在微调阶段启用）。四种参考扰动增强均关闭，验证最多 200 个 batch；融合网络参数量约 3.73M（上游记录），不包含单帧先验。该设置与 V3 或 base32 不构成严格等预算的容量消融。当前主模型采用 base64（融合网络约 6.59M 参数，上游记录），seed1234、batch3、crop160，48k 步基础训练（学习率 $2\times10^{-4}$）后用 SSIM 权重 .3 续训至 52k（学习率 $5\times10^{-5}$）。训练维护指数移动平均（EMA）权重
+\begin{equation}
+\bar\theta_k=0.999\bar\theta_{k-1}+0.001\theta_k,
+\end{equation}
+主训练从第 1000 步起更新，微调从累计 48000 步起更新。正式单模型采用 EMA 检查点。第二种子 2024 的微调 batch 为 4，故并非严格仅改变种子的重复实验。将两次训练的 EMA 与 raw 检查点共四个成员输出平均得到集成结果，单模型与集成分开报告；集成需要四次融合前向计算，不宣称无额外代价。
 
 \subsection{显式多尺度可靠性融合（V3 对照）}
 \label{subsec:multiscale_fusion}
@@ -140,7 +144,7 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 
 \begin{table*}[t]
 \centering
-\caption{五档实验的训练配置（AdamW，crop 128，seed 1234，weight decay $10^{-4}$）。早期先验及 V3 使用 base32、batch16；最新早融合使用 base48、batch8。步数为累计目标。}
+\caption{五档实验的训练配置（AdamW，crop 128，seed 1234，weight decay $10^{-4}$）。早期先验及 V3 使用 base32、batch16；base48 使用 batch8，base64 主模型使用 batch3、crop160。步数为累计目标。}
 \label{tab:training_recipe}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -154,19 +158,21 @@ AnalogNAFNet & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
 六参考 V3（SSIM 微调） & 10/20 & 16k & $5\times10^{-5}$ & .10 & .05 & .30 & 对应 12k 融合 \\
 BurstK6 base48 & 10 & 30k & $2\times10^{-4}$ & .10 & .05 & 0 & 从零 \\
 BurstK6 base48（SSIM 微调） & 10 & 34k & $5\times10^{-5}$ & .10 & .05 & .30 & 30k 最佳权重 \\
+BurstK6 base64（EMA） & 10 & 48k & $2\times10^{-4}$ & .10 & .05 & 0 & 从零 \\
+BurstK6 base64（EMA+SSIM） & 10 & 52k & $5\times10^{-5}$ & .10 & .05 & .30 & 48k EMA \\
 \bottomrule
 \end{tabular}
 \end{table*}
 四参考及六参考融合配置的参考替换增强概率分别设置为：参考整体替换 0.20、Key shuffle 0.10、prior dropout 0.05、整组错配 0.15（各增强按源码依次采样，不是互斥事件）。最终评估在完整图像上进行；先验增强的验证配置为整图，初始先验及融合模型验证裁剪为 128。具体缓存覆盖率、教师检查点与跨 GOP 索引仍须在本地逐项核验。
 
-对于 $320\times 180$ 顺序扫描的八衰减条件补充批次，主分支模型 \texttt{Window v3} 采用与上述同源的预对齐多尺度融合骨干（$6$ 参考输入），按各衰减条件独立训练 $18\text{k}\text{–}22\text{k}$ 步（配合对应条件 $10\text{k}/20\text{k}$ 步 NAFNet 先验），并在训练中引入序列错配增强以提升参考异常时的稳定性。两组数据集均严格采用 REDS 场景级 $216/27/27$ 划分（训练 \texttt{000–215}、验证 \texttt{216–242}、测试 \texttt{243–269}），基础配方使用 \texttt{crop=128}、\texttt{batch=16} 与随机种子 1234；最新 base48 使用 batch8，八条件部分专用模型另以 seed2024 复跑，并在完整测试帧上仅对非关键帧计算评测指标。
+对于 $320\times 180$ 顺序扫描的八衰减条件补充批次，主分支模型 \texttt{Window v3} 采用与上述同源的预对齐多尺度融合骨干（$6$ 参考输入），按各衰减条件独立训练 $18\text{k}\text{–}22\text{k}$ 步（配合对应条件 $10\text{k}/20\text{k}$ 步 NAFNet 先验），并在训练中引入序列错配增强以提升参考异常时的稳定性。两组数据集均严格采用 REDS 场景级 $216/27/27$ 划分（训练 \texttt{000–215}、验证 \texttt{216–242}、测试 \texttt{243–269}），基础配方使用 \texttt{crop=128}、\texttt{batch=16} 与随机种子 1234；base48 使用 batch8、base64 使用 crop160/batch3 或4，八条件部分专用模型另以 seed2024 复跑，并在完整测试帧上仅对非关键帧计算评测指标。
 
 
 \subsection{八条件共享融合模型}
 \label{subsec:shared_condition_model}
-在另一真实接收批次中，原先八个专用 Window v3 分别训练。为减少融合权重的存储与维护数量，采用按条件分组的混合 batch 训练共享 V3。在已有 22k 共享权重基础上，对目标编码器各尺度增加零初始化的 FiLM，并引入条件匹配的冻结专用融合模型 $T_c$ 作为训练教师：
+在另一真实接收批次中，原先八个专用 Window v3 分别训练。为减少融合权重的存储与维护数量，采用按条件分组的混合 batch 训练共享 V3。在已有 22k 共享权重基础上，引入条件匹配的冻结专用融合模型 $T_c$ 作为训练教师，蒸馏阶段使用
 \begin{equation}
 \mathcal L_{\rm share}=\mathcal L_{\rm V3}
 +0.5\,\mathcal L_c(\hat X_t,T_c(Y_t,\mathcal R_t)).
 \end{equation}
-续训至 26k 后，仅使用重损伤三条件继续微调 1.5k 步，得到 27.5k 共享模型。蒸馏教师只参与训练；推理仍使用条件匹配的单帧先验及预对齐参考缓存。因此共享的是融合网络，而非已完成端到端单模型部署。FiLM 与蒸馏同时引入，缺少同预算拆分消融，不将收益唯一归因于其中任一模块。
+比较有无目标编码器 FiLM 的两条训练路线，续训至 26k 后仅用重损伤三条件微调至 27.5k。最终选用无 FiLM 权重，微调阶段配置未指定蒸馏教师。注意关闭 FiLM 并不等于删除元数据：WindowV3 仍将 \texttt{meta\_gate(meta)} 加到参考门控 logits，评估脚本仍传入 meta；已有标签扰动试验只能支持对所测条件/SNR 字段不敏感，不足以证明最终模型完全无元数据。蒸馏教师不参与推理，但仍使用条件匹配的单帧先验；预对齐可按需计算（第~\ref{subsec:resource_latency} 节）。

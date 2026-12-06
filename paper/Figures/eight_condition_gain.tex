@@ -1,14 +1,13 @@
-% Frame-level paired CIs; conditions are labels, not SNR values.
+% main @ b56d58c: paired_final_single_vs_nafnet; frame-level bootstrap.
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.92\columnwidth,height=5.65cm,xlabel={Paired PSNR gain (dB)},xmin=0,xmax=2.8,ymin=-.5,ymax=7.5,ytick={0,1,2,3,4,5,6,7},yticklabels={Wireless,$-70$,$-60$,$-50$,$-40$,$-20$,$-10$,$0$},ylabel={Attenuation label (dB)},grid=major]
-\addplot+[methodviolet,only marks,mark=*,error bars/.cd,x dir=both,x explicit] coordinates {
-(2.053,0) +=(.045,0) -=(.047,0)
-(2.382,1) +=(.081,0) -=(.079,0)
-(2.422,2) +=(.049,0) -=(.050,0)
-(1.948,3) +=(.037,0) -=(.036,0)
-(1.489,4) +=(.028,0) -=(.027,0)
-(1.522,5) +=(.028,0) -=(.027,0)
-(1.441,6) +=(.027,0) -=(.026,0)
-(1.504,7) +=(.026,0) -=(.027,0)};
+\begin{axis}[paperaxis,width=.96\columnwidth,height=5.65cm,xlabel={Paired PSNR gain (dB)},xmin=0,xmax=2.8,ymin=-.5,ymax=7.5,ytick={0,1,2,3,4,5,6,7},yticklabels={Wireless,$-70$,$-60$,$-50$,$-40$,$-20$,$-10$,$0$},ylabel={Condition label},grid=major]
+\addplot+[methodviolet,only marks,mark=*,error bars/.cd,x dir=both,x explicit] coordinates {(1.529885,7) +=(0.028681,0) -=(0.029227,0)
+(1.493613,6) +=(0.030924,0) -=(0.030524,0)
+(1.310874,5) +=(0.028778,0) -=(0.028174,0)
+(1.360004,4) +=(0.030655,0) -=(0.030229,0)
+(1.808130,3) +=(0.036134,0) -=(0.035702,0)
+(2.311714,2) +=(0.047006,0) -=(0.048883,0)
+(2.337935,1) +=(0.080397,0) -=(0.075623,0)
+(2.251508,0) +=(0.046472,0) -=(0.045933,0)};
 \end{axis}
 \end{tikzpicture}

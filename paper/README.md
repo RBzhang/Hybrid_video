@@ -48,3 +48,5 @@ latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-e
 2026-12-05：两分支最新证据见 [五档早融合核查](../docs/evaluation/Analog_Restoration_Results.md) 与 [八条件共享核查](../docs/evaluation/Restoration_Results.md)。原 V3 表作为可追溯基线保留；新数据和模型口径见 Reconstruction、Evaluation。严格无 Key 的实验需修复邻居槽替换后重测。
 
 论文主结果现统一为五档 BurstK6 base48/34k、八条件共享 Window v3 27.5k；原始 V3 指标作为历史对照，不重复充当主结果。上游固定版本不变，未增加实验数据。
+
+2026-12-06：主单模型更新为 base64/52k EMA，四成员集成单独列示；八条件最终权重为无 FiLM 27.5k（仍有 meta_gate），旧模型保留为历史对照。见 REVISION_PLAN.md。

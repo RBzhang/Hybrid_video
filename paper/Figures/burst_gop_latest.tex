@@ -1,12 +1,8 @@
-% Source: analog-v3 @ 621954a, analog_burstk6_base48_30k_ssim_v1.
+% base48 from 621954a; base64 and ensemble from 0935d3d. No base64 GOP20.
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.98\columnwidth,height=5.1cm,
-xtick={100,200,300,400,500},xmin=90,xmax=510,xlabel={Pixel rate (kSPS)},ylabel={PSNR (dB)},ymin=24,ymax=34,legend pos=north east]
-\addplot+[keyblue,mark=*,solid] coordinates {(100,33.17163)(200,31.38239)(300,30.12332)(400,28.97867)(500,28.03386)};
-\addlegendentry{GOP5}
-\addplot+[methodviolet,mark=square*,dashed] coordinates {(100,31.95475)(200,29.99350)(300,28.74573)(400,27.69291)(500,26.85529)};
-\addlegendentry{GOP10}
-\addplot+[analoggreen,mark=triangle*,dashdotted] coordinates {(100,30.89629)(200,28.72710)(300,27.45029)(400,26.44039)(500,25.67142)};
-\addlegendentry{GOP20}
+\begin{axis}[paperaxis,width=.95\columnwidth,height=5.1cm,xlabel={GOP length},ylabel={Mean PSNR (dB)},xtick={5,10,20},xmin=4,xmax=21,ymin=27,ymax=32,legend pos=north east]
+\addplot+[rawgray,mark=square*,dashed] coordinates {(5,30.34)(10,29.05)(20,27.84)};\addlegendentry{base48}
+\addplot+[methodviolet,mark=*,solid] coordinates {(5,30.65)(10,29.34)};\addlegendentry{base64 EMA}
+\addplot+[diagorange,mark=triangle*,dashdotted] coordinates {(5,30.83)(10,29.49)};\addlegendentry{4-member ensemble}
 \end{axis}
 \end{tikzpicture}
