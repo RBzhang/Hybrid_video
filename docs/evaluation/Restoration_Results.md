@@ -1,6 +1,6 @@
 # main 分支：320×180 实测数据恢复核查
 
-> **当前更新见下文 2026-12-05 章节**；原报告为专用模型基线。
+> **当前更新见下文 2026-12-06 章节**；原报告为专用模型基线。
 
 **核查基线：** [hybrid_compansation @ d9583def](https://github.com/RBzhang/hybrid_compansation/blob/d9583defe74efa640375aec5bd0f450b14769793/README.md)，最新主结果日期 2026-12-02。此文服务于 [总体研究稿](../system/Research_Draft.md)，不修改训练仓库。第二组五档真实模拟数据及独立模型见 [feat/analog-v3 核查](Analog_Restoration_Results.md)。
 
@@ -96,3 +96,23 @@ main 的 Window v3 是第一组数据主模型；第二组的 AnalogWindowV3 已
 七条件种子复跑（−70除外）上游报告平均绝对差0.075 dB、最大0.128 dB（wireless）；wireless第二seed使用14k，与20k比较并非严格同预算。专用模型单Key平移4px在0/−50/wireless下降约0.29/0.20/0.42 dB。三条件 temporal JSON 中 flicker 4.56/5.72/6.80（2160相邻非Key对/条件），不是共享模型结果；需与原始/单帧基线对照才可声称时序改善。脚本实际 warp flow 与注释需核对，JSON说明各序列自身估流；不要把 warp error ratio 当作公共同一flow指标。LPIPS未测。
 
 证据：[训练总结](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/docs/WINDOW_V3_PREALIGNED_2026-11-28.md)、[27.5k配置](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/runs/window_v3_mixed_heavy_boost_275k/config.json)、[逐条件 JSON 目录](https://github.com/RBzhang/hybrid_compansation/tree/3cdee39b218b256d5c922dbc56e3ca9454542d5b/runs/window_v3_mixed_heavy_boost_275k)、[A1及时序](https://github.com/RBzhang/hybrid_compansation/tree/3cdee39b218b256d5c922dbc56e3ca9454542d5b/runs/diagnostics)、[蒸馏代码](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/train_window.py)、[FiLM代码](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/window_models_v3.py)、[CSV](data/window_v3_shared_latest_metrics.csv)。未重新推理或训练，无新模型场景级CI。
+
+
+## 2026-12-06 最新：无 FiLM 最终权重
+
+固定证据：[实验报告](https://github.com/RBzhang/hybrid_compansation/blob/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd/docs/PROJECT_SUMMARY.md)，[最终配置](https://github.com/RBzhang/hybrid_compansation/blob/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd/runs/window_v3_mixed_distill_nofilm_heavy_275k/config.json)，[配对目录](https://github.com/RBzhang/hybrid_compansation/tree/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd/runs/paired_final_single_vs_nafnet)，[CSV](data/window_v3_nofilm_20261206.csv)。
+
+| 条件 | 专用 PSNR | FiLM PSNR | 无 FiLM PSNR | 配对 Δ | 95% CI | SSIM | Tier C |
+|---|---:|---:|---:|---:|---|---:|---:|
+| 0 | 33.399 | 33.442 | 33.425 | +1.530 | [1.501, 1.559] | 0.9598 | 98.0% |
+| -10 | 33.270 | 33.331 | 33.322 | +1.494 | [1.463, 1.525] | 0.9571 | 97.0% |
+| -20 | 33.390 | 33.179 | 33.179 | +1.311 | [1.283, 1.340] | 0.9565 | 97.2% |
+| -40 | 33.021 | 32.896 | 32.892 | +1.360 | [1.330, 1.391] | 0.9534 | 97.3% |
+| -50 | 31.793 | 31.661 | 31.653 | +1.808 | [1.772, 1.844] | 0.9374 | 94.9% |
+| -60 | 29.635 | 29.528 | 29.525 | +2.312 | [2.263, 2.359] | 0.8951 | 53.3% |
+| -70 | 25.514 | 25.471 | 25.470 | +2.338 | [2.262, 2.418] | 0.7862 | 6.9% |
+| wireless | 30.466 | 30.671 | 30.665 | +2.252 | [2.206, 2.298] | 0.9217 | 84.7% |
+
+平均31.266 dB，较FiLM低.006 dB，较专用低.045 dB（不是整体略优）；匹配先验配对+1.800 dB、胜率92.0–98.7%，帧级CI全部为正。两个蒸馏阶段 `distill_weight=.5`，`distill_teachers=null` 时源码使用 `distill_spec.DISTILL_TEACHERS` 默认映射，并非无教师。无FiLM仍有 `meta_gate(meta)`，不能宣称整个模型无元数据；先验仍按条件匹配。
+
+最终权重压力测试：单Key平移损失.09–.24 dB，整组错配1.05–1.89 dB（诊断clean与正式JSON略异）；−60 Tier C 53.3→10.0%、wireless 84.7→30.6%。−60 FB不一致比例四分位失败率24.0/40.9/54.9/66.9%，相关.346，0 dB对照.024；非因果。SSIM .6 微调未改善−60。在线Farneback三条件聚合指标相同；上游报告缓存8.7→1.4 GiB/条件、额外70–120ms/帧，总141–195ms/帧，缺逐像素比对、计时日志/完整设备配置，不能独立证明位一致或实时系统。仍有未来参考和先验。真实示例及分位数说明：[上游图集](https://github.com/RBzhang/hybrid_compansation/blob/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd/docs/figures/final/README.md)。未独立运行实验。

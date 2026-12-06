@@ -1,6 +1,6 @@
 # Hybrid Video — 单节点混合数字–模拟反向散射视频
 
-**当前版本 v2.3（2026-12-05）：** 单节点采集—反向散射—接收/播放闭环已实现，环形器结构改善移频时的相位范围压缩；五档真实模拟 v2 数据与分析已归档。取消多节点设想，聚焦单节点电路、模拟链路、数字关键帧和混合恢复。2026-12-05 最新：五档模拟 v2 的 BurstNAFNet 早融合（6 邻居+2 Key、base48、34k）同权重 GOP5/10/20 平均30.34/29.05/27.84 dB；八条件共享 Window v3（FiLM+蒸馏+重损伤微调27.5k）平均31.27 dB，相对八专用模型有符号差−0.038 dB（绝对差0.116）。两组同源不同接收批次，仍为理想 Key 离线结果。burst 无独立 Key 槽的实验仍可能从邻居槽获得真值 Key，不能称为纯模拟无 Key 基线。 数字 Key 的完整无线性能、资源和能量优势仍待量化。
+**当前版本 v2.4（2026-12-06）：** 单节点采集—反向散射—接收/播放闭环已实现，环形器结构改善移频时的相位范围压缩；五档真实模拟 v2 数据与分析已归档。取消多节点设想，聚焦单节点电路、模拟链路、数字关键帧和混合恢复。2026-12-06 最新：五档早融合 BurstK6 base64/52k EMA 主单模型 GOP5/10 平均30.65/29.34 dB（GOP5 相对原始+9.58 dB、SSIM .916），两次训练的 EMA/raw 四成员集成30.83/29.49 dB；GOP20 仅有历史 base48 的27.84 dB。八条件最终无 FiLM 27.5k共享融合模型平均31.266 dB，较专用模型低0.045 dB，相对匹配NAFNet平均配对+1.800 dB。两批仍为理想 Key 双向离线测试；meta_gate 仍存在，且无独立Key槽的 Burst 仍可能获得真值 Key。实际数字支路与系统资源收益待验证。 数字 Key 的完整无线性能、资源和能量优势仍待量化。
 
 ![单节点系统架构](docs/figures/system/fig01_hybrid_video_node.svg)
 
@@ -15,8 +15,8 @@
 | [单节点频率计划](docs/hardware/frequency_synthesis_local_feedback_design.md) | 硬件 RF 移频、数字 IF、像素率、接收采样率 |
 | [main 分支恢复核查](docs/evaluation/Restoration_Results.md) | window v3、八条件最终指标、协议修正、鲁棒性与复现边界 |
 | [模拟 v2 恢复核查](docs/evaluation/Analog_Restoration_Results.md) | 五档 320×240、AnalogWindowV3、GOP5/10/20、负结果及缓存核查 |
-| [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/README.md) | 与 main 独立的实测数据/模型 |
-| [main 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/3cdee39b218b256d5c922dbc56e3ca9454542d5b/README.md) | 320×180、GOP10、理想 Key；独立于当前五档实验 |
+| [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/README.md) | 与 main 独立的实测数据/模型 |
+| [main 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd/README.md) | 320×180、GOP10、理想 Key；独立于当前五档实验 |
 | [真实模拟链路分析仓库](https://github.com/RBzhang/hybrid_receive/tree/03732398b6572008e4c1e0dc5b243fcd4def0e54) | 接收机、协议、135,000 帧、75 IQ、Stage 1–5 结果 |
 
 旧版多节点预算、10 MHz 倍频/VCO 候选及 GOP10 离线实验的历史原稿可通过 [旧提交](https://github.com/RBzhang/Hybrid_video/tree/384e9b13638520a55d94c8b872e6e9be3e32030a) 查看；旧离线数值以修正后的主结果为准。未重新计算原始实测数据或修改硬件/接收机。

@@ -1,6 +1,6 @@
 # 模拟 v2 真实接收数据恢复：feat/analog-v3 核查
 
-> **当前更新见下文 2026-12-05 章节**；原报告作为 2026-12-04 V3 基线保留。
+> **当前更新见下文 2026-12-06 章节**；原报告作为 2026-12-04 V3 基线保留。
 
 源提交：[bf0f8514](https://github.com/RBzhang/hybrid_compansation/blob/bf0f8514d2f754b7ae9ce0fd8e928760ee540b56/README.md)。与 [main 分支恢复核查](Restoration_Results.md) 并列，不是同一模型或同一接收数据的版本替换。
 
@@ -121,3 +121,19 @@
 - [30k 未微调 JSON](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_base48_30k_v1/test_best.json) 五档算术均值 **28.873**，上游文字28.73有误；微调均值29.048，增益0.175 dB（描述性）。
 - [burst 配对](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burst_gop10_ssim_v1/paired_vs_prior24.json)、[burstk 配对](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk_gop10_ssim_v1/paired_vs_prior24.json)、[六邻居 vs V3](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_gop10_ssim_v1/paired_vs_v3.json)、[vs 四邻居](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_gop10_ssim_v1/paired_vs_burstk4.json)、[掩码对照](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/runs/analog_burstk6_masked_gop10_ssim_v1/paired_vs_raw.json)。
 - [最新汇总 CSV](data/analog_burst_latest_metrics.csv)。未重新运行模型，未获取实际缓存/权重/逐帧文件；正式投稿需场景级CI、独立种子、真实数字Key、缓存覆盖与因果窗口、推理时延。
+
+
+## 2026-12-06 最新：base64 EMA 与集成
+
+固定证据：[报告](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/docs/ANALOG_ADAPTATION.md)；[主模型结果](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/runs/analog_burstk6_base64_48k_ssim_v1/test_best_ema.json)、[GOP5](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/runs/analog_burstk6_base64_48k_ssim_v1/cross_gop5.json)、[四成员集成 GOP5](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/runs/analog_ensemble_seeds_gop5.json)、[GOP10](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/runs/analog_ensemble_seeds_gop10.json)、[CSV](data/analog_base64_20261206.csv)。
+
+| kSPS | base64 GOP5 | base64 GOP10 | seed2024 GOP10 | 集成 GOP5 | 集成 GOP10 |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 33.54 | 32.32 | 32.39 | 33.74 | 32.50 |
+| 200 | 31.70 | 30.30 | 30.35 | 31.87 | 30.45 |
+| 300 | 30.42 | 29.02 | 29.08 | 30.59 | 29.16 |
+| 400 | 29.28 | 27.95 | 28.01 | 29.44 | 28.09 |
+| 500 | 28.33 | 27.11 | 27.16 | 28.49 | 27.25 |
+| 均值 | 30.65 | 29.34 | 29.40 | 30.83 | 29.49 |
+
+主模型约6.59M融合参数（报告值），48k+4k SSIM、crop160、batch3、EMA .999；第二seed微调batch4，并非严格只改随机种子。base64较base48 +.29 dB（训练预算/crop/EMA不同）；base32 10邻居相对6邻居配对 +.047734 dB，12150帧，胜率66.65%；[配对 JSON](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/runs/analog_burstk10_gop10_ssim_v1/paired_vs_n6.json)。追加8k精修均值差+.002 dB，异构容量集成较单模型差约.07/.09 dB（GOP10/5）。不把负结果解释为理论上限。四成员同容量集成不是单模型。未归档base64 GOP20/17。`analog_data.py` 仍在禁用Key张量前替换邻居槽，严格纯模拟基线仍无效；未复跑权重或缓存。

@@ -175,4 +175,4 @@ BurstK6 base64（EMA+SSIM） & 10 & 52k & $5\times10^{-5}$ & .10 & .05 & .30 & 4
 \mathcal L_{\rm share}=\mathcal L_{\rm V3}
 +0.5\,\mathcal L_c(\hat X_t,T_c(Y_t,\mathcal R_t)).
 \end{equation}
-比较有无目标编码器 FiLM 的两条训练路线，续训至 26k 后仅用重损伤三条件微调至 27.5k。最终选用无 FiLM 权重，微调阶段配置未指定蒸馏教师。注意关闭 FiLM 并不等于删除元数据：WindowV3 仍将 \texttt{meta\_gate(meta)} 加到参考门控 logits，评估脚本仍传入 meta；已有标签扰动试验只能支持对所测条件/SNR 字段不敏感，不足以证明最终模型完全无元数据。蒸馏教师不参与推理，但仍使用条件匹配的单帧先验；预对齐可按需计算（第~\ref{subsec:resource_latency} 节）。
+比较有无目标编码器 FiLM 的两条训练路线，续训至 26k 后仅用重损伤三条件微调至 27.5k。最终选用无 FiLM 权重，两个阶段均配置蒸馏权重 0.5；未指定教师映射文件时，训练源码从默认 DISTILL_TEACHERS 映射加载教师。注意关闭 FiLM 并不等于删除元数据：WindowV3 仍将 \texttt{meta\_gate(meta)} 加到参考门控 logits，评估脚本仍传入 meta；已有标签扰动试验只能支持对所测条件/SNR 字段不敏感，不足以证明最终模型完全无元数据。蒸馏教师不参与推理，但仍使用条件匹配的单帧先验；预对齐可按需计算（第~\ref{subsec:resource_latency} 节）。
