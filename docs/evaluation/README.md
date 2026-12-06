@@ -28,3 +28,5 @@
 
 - [feat/analog-v3 @ 0935d3d](https://github.com/RBzhang/hybrid_compansation/tree/0935d3d65eb3468877675e5f4c0088050c6348d8)
 - [main @ b56d58c](https://github.com/RBzhang/hybrid_compansation/tree/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd)
+
+- [Key 槽退化扫描 @ e5b6379](https://github.com/RBzhang/hybrid_compansation/tree/e5b6379a270f35a263eb4a776ecef030b9646bd0)：固定 base64、GOP5/10 各2000帧，独立已预对齐 Key 槽扰动，见五档核查报告与论文。

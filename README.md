@@ -15,7 +15,7 @@
 | [单节点频率计划](docs/hardware/frequency_synthesis_local_feedback_design.md) | 硬件 RF 移频、数字 IF、像素率、接收采样率 |
 | [main 分支恢复核查](docs/evaluation/Restoration_Results.md) | window v3、八条件最终指标、协议修正、鲁棒性与复现边界 |
 | [模拟 v2 恢复核查](docs/evaluation/Analog_Restoration_Results.md) | 五档 320×240、AnalogWindowV3、GOP5/10/20、负结果及缓存核查 |
-| [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/0935d3d65eb3468877675e5f4c0088050c6348d8/README.md) | 与 main 独立的实测数据/模型 |
+| [feat/analog-v3 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/README.md) | 与 main 独立的实测数据/模型 |
 | [main 训练与测试](https://github.com/RBzhang/hybrid_compansation/blob/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd/README.md) | 320×180、GOP10、理想 Key；独立于当前五档实验 |
 | [真实模拟链路分析仓库](https://github.com/RBzhang/hybrid_receive/tree/03732398b6572008e4c1e0dc5b243fcd4def0e54) | 接收机、协议、135,000 帧、75 IQ、Stage 1–5 结果 |
 
@@ -30,3 +30,5 @@
 - `docs/figures/`：按系统、硬件、链路、重建与历史资料分类的研究图源。
 
 原始分析与训练代码由上游仓库维护；正式论文与研究记录分开维护。
+
+补充：五档分支 `e5b6379` 已归档独立 Key 槽退化扫描，GOP5/10 各2000个非关键帧；参见论文鲁棒性章节及[五档核查](docs/evaluation/Analog_Restoration_Results.md)。

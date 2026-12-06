@@ -52,3 +52,5 @@
 2026-12-05 论文叙事整合：`gop5_performance.tex` 改为 GOP5 原始/先验/V3/BurstK6 与 GOP10 base48 相对 base32 配对增益双面板；右图源自 `runs/analog_burstk6_base48_30k_ssim_v1/paired_vs_base32.json`。`gop_tradeoff.tex` 保留历史 V3 源，不再作为正文主图。旧表的匹配先验增益仍在正文报告。
 
 2026-12-06：主图改用 base64 EMA 与四成员集成（0935d3d 的 test_best_ema/cross_gop5 与 analog_ensemble_seeds_gop*.json）；GOP20 保留 621954a 的 base48 数据，八条件配对图改用 b56d58c 的 paired_final_single_vs_nafnet JSON。
+
+`key_quality_sweep.tex`：依据 [GOP5](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop5.json) 和 [GOP10](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop10.json) 五档均值计算相对同一子集 clean 的损失；只改独立已预对齐 Key 槽。未验证实际数字包错误。
