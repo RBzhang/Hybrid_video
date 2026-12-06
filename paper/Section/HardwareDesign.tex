@@ -109,4 +109,27 @@ f_{\text{IF,rx}} = f_{\text{TX},c} + f_{\text{TX,IF}} + m f_{\text{shift}} - f_{
 \end{equation}
 实际系统中还存在载波频偏与时钟漂移，需通过接收机帧头同步进行估计与补偿。在当前实测的模拟 v2 GNU Radio（GRC）平台中，USRP TX 与 RX 中心频率分别设为 $400\text{ MHz}$ 和 $405\text{ MHz}$（TX 支路实施正向数字旋转、RX 实施负向旋转），原始复数 IQ 采样率固定为 $5\text{ MSPS}$；对应 $100\text{–}500\text{ kSPS}$ 五档像素发送速率，实际捕获文件测得的接收目标数字中频分别约为 $50$、$100$、$150$、$200$ 与 $250\text{ kHz}$。需要说明的是，历史电路对照中的 $20\text{ MHz}$ 为特定硬件移频设置，不应仅凭接收数字中频或历史测试反推所有采集批次的硬件移频时钟。
 
-\drafttodo{补充硬件实物平台照片、VNA 实测 $S_{11}$ 幅相曲线、环形器插损与端口隔离度实测数据、关键偏置器件参数表，以及数字关键帧切换期间 DAC 关断/固定偏置时序与分模块功耗测量结果。}
+表~\ref{tab:hardware_components} 汇总已确认的射频功能器件与接收平台设置。器件替换对照与最终方案分开标注，不将历史器件候选当作当前实物配置。
+
+\begin{table}[t]
+\centering
+\caption{原型已归档的器件与接收配置（功能级记录）。}
+\label{tab:hardware_components}
+\small
+\begin{tabular}{@{}p{.40\columnwidth}p{.51\columnwidth}@{}}
+\toprule
+器件或模块 & 功能与配置 \\
+\midrule
+SMV2201-040LF & 连续反射调相负载，DAC 控制偏置 \\
+ADG919 & 调相反射网络中的射频开关 \\
+ADG902 & 原串联移频开关，分离结构采用反射式开关负载 \\
+ADG901 & 吸收型开关替换对照，非默认最终方案 \\
+三端口环形器 & 调相与移频功能分离，端口关系见图~\ref{fig:rf_topology} \\
+USRP / GNU Radio & CW 激励与复数 IQ 接收，TX/RX 中心 400/405 MHz，RX 5 MSPS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+现有历史记录表明分离反射结构缓解相位跨度压缩；但尚缺逐批硬件时钟、偏置及两状态 S 参数的对应记录，因此不能把后续五档图像指标与历史 20 MHz 测试构成严格受控的硬件 A/B 对照。数字时隙的 DAC 固定偏置或关断是设计选项，尚未通过时序与能量日志核验。
+
+\drafttodo{补充硬件实物照片、原始 VNA 幅相曲线、环形器插损/隔离度、偏置网络具体元件值、实际数字时隙控制及分模块功耗。}
