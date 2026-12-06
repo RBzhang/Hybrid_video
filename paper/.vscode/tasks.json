@@ -7,11 +7,11 @@
       "command": "latexmk",
       "args": [
         "-xelatex",
+        "-gg",
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",
         "-halt-on-error",
-        "-outdir=build",
         "main.tex"
       ],
       "options": {
@@ -29,7 +29,6 @@
       "command": "latexmk",
       "args": [
         "-c",
-        "-outdir=build",
         "main.tex"
       ],
       "options": {

@@ -6,16 +6,18 @@
 
 安装 TeX Live 或 MiKTeX（含 IEEEtran、XeLaTeX、xeCJK、fontspec、latexmk、amsmath、graphicx、booktabs、hyperref）。上传模板中的 IEEEtran.cls 为标准 V1.8b，与本地 TeX Live 安装版本逐字节一致，因此直接使用发行版自带类文件，不重复存入仓库。Windows 默认沿用 Times New Roman、宋体、微软雅黑、楷体；没有这些字体的环境使用 Liberation Serif 和 Noto CJK（Serif/Sans/Mono SC）。不随项目分发字体。
 
-在 VS Code 打开项目根目录或单独打开 paper 目录，安装 LaTeX Workshop，打开 main.tex 并使用默认 XeLaTeX 配方。若在其他编辑器中编译，请将编译器设为 XeLaTeX；pdfLaTeX 无法处理本稿的 xeCJK 和中文字符。也可运行：
+在 VS Code 打开项目根目录或单独打开 `paper/` 目录，安装 LaTeX Workshop，打开 `main.tex`（章节文件也已标注主文件），点击 LaTeX Workshop 的“Build LaTeX project”按钮即可更新 `paper/main.pdf`。VS Code 的默认构建任务（`Ctrl+Shift+B`）执行相同的完整构建。两个工作区都只提供一个默认配方：`latexmk` 使用 XeLaTeX、BibTeX 和必要的后续轮次；`-gg` 会在每次点击时重新生成辅助文件，避免拉取更新后沿用旧引用数据。自动保存编译已关闭，构建由按钮触发。若在其他编辑器中编译，请使用同等的 `latexmk` 命令；pdfLaTeX 无法处理本稿的 xeCJK 和中文字符。命令行等效操作：
 
 ```bash
 cd paper
-latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex
+latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex
 ```
 
 输出 `paper/main.pdf`。用 `latexmk -c main.tex` 清理辅助文件。编译生成物默认不纳入 Git。主文件已启用 IEEEtran BibTeX；[references.bib](references.bib) 仅收录本研究实际引用的条目。
 
-请从 `paper/` 目录运行完整的 `latexmk` 配方，而不是只运行一次 `xelatex main.tex`。目录中的 `.latexmkrc` 已将默认编译器设为 XeLaTeX，因此也可运行 `latexmk main.tex`。本稿已经启用 BibTeX；`latexmk` 会按需执行 XeLaTeX、BibTeX 和后续 XeLaTeX 轮次。引用新文献时，先在 `references.bib` 新增条目，再在正文写 `\cite{条目键}`，然后运行上述配方。首次编译或修改章节、引用后，单次 XeLaTeX 日志中的 `main.out has changed`、`Rerun to get outlines right`、未定义引用等提示表示辅助文件尚未收敛。确认结果时查看 `paper/main.log` 和 `paper/main.pdf`。VS Code 打开项目根目录或 `paper/` 目录时使用的 LaTeX Workshop 配方也输出到该路径。
+请从 `paper/` 目录运行完整的 `latexmk` 配方，而不是只运行一次 `xelatex main.tex`。目录中的 `.latexmkrc` 已将默认编译器设为 XeLaTeX。本稿已经启用 BibTeX；引用新文献时，先在 `references.bib` 新增条目，再在正文写 `\cite{条目键}`。最终结果以 `paper/main.log` 和 `paper/main.pdf` 为准；编译完成后日志不应有 `Missing $ inserted`、`Citation ... undefined` 或 `Reference ... undefined`。
+
+**远端提交约定：** 修改 `paper/main.tex`、`paper/Section/`、`paper/Figures/` 或 `paper/references.bib` 的提交者，应在提交前从 `paper/` 运行上面的完整构建，确认退出码为 0、引用和交叉引用已收敛。TeX 文本中的 `_`、`%`、`&` 等特殊字符须转义；代码标识符可写成 `\texttt{DISTILL\_TEACHERS}`。仅运行一轮 XeLaTeX 可能生成带 `[?]` 的 PDF，不能作为验收依据。PDF、`.aux`、`.bbl` 和日志等编译产物由本地生成，不提交到 GitHub。若 VS Code 已打开且刚拉取了本次工作区配置，首次需要执行一次 “Developer: Reload Window” 让编辑器载入新设置；之后拉取正文更新直接点击编译按钮即可。
 
 ## 正文与证据索引
 
