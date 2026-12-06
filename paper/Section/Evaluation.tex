@@ -80,7 +80,7 @@ kSPS & V3+SSIM & Burst & BurstK4 & BurstK6 (32) & BurstK6 (48) & SSIM (48) \\
 
 BurstK4 相对 24k 先验在公共 10800 帧上配对增益为 3.583 dB；无独立 Key 槽的 Burst 为 2.272 dB。然而，当前加载器在清空独立 Key 张量前仍将命中合法 Key 的邻居槽替换为预对齐 GT Key。因此后者不能证明纯模拟邻居的独立贡献。严格纯模拟对照须同时禁止邻居槽的 GT 替换并核验缓存后重训，当前不将两者差值作为独立 Key 的贡献。前后向遮挡掩码筛选 Key 并混入先验的版本，在 SSIM 微调后同帧下降 0.065 dB，表明该筛选方案未获益。
 
-\drafttodo{补充严格无 Key 多帧基线、匹配训练预算消融、当前模型与24k先验的同帧配对和场景级 CI，以及原始、先验、V3、早融合与 GT 的实际视觉对照。}
+\drafttodo{补充严格无 Key 多帧基线、匹配训练预算消融、当前模型与24k先验的同帧配对和场景级 CI，以及五档主实验原始、先验、V3、早融合与 GT 的实际视觉对照（八条件视觉对照已见第~\ref{subsec:qualitative}节）。}
 
 \subsubsection{容量、参考窗口与集成的边际收益}
 在 GOP10 下，base64/48k EMA 未微调为 29.31 dB，SSIM 微调至 52k 为 29.34 dB，比历史 base48/34k 高约 0.29 dB（描述性均值差）。第二种子模型为 29.40 dB，四成员输出集成为 29.49 dB；GOP5 集成较主单模型高约 0.17 dB。不同种子配置的 batch 亦不同。混合 base32/48/64 的四成员集成反而得到 GOP5/10 的 30.56/29.27 dB，低于 base64 单模型。base32 上将六邻居扩展至十邻居，仅获得同帧 0.048 dB（12150帧，胜率66.65\%）；冻结 base64 后追加 8k 训练的残差精修器仅增加 0.002 dB（均值差）。这些负结果支持目前保留六邻居与单次融合主干，并不证明参考信息已达到理论上限。
@@ -185,6 +185,38 @@ wireless & 30.466 & 30.671 & 30.665 & +2.252 & [2.206, 2.298] & 0.922 & 84.7\% \
 图~\ref{fig:window_v3_results} 与表~\ref{tab:shared_latest} 对应同一最终共享权重。最终无 FiLM 共享模型平均 31.266 dB，较 FiLM 版平均低约 0.006 dB，较专用模型平均低约 0.045 dB（有符号差为负，并非优于专用模型）。相对匹配 NAFNet 先验平均配对提高 1.800 dB，八条件增益范围 1.311--2.338 dB，各自 5000 次逐帧 bootstrap 区间均为正，胜率 92.0\%--98.7\%。wireless 达 30.665 dB、SSIM .9217、Tier C 84.7\%。无 FiLM 不等于无元数据，仍依赖条件匹配先验；场景级 CI 和未知条件泛化待验证。wireless 单帧 NAFNet 10k/20k 分别为 28.414/28.413 dB，仅说明该单条件延长先验训练未改善 PSNR，不足以排除所有预算影响。
 
 最终模型在八条件上另行进行了参考压力测试：单 Key 平移4像素的损失约 0.09--0.24 dB，整组参考错配损失约 1.05--1.89 dB；这些诊断的 clean 数值与正式 test JSON 有轻微差异，采用诊断内配对差值，不混作主表。在 $-60$ 条件下，整组错配使 Tier C 从53.3\%降至约10.0\%，wireless 从84.7\%降至30.6\%。对 $-60$ 条件的前后向流一致性诊断（阈值1像素）显示，最低至最高不可靠像素比例四分位的 Tier C 失败率为24.0/40.9/54.9/66.9\%，点双列相关 .346；0 dB 对照相关仅 .024。该关联不是遮挡因果证明，约64\%失败帧仍不在最高四分位。再加重 SSIM 权重至 .6 的微调使 $-60$ Tier C 从53.3\%降至52.8\%，不选作最终权重。
+
+\subsubsection{真实接收图像的定性对照}
+\label{subsec:qualitative}
+图~\ref{fig:qualitative_final} 给出八条件补充批次最终无 FiLM 共享模型的真实接收帧对照，所有样本均为测试场景的非关键帧，采用与主表一致的恢复权重。每个面板依次展示原始模拟观测、匹配单帧 NAFNet 先验、共享融合输出与干净目标；下方为同一区域的局部放大。为兼顾典型、较高收益及困难样本，选取 0 dB 与 wireless 的中位增益样本，以及 $-60$ dB 的高、低分位样本（上游按相对单帧先验 PSNR 增益选择，分别为 95 与 2 分位附近）。其中 $-60$ dB 的高分位样本增益约 4.69 dB，而低分位样本接近零增益。该对照说明共享模型的收益随场景与参考有效性变化，不能由个别成功图像代替全测试集统计。此组样本来自 $320\times180$ 顺序扫描批次，不作为五档 $320\times240$ base64 早融合的视觉结果。
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{qualitative/0dB_median.png}\\[-1pt]
+\footnotesize (a) 0 dB, median, scene 268 / frame 54
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{qualitative/wireless_median.png}\\[-1pt]
+\footnotesize (b) Wireless, median, scene 269 / frame 13
+\end{minipage}
+
+\medskip
+\begin{minipage}[t]{.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{qualitative/neg60dB_high.png}\\[-1pt]
+\footnotesize (c) $-60$ dB, high, scene 249 / frame 42
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{qualitative/neg60dB_low.png}\\[-1pt]
+\footnotesize (d) $-60$ dB, low, scene 259 / frame 63
+\end{minipage}
+\caption{真实接收样本的恢复对照：最终无 FiLM 27.5k 共享融合模型（理想 Key，GOP10）。各面板从左至右为模拟观测、单帧先验、融合结果及 GT；下排为局部放大。保留上游原图及样本清单。}
+\label{fig:qualitative_final}
+\end{figure*}
 
 \subsection{参考依赖与鲁棒性诊断（RQ2、RQ5）}
 \label{subsec:ablation_robustness}
