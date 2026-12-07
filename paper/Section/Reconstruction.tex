@@ -168,6 +168,39 @@ BurstK6 base64（EMA+SSIM） & 10 & 52k & $5\times10^{-5}$ & .10 & .05 & .30 & 4
 对于 $320\times 180$ 顺序扫描的八衰减条件补充批次，主分支模型 \texttt{Window v3} 采用与上述同源的预对齐多尺度融合骨干（$6$ 参考输入），按各衰减条件独立训练 $18\text{k}\text{–}22\text{k}$ 步（配合对应条件 $10\text{k}/20\text{k}$ 步 NAFNet 先验），并在训练中引入序列错配增强以提升参考异常时的稳定性。两组数据集均严格采用 REDS 场景级 $216/27/27$ 划分（训练 \texttt{000–215}、验证 \texttt{216–242}、测试 \texttt{243–269}），基础配方使用 \texttt{crop=128}、\texttt{batch=16} 与随机种子 1234；base48 使用 batch8、base64 使用 crop160/batch3 或4，八条件部分专用模型另以 seed2024 复跑，并在完整测试帧上仅对非关键帧计算评测指标。
 
 
+\subsection{关键帧退化感知训练}
+\label{subsec:key_degradation_training}
+实际数字参考可能因量化、局部损坏或对齐误差而偏离理想关键帧。只在干净参考上训练的模型容易过度依赖其细节。为使联合恢复适应不同参考质量，我们在原早融合结构及恢复损失不变的条件下，引入关键帧槽的随机退化增强。记两路已预对齐的独立 Key 张量为 $\widetilde{\mathbf K}_t$。对每个训练样本独立抽取各类退化的 Bernoulli 触发变量 $b_j$，构造
+\begin{equation}
+\mathbf K'_t=\mathcal D_6^{b_6}\circ\cdots\circ
+\mathcal D_1^{b_1}(\widetilde{\mathbf K}_t),
+\quad b_j\sim\operatorname{Bernoulli}(p_j),
+\end{equation}
+其中 $\mathcal D_j^0$ 为恒等变换，组合顺序为遮挡、块置零、噪声、量化、平移及旋转。训练在当前模拟观测、先验和邻居不变的情况下，将 $\mathbf K'_t$ 代入早融合输入，以原恢复损失最小化对真值的期望重建误差。噪声算子为 $\operatorname{clip}_{[0,1]}(K+\sigma\epsilon)$，$\epsilon\sim\mathcal N(0,1)$，$\sigma=10^{-q/20}$；$q$ 为归一化像素域标称 PSNR 而非 RF SNR。均匀量化为 $Q_b(K)=\operatorname{round}[(2^b-1)K]/(2^b-1)$。
+
+\begin{table}[t]
+\centering
+\caption{独立 Key 槽退化增强的训练配置。概率按样本及退化族抽取，多个退化可以同时触发。}
+\label{tab:key_augment}
+\small
+\begin{tabular}{@{}lcl@{}}
+\toprule
+退化类型 & 概率 & 强度 \\
+\midrule
+高斯噪声 & .5 & 20--40 dB \\
+均匀量化 & .3 & 3--7 bit \\
+$8\times8$ 块置零 & .3 & 0--25\% \\
+循环平移 & .3 & 四方向 1 px \\
+旋转 & .2 & $[-0.5^\circ,0.5^\circ]$ \\
+矩形灰度遮挡 & .2 & 5--30\% 面积 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+各算子及配置见表~\ref{tab:key_augment}。除量化位宽在每个 batch 内对命中样本共享一次抽样（连续均匀抽样后取整）外，连续强度按命中样本抽取；每对 Key 槽共享该样本的强度参数，噪声、块掩码和遮挡位置独立生成。平移使用循环边界，旋转使用归一化坐标的仿射变换及边界填充，不等同于真实无线位错。各类触发并非互斥，按独立触发概率计算，约 $11.0\%$ 的样本未触发任何退化族。
+
+退化感知模型与干净参考基线使用相同 base64 骨干、六邻居、GOP10、seed1234、batch3、crop160、48k 基础训练与 4k SSIM 微调、EMA 系数 0.999；验证额外记录固定种子的 30 dB 像素噪声结果，仍以 clean 验证 PSNR 选择检查点。增强不增加融合网络参数或推理前向次数。当前增强与测试均作用于独立的预对齐 Key 槽；邻居槽中合法 Key 的替换发生在增强之前，可能保留干净 Key 信息。故该方法的实证范围是部分参考退化，不是完整数字支路的容错保证。第~\ref{subsec:key_quality_sweep} 节给出干净与受损参考的对照。
+
 \subsection{八条件共享融合模型}
 \label{subsec:shared_condition_model}
 在另一真实接收批次中，原先八个专用 Window v3 分别训练。为减少融合权重的存储与维护数量，采用按条件分组的混合 batch 训练共享 V3。在已有 22k 共享权重基础上，引入条件匹配的冻结专用融合模型 $T_c$ 作为训练教师，蒸馏阶段使用

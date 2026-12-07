@@ -57,3 +57,5 @@
 
 
 2026-12-06：`qualitative/` 四张真实恢复图，含中位、高分位与低分位样本，已接入论文八条件定性对照；[来源和 SHA](qualitative/README.md)。不是五档主实验图。尚未执行完整页面排版验收。
+
+2026-12-07：`key_quality_sweep.tex` 替换为同种子 Base/DA 四曲线，来源 6e768c62b04a28d3b21e68b418b5decbf845c1cc 的四个 key_robustness_gop{5,10}_{base,deg}.json；图中损失相对各自 clean，表中增益为同条件 DA−Base。原无种子数据保留在历史提交与报告。
