@@ -169,3 +169,41 @@
 | key=prior | 21.9 | 24.49 | -5.97 | 18.8 | 24.50 | -4.52 |
 
 只扰动已经预对齐的独立 Key 槽，邻居槽仍可能含干净 Key，不等同于真实数字误码、严格无 Key 或重估流实验。1px 平移的 GOP5 损失超过1 dB，不可宣称该门槛保证损失小于1 dB；各单项损失也不能推出组合退化保证。
+
+
+## 2026-12-07 最新核查：关键帧退化感知训练
+
+固定源 [6e768c6](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/docs/ANALOG_ADAPTATION.md) §6.22；八条件 main 与接收分析仓库未更新。基线与 DA 均 base64/52k EMA、GOP10训练、seed1234、batch3、crop160、同损失及 clean 验证 PSNR 选择。增强分六族：遮挡(.2,5–30%)、块置零(.3,0–25%)、噪声(.5,20–40 dB)、量化(.3,3–7 bit)、四方向1px循环平移(.3)、归一化仿射旋转(.2,±0.5°)。按样本触发，量化位宽按 batch 共享，其他强度按样本；训练与测试共用算子。额外固定30 dB验证用于记录而非checkpoint选择。没有新骨干或额外融合前向。
+
+完整 GOP10 clean 测试每档2430帧、合计12150（上游文字2160为笔误），均值 PSNR 29.339780→29.153245（−0.186535 dB），SSIM .887197→.884017，Tier C .506255→.485267。另在 GOP5/10 各2000帧固定种子1234扫描22条件（含clean与prior替换），220个条件×速率×GOP组合均核对400帧且新旧平均Key PSNR完全一致。以下为同条件聚合均值差，非带CI的逐帧配对检验。
+
+| 条件 | GOP5 Base | GOP5 DA | Δ5 | GOP10 Base | GOP10 DA | Δ10 |
+|---|---:|---:|---:|---:|---:|---:|
+| clean | 30.46 | 30.17 | -0.30 | 29.02 | 28.90 | -0.12 |
+| noise40 | 30.10 | 30.09 | -0.02 | 28.78 | 28.83 | 0.06 |
+| noise35 | 29.50 | 29.98 | 0.48 | 28.36 | 28.75 | 0.39 |
+| noise30 | 28.25 | 29.80 | 1.56 | 27.44 | 28.60 | 1.15 |
+| noise25 | 26.29 | 29.56 | 3.26 | 25.91 | 28.36 | 2.45 |
+| noise20 | 24.04 | 29.25 | 5.21 | 24.04 | 28.04 | 4.00 |
+| quant8b | 30.46 | 30.17 | -0.30 | 29.02 | 28.90 | -0.12 |
+| quant6b | 30.38 | 30.14 | -0.24 | 28.96 | 28.88 | -0.08 |
+| quant4b | 29.36 | 29.88 | 0.52 | 28.25 | 28.67 | 0.41 |
+| quant3b | 27.71 | 29.43 | 1.72 | 27.08 | 28.24 | 1.16 |
+| drop5pct | 29.81 | 30.10 | 0.29 | 28.45 | 28.82 | 0.37 |
+| drop10pct | 29.24 | 30.03 | 0.79 | 27.98 | 28.75 | 0.77 |
+| drop20pct | 28.26 | 29.89 | 1.64 | 27.17 | 28.60 | 1.43 |
+| drop30pct | 27.47 | 29.75 | 2.29 | 26.57 | 28.45 | 1.88 |
+| shift1px | 29.23 | 29.88 | 0.65 | 28.27 | 28.71 | 0.43 |
+| shift2px | 28.45 | 29.05 | 0.60 | 27.64 | 27.98 | 0.34 |
+| rot0.5deg | 29.30 | 29.73 | 0.43 | 28.28 | 28.59 | 0.30 |
+| rot1.0deg | 28.36 | 29.16 | 0.80 | 27.55 | 28.05 | 0.50 |
+| occ10pct | 29.90 | 30.00 | 0.11 | 28.54 | 28.72 | 0.19 |
+| occ25pct | 28.94 | 29.75 | 0.81 | 27.79 | 28.40 | 0.60 |
+| occ40pct | 28.11 | 29.50 | 1.40 | 27.15 | 28.09 | 0.94 |
+| key=prior | 24.49 | 26.10 | 1.61 | 24.50 | 25.24 | 0.74 |
+
+30 dB噪声相对各自clean损失 GOP5/10 为 2.217/1.575→0.363/0.300 dB；20 dB噪声增益5.208/4.000 dB；30%块置零增益2.287/1.881 dB；2px平移仍损失1.120/.916 dB。上游重复结论称27.44为GOP10 clean，实为30 dB噪声基线；clean为29.019，DA在20 dB下28.040低于该clean值。不能把不同GOP子集视为同帧对照，不能由单项试验推出联合退化保证。训练/测试只修改独立预对齐Key槽，未同步修改已经替换为GT Key的邻居槽，也未重新估流；Key=prior不等于无Key。仅一个训练种子、一个测试扰动种子、前400帧/档，无场景级CI。保留旧clean模型作为理想参考基线，DA作为受损参考候选，不以不同测试口径替换主表。
+
+源文件：[增强算子](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/analog_key_augment.py)、[训练](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/train_analog.py)、[评估](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/evaluate_analog_key_robustness.py)、[48k配置](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/runs/analog_burstk6_base64_48k_deg_v1/config.json)、[52k配置](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/runs/analog_burstk6_base64_48k_deg_ssim_v1/config.json)、[clean对照](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/runs/analog_burstk6_deg_compare.json)、[GOP5对照](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/runs/key_robustness_gop5_compare.json)、[GOP10对照](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/runs/key_robustness_gop10_compare.json)；[逐档扫描CSV](data/analog_key_degrade_20261207.csv)、[完整clean CSV](data/analog_key_degrade_clean_20261207.csv)。
+
+存储清理：[上游记录](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/docs/CLEANUP_2026-12-06.md) 报告删除约242GB历史缓存和权重、保留代码及归档指标，并进行了缓存头部、数据集构建、主权重加载及少量帧复跑核验；本次未独立检查本地文件或复跑模型。清理文档称base48用4邻居，与实际 [config](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/runs/analog_burstk6_base48_30k_ssim_v1/config.json) 六邻居不一致，以配置为准；GOP5和GOP10 Key缓存构建时的先验版本不同亦须保留复现记录。历史权重删除后需要重训才能重新计算相应基线。

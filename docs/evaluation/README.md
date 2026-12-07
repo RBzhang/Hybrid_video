@@ -30,3 +30,9 @@
 - [main @ b56d58c](https://github.com/RBzhang/hybrid_compansation/tree/b56d58cdbb9270e6ecdcd0b5b2b02b31a7cce3fd)
 
 - [Key 槽退化扫描 @ e5b6379](https://github.com/RBzhang/hybrid_compansation/tree/e5b6379a270f35a263eb4a776ecef030b9646bd0)：固定 base64、GOP5/10 各2000帧，独立已预对齐 Key 槽扰动，见五档核查报告与论文。
+
+## 2026-12-07 当前证据
+
+2026-12-07：五档分支新增退化感知训练（base64/52k EMA），完整 GOP10 干净 Key 29.340→29.153 dB，代价0.187 dB；同种子2000帧/每GOP的独立已预对齐 Key 槽扰动下，30 dB 像素噪声的恢复损失 GOP5/10 从2.22/1.58降至0.36/0.30 dB，20 dB 噪声同条件收益5.21/4.00 dB。仍可能存在干净 Key 派生邻居，非完整数字无线鲁棒性。理想 Key 主模型及八条件共享结果不变。
+
+[源版本](https://github.com/RBzhang/hybrid_compansation/blob/6e768c62b04a28d3b21e68b418b5decbf845c1cc/docs/ANALOG_ADAPTATION.md) · [退化扫描 CSV](data/analog_key_degrade_20261207.csv) · [完整 clean CSV](data/analog_key_degrade_clean_20261207.csv)。前一次无种子扫描保留为历史记录，论文采用新固定种子对照。
