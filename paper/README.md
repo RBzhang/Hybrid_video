@@ -1,5 +1,7 @@
 # TMC 中文论文工作稿
 
+> 术语口径（2026-12-08）：固定周期分配数字参考帧（Digital Reference Frame）与模拟观测帧（Analog Observation Frame），参考间隔记为 L；完整周期数字参考帧比例为 1/L。调度仅依据帧序号，不进行内容重要性判断或自适应选帧。历史代码、实验文件和字段中的 Key/GOP 保留原名，分别映射为数字参考帧/参考间隔。当前恢复仍使用理想 GT 数字参考或独立预对齐参考槽扰动，非实际数字无线解码。Xiph 实验尚在进行，不纳入当前论文定量结论。
+
 基于用户提供的 XeLaTeX / IEEEtran journal 双栏中文模板，入口改为 [main.tex](main.tex)，正文按章节拆分，暂不代写论文。题目、作者、摘要均可编辑。本目录是正式写作入口；[研究主文档](../docs/system/Research_Draft.md) 继续作为研究记录和证据索引，不替换。
 
 ## 编译
@@ -24,7 +26,7 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 | 正文 | 主要写作依据 |
 |---|---|
 | [引言](Section/Introduction.tex) | [研究主文档](../docs/system/Research_Draft.md)，先定问题、挑战与贡献 |
-| [系统概述](Section/SystemOverview.tex) | [研究主文档](../docs/system/Research_Draft.md)，采用通用 GOP 长度变量 |
+| [系统概述](Section/SystemOverview.tex) | [研究主文档](../docs/system/Research_Draft.md)，采用通用 数字参考间隔变量 |
 | [射频硬件](Section/HardwareDesign.tex) | [电路设计](../docs/hardware/Backscatter_Hardware.md)，区分历史测试和当前批次 |
 | [模拟协议](Section/AnalogProtocol.tex) | [接收协议与实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)、[频率计划](../docs/hardware/frequency_synthesis_local_feedback_design.md) |
 | [链路特性](Section/LinkCharacterization.tex) | [Stage 1](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_DATA_ANALYSIS_REPORT.md)、[Stage 2](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE2_REPORT.md)、[Stage 3](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE3_REPORT.md)、[Stage 4](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE4_REPORT.md)、[Stage 5](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md) |
@@ -35,19 +37,19 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 
 ## 论文口径
 
-主实验为 320×240、100–500 kSPS 的真实模拟 v2 数据；320×180 八衰减条件是另一接收批次的补充验证，两组同源 REDS 视频。当前恢复使用理想 GT Key，GOP5/10/20 已测试，GOP17 尚未正式评估；不得把离线恢复写成真实数字 Key 的端到端性能。系统功耗、频谱资源、实际数字支路、在线延迟与公平基线待补；场景级置信区间及缓存完整性待复核。图表入口见 [Figures](Figures/README.md)。
+主实验为 320×240、100–500 kSPS 的真实模拟 v2 数据；320×180 八衰减条件是另一接收批次的补充验证，两组同源 REDS 视频。当前恢复使用理想 GT 数字参考，L=5/10/20 已测试，L=17 尚未正式评估；不得把离线恢复写成真实数字 数字参考 的端到端性能。系统功耗、频谱资源、实际数字支路、在线延迟与公平基线待补；场景级置信区间及缓存完整性待复核。图表入口见 [Figures](Figures/README.md)。
 
 这是中文工作稿，不是可直接提交 TMC 的英文终稿；正式投稿时需按目标期刊当期要求核对英文排版、页数及投稿政策。旧课题作者照片、图表、Reference.lib 与编译产物未纳入。
 
 
 ## 第二轮修订
 
-[修订要求及验收清单](REVISION_PLAN.md) 记录已完成正文修订、图表重建计划及待补实验，保持真实模拟接收与理想 Key 评估的边界。
+[修订要求及验收清单](REVISION_PLAN.md) 记录已完成正文修订、图表重建计划及待补实验，保持真实模拟接收与理想 数字参考 评估的边界。
 
 
 第二轮图表使用 TikZ 与 PGFPlots（compat 1.18），请安装相应 TeX Live/MiKTeX 包。`Figures/measured/` 保留上游实测分析 PDF 原文件与哈希索引。正文、图源、数据及训练配置溯源见 [修订计划](REVISION_PLAN.md) 和 [图表说明](Figures/README.md)。
 
-2026-12-05：两分支最新证据见 [五档早融合核查](../docs/evaluation/Analog_Restoration_Results.md) 与 [八条件共享核查](../docs/evaluation/Restoration_Results.md)。原 V3 表作为可追溯基线保留；新数据和模型口径见 Reconstruction、Evaluation。严格无 Key 的实验需修复邻居槽替换后重测。
+2026-12-05：两分支最新证据见 [五档早融合核查](../docs/evaluation/Analog_Restoration_Results.md) 与 [八条件共享核查](../docs/evaluation/Restoration_Results.md)。原 V3 表作为可追溯基线保留；新数据和模型口径见 Reconstruction、Evaluation。严格无 数字参考 的实验需修复邻居槽替换后重测。
 
 论文主结果现统一为五档 BurstK6 base48/34k、八条件共享 Window v3 27.5k；原始 V3 指标作为历史对照，不重复充当主结果。上游固定版本不变，未增加实验数据。
 

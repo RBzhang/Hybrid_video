@@ -1,6 +1,6 @@
 % feat/analog-v3 @ 0935d3d; historical V3/base48 as baseline.
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.45\textwidth,height=5cm,xtick={100,200,300,400,500},xmin=90,xmax=510,xlabel={Pixel rate (kSPS)},ylabel={PSNR (dB)},ymin=18,ymax=35,legend pos=north east,title={(a) GOP5 restoration}]
+\begin{axis}[paperaxis,width=.45\textwidth,height=5cm,xtick={100,200,300,400,500},xmin=90,xmax=510,xlabel={Pixel rate (kSPS)},ylabel={PSNR (dB)},ymin=18,ymax=35,legend pos=north east,title={(a) $L=5$ restoration}]
 \addplot+[rawgray,mark=square*,dotted] coordinates {(100,23.775421) (200,21.63866) (300,20.611133) (400,19.908967) (500,19.416708)};
 \addlegendentry{Raw}
 \addplot+[analoggreen,mark=triangle*,dashed] coordinates {(100,27.03) (200,24.74) (300,23.61) (400,22.78) (500,22.24)};
@@ -15,7 +15,7 @@
 \end{tikzpicture}
 \hfill
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.45\textwidth,height=5cm,ylabel={Mean PSNR (dB)},symbolic x coords={32,48,64,Ens},xtick=data,ymin=27.5,ymax=30,title={(b) GOP10 comparison}]
+\begin{axis}[paperaxis,width=.45\textwidth,height=5cm,ylabel={Mean PSNR (dB)},symbolic x coords={32,48,64,Ens},xtick=data,ymin=27.5,ymax=30,title={(b) $L=10$ comparison}]
 \addplot+[methodviolet,mark=*,solid] coordinates {(32,28.10)(48,29.05)(64,29.34)(Ens,29.49)};
 \end{axis}
 \end{tikzpicture}

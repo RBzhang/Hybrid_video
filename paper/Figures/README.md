@@ -5,7 +5,7 @@
 已转换为同名 PDF 的图源：
 - [系统总体结构](../../docs/figures/system/fig01_hybrid_video_node.svg)
 - [射频拓扑](../../docs/figures/hardware/fig09_backscatter_topology.svg)
-- [GOP 调度与资源模型](../../docs/figures/system/fig10_gop_resource.svg)
+- [参考周期 调度与资源模型](../../docs/figures/system/fig10_gop_resource.svg)
 - [实测模拟链路](../../docs/figures/link/fig11_measured_link.svg)
 - [Window v3 网络](../../docs/figures/reconstruction/fig12_window_v3.svg)
 - [八条件恢复结果](../../docs/figures/reconstruction/fig13_window_v3_results.svg)
@@ -20,15 +20,15 @@
 
 | 图源 | 依据 |
 |---|---|
-| system_architecture.tex / gop_schedule.tex | SystemOverview，通用 GOP，区分理想 Key 与实际模拟 |
+| system_architecture.tex / gop_schedule.tex | SystemOverview，通用 参考周期，区分理想 数字参考 与实际模拟 |
 | rf_topology.tex | HardwareDesign，功能拓扑及准静态侧带模型，非网表 |
 | protocol_structure.tex | hybrid_receive 固定协议、蛇形索引 |
 | link_retention.tex | hybrid_receive @ 03732398 的 analysis/results/stage2/spatial_rate_bootstrap.csv（270 场景 CI） |
 | network_architecture.tex | hybrid_compansation @ bf0f8514 的 analog_models.py、build_analog_warped_cache.py |
 | gop5_performance.tex | 同上版本 runs/analog_v3_v1/test_best.json、paired_v3_vs_prior.json，先验及曲线端点按报告精度 |
-| gop_tradeoff.tex | 同版本 README 的 GOP10 无遮挡+SSIM 同权重跨 GOP |
+| gop_tradeoff.tex | 同版本 README 的 L=10 无遮挡+SSIM 同权重跨 参考周期 |
 | eight_condition_gain.tex | hybrid_compansation @ d9583def 的 runs/paired_v3_final_vs_teacher JSON；区间按正文精度 |
-| reference_diagnostics.tex | hybrid_receive Stage 2 GOP17 简单融合；analog-v3 GOP5 固定模型替换 |
+| reference_diagnostics.tex | hybrid_receive Stage 2 L=17 简单融合；analog-v3 L=5 固定模型替换 |
 
 图中颜色辅以标记和线型。新图源仍需整篇 XeLaTeX 编译、逐页检查实际浮动位置和尺寸。原始硬件 VNA 曲线、真实测试帧视觉对照与系统资源图待实测。
 
@@ -49,11 +49,11 @@
 
 2026-12-05：`burst_early_fusion.tex` 依据 [BurstNAFNet 源码](https://github.com/RBzhang/hybrid_compansation/blob/621954a33797a89794114f275adbaf7196dd2742/analog_models.py)，`burst_gop_latest.tex` 依据该提交 `runs/analog_burstk6_base48_30k_ssim_v1/{test_best,cross_gop5,cross_gop20}.json`。旧 V3 图继续作为对照，不标为最新最优。尚未编译检查。
 
-2026-12-05 论文叙事整合：`gop5_performance.tex` 改为 GOP5 原始/先验/V3/BurstK6 与 GOP10 base48 相对 base32 配对增益双面板；右图源自 `runs/analog_burstk6_base48_30k_ssim_v1/paired_vs_base32.json`。`gop_tradeoff.tex` 保留历史 V3 源，不再作为正文主图。旧表的匹配先验增益仍在正文报告。
+2026-12-05 论文叙事整合：`gop5_performance.tex` 改为 L=5 原始/先验/V3/BurstK6 与 L=10 base48 相对 base32 配对增益双面板；右图源自 `runs/analog_burstk6_base48_30k_ssim_v1/paired_vs_base32.json`。`gop_tradeoff.tex` 保留历史 V3 源，不再作为正文主图。旧表的匹配先验增益仍在正文报告。
 
-2026-12-06：主图改用 base64 EMA 与四成员集成（0935d3d 的 test_best_ema/cross_gop5 与 analog_ensemble_seeds_gop*.json）；GOP20 保留 621954a 的 base48 数据，八条件配对图改用 b56d58c 的 paired_final_single_vs_nafnet JSON。
+2026-12-06：主图改用 base64 EMA 与四成员集成（0935d3d 的 test_best_ema/cross_gop5 与 analog_ensemble_seeds_gop*.json）；L=20 保留 621954a 的 base48 数据，八条件配对图改用 b56d58c 的 paired_final_single_vs_nafnet JSON。
 
-`key_quality_sweep.tex`：依据 [GOP5](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop5.json) 和 [GOP10](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop10.json) 五档均值计算相对同一子集 clean 的损失；只改独立已预对齐 Key 槽。未验证实际数字包错误。
+`key_quality_sweep.tex`：依据 [L=5](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop5.json) 和 [L=10](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop10.json) 五档均值计算相对同一子集 clean 的损失；只改独立已预对齐 数字参考 槽。未验证实际数字包错误。
 
 
 2026-12-06：`qualitative/` 四张真实恢复图，含中位、高分位与低分位样本，已接入论文八条件定性对照；[来源和 SHA](qualitative/README.md)。不是五档主实验图。尚未执行完整页面排版验收。

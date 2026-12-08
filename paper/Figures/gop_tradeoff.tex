@@ -1,8 +1,8 @@
-% Same GOP10 no-occlusion + SSIM weights; non-key subsets differ.
+% Same $L=10$ no-occlusion + SSIM weights; analog observation subsets differ.
 \begin{tikzpicture}
 \begin{axis}[paperaxis,width=.46\textwidth,height=4.9cm,xtick={100,200,300,400,500},xmin=90,xmax=510,xlabel={Pixel rate (kSPS)},width=.98\columnwidth,height=5.1cm,ylabel={PSNR (dB)},ymin=23.5,ymax=32.5,legend pos=north east]
-\addplot+[keyblue,mark=*,solid] coordinates {(100,31.07) (200,29.54) (300,28.43) (400,27.37) (500,26.45)};\addlegendentry{GOP5}
-\addplot+[methodviolet,mark=square*,dashed] coordinates {(100,30.18) (200,28.43) (300,27.32) (400,26.35) (500,25.54)};\addlegendentry{GOP10}
-\addplot+[analoggreen,mark=triangle*,dashdotted] coordinates {(100,29.27) (200,27.35) (300,26.26) (400,25.36) (500,24.64)};\addlegendentry{GOP20}
+\addplot+[keyblue,mark=*,solid] coordinates {(100,31.07) (200,29.54) (300,28.43) (400,27.37) (500,26.45)};\addlegendentry{$L=5$}
+\addplot+[methodviolet,mark=square*,dashed] coordinates {(100,30.18) (200,28.43) (300,27.32) (400,26.35) (500,25.54)};\addlegendentry{$L=10$}
+\addplot+[analoggreen,mark=triangle*,dashdotted] coordinates {(100,29.27) (200,27.35) (300,26.26) (400,25.36) (500,24.64)};\addlegendentry{$L=20$}
 \end{axis}
 \end{tikzpicture}
