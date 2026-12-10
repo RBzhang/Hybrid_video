@@ -44,3 +44,9 @@
 2026-12-08：新增 Xiph CIF/SIF 独立采集数据，32 条序列、17,294 源帧，五档共 86,470 个模拟接收帧记录。八折按序列标识划分（每折 26/2/4 条训练/验证/测试），各折独立训练 NAFNet 与 BurstK6 base32 并重建缓存。L=10 输入/先验/融合平均 PSNR 为 23.21/25.65/29.84 dB，融合较先验提升约 4.19 dB，八折均为正；L=5 融合 30.36 dB、SSIM 0.904，较自身输入提升约 7.15 dB。L=10 训练权重在 L=5 下为 30.35 dB。不同参考间隔的测试帧集合不同，不能把跨间隔均值差称为同帧配对增益。仍是理想数字参考、离线双向恢复；同源视频版本未按内容族隔离，非零样本泛化。
 
 [独立核查](Xiph_Cross_Validation_Results.md) · [逐档 CSV](data/xiph_cv_rates_20261208.csv) · [逐折 CSV](data/xiph_cv_folds_20261208.csv) · [固定上游报告](https://github.com/RBzhang/hybrid_compansation/blob/57b733dace645293891dd180d29f25750e93f3d6/docs/ANALOG_ADAPTATION.md)。
+
+## 2026-12-09 当前证据：Xiph 参考间隔适配
+
+2026-12-09：Xiph 同一八折、同折 NAFNet 先验，新增 L=20 训练的 BurstK6 base32，测试 L=20/10/5 的平均 PSNR 为 29.49/29.97/30.44 dB，SSIM 为 0.878/0.891/0.903；相同测试间隔下与 L=10/5 专训模型接近。固定 L=20 训练权重，测试间隔从20缩至10/5，32条序列等权均值分别提高0.54/1.03 dB，32/32条为正（非同帧配对）。第0折逐帧导出已由上游补齐，逐序列统计覆盖全部32条；L=10专训融合相对匹配先验的序列均值增益为3.78 dB，32/32为正。该结果支持已测三档参考间隔的共享权重部署（每折一个模型）；仍为理想数字参考的离线评估，未验证同源内容族隔离、严格同帧密度消融、真实数字无线闭环或系统资源收益。
+
+[实验核查](Xiph_Cross_Validation_Results.md) · [训练/测试矩阵](data/xiph_cv_density_matrix_20261209.csv) · [逐档](data/xiph_cv_density_rates_20261209.csv) · [逐折](data/xiph_cv_density_folds_20261209.csv) · [32序列](data/xiph_cv_density_sequences_20261209.csv) · [固定上游报告](https://github.com/RBzhang/hybrid_compansation/blob/d4b683914f0ee9e732a2b9bb6c93ba865ef0d815/docs/ANALOG_ADAPTATION.md)。
