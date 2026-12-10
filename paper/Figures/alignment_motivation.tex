@@ -1,10 +1,5 @@
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.44\textwidth,height=4.5cm,ybar,bar width=18pt,ymin=0,ymax=31,ylabel={Aligned reference PSNR (dB)},symbolic x coords={Raw,Prior},xtick=data,nodes near coords,point meta=y,nodes near coords style={font=\scriptsize}]
-\addplot[fill=methodviolet!50,draw=methodviolet] coordinates {(Raw,24.69) (Prior,26.54)};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[paperaxis,width=.44\textwidth,height=4.5cm,xlabel={Temporal distance (frames)},ylabel={Reference PSNR (dB)},xtick={2,3,5},legend pos=north east,ymin=12,ymax=26]
+\begin{axis}[paperaxis,width=.96\columnwidth,height=4.5cm,xlabel={Temporal distance (frames)},ylabel={Reference PSNR (dB)},xtick={2,3,5},legend pos=north east,ymin=12,ymax=26]
 \addplot[rawgray,mark=square*] coordinates {(2,16.3) (3,15.6) (5,14.2)};
 \addlegendentry{Before alignment}
 \addplot[methodviolet,mark=*] coordinates {(2,22.7) (3,20.8) (5,19.7)};

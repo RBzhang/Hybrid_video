@@ -3,7 +3,7 @@
 \label{sec:evaluation}
 \subsection{实验设置与评价方法}
 \label{subsec:eval_setup_protocol}
-实验采用第~\ref{sec:implementation}节的原型。主实验与接收条件实验分别采集REDS\cite{nah2019reds}的270个场景（每场景100帧），采用相同216/27/27场景级训练、验证及测试划分。主实验包含320$\times$240蛇形扫描、五档100--500 kSPS的135,000帧接收图像；$L=5,10,20$下每档\af{}数分别为2160、2430、2565。接收条件实验采用320$\times$180顺序扫描、七档有线衰减及空口共216,000条记录，$L=10$下每条件2430帧。独立采集的Xiph用于跨来源验证。
+实验采用第~\ref{sec:implementation}节的原型。主实验与接收条件实验分别采集REDS\cite{nah2019reds}的270个场景（每场景100帧），采用相同216/27/27场景级训练、验证及测试划分。主实验包含320$\times$240蛇形扫描、五档100--500 kSPS的135,000帧接收图像；$L=5,10,20$下每档\af{}数分别为2160、2430、2565。接收条件实验采用320$\times$180顺序扫描、七档受控有线衰减（0、$-10$、$-20$、$-40$、$-50$、$-60$、$-70$ dB）的189,000条接收记录作为补充评价范围，$L=10$下每档2430帧（共17,010帧）；原混合训练权重保持不变。独立采集的Xiph用于跨来源验证。
 
 \textbf{评价方法。}除特别说明外，恢复实验中的参考取自原始视频（无损参考），用于隔离模拟链路与恢复算法的性能；实际数字链路结果见第~\ref{subsec:e2e}节[待补]。使用前后两个参考的双向窗口，因果模式见第~\ref{subsec:latency}节。所有恢复指标只在\af{}上计算。不同采集批次的分辨率、扫描方式及训练配置不同，按批次独立对比。衰减标签不等同于SNR。采用PSNR、SSIM、配对增益及逐帧胜率；现有恢复CI由5000次逐帧自助抽样得到95\%区间，场景级CI[待补]。定义达标率$Q_{25}$为PSNR$\ge25$ dB且SSIM$\ge0.90$的比例，$Q_{30}$为PSNR$\ge30$ dB且SSIM$\ge0.95$的比例；二者为联合工程质量门槛。不同参考间隔的\af{}集合不同，跨间隔结果采用各自集合均值，匹配先验仅在同一测试集合对比。Xiph八折统计采用五速率及八折等权平均，折间样本标准差描述离散程度。
 
@@ -40,7 +40,7 @@ kSPS & 原始 & 单帧对照 & 外部基线1 & 外部基线2 & Gated-Fusion & \p
 
 \subsection{消融分析}
 \label{subsec:ablation_robustness}
-先验估流对齐质量提高1.85 dB；完整\praf{}去先验对齐的匹配恢复消融[待补]。远参考预对齐的结果见图~\ref{fig:alignment_motivation}。在12k相同预算下，条件化先验为24.08 dB，普通NAFNet为24.22 dB；显式条件未带来收益。Gated-Fusion在$L=5$相对条件化单帧对照的同帧增益为4.07 dB（10800帧，胜率99.94\%），相对普通NAFNet均值高3.93 dB。增强Gated-Fusion在$L=10$的公共10800帧上相对\sfp{}提升3.35 dB（胜率99.88\%）。六邻居PRAF-base32相对增强门控变体提升0.50 dB（胜率93.79\%），相对四邻居版本提升0.28 dB（胜率88.58\%）。
+原始目标与先验估流的受控对照及完整\praf{}去先验对齐的匹配恢复消融[待补]。远参考预对齐的结果见图~\ref{fig:alignment_motivation}。在12k相同预算下，条件化先验为24.08 dB，普通NAFNet为24.22 dB；显式条件未带来收益。Gated-Fusion在$L=5$相对条件化单帧对照的同帧增益为4.07 dB（10800帧，胜率99.94\%），相对普通NAFNet均值高3.93 dB。增强Gated-Fusion在$L=10$的公共10800帧上相对\sfp{}提升3.35 dB（胜率99.88\%）。六邻居PRAF-base32相对增强门控变体提升0.50 dB（胜率93.79\%），相对四邻居版本提升0.28 dB（胜率88.58\%）。
 \begin{table*}[t]
 \centering
 \caption{$L=10$时不同融合结构的PSNR（每档2430帧，dB）。去独立参考槽的变体保留参考派生邻居。}
@@ -133,12 +133,12 @@ $L_{\mathrm{tr}}\backslash L_{\mathrm{te}}$ & 20 & 10 & 5\\
 \end{table}
 固定$L_{\mathrm{tr}}=20$时，三种测试间隔的平均SSIM分别为0.878、0.891和0.903，$Q_{25}$为49.1\%、61.1\%和70.6\%；相对各自原始\af{}的PSNR增益为6.28、6.76和7.23 dB（每档分别16424、15561、13833帧）。
 
-\subsection{不同接收条件}
+\subsection{不同受控衰减条件下的恢复性能}
 \label{subsec:attenuation_perf}
-为避免每种条件维护一套融合权重，PRAF-S采用门控融合实现、条件混合训练及专用教师蒸馏（第~\ref{sec:implementation}节）。表~\ref{tab:shared_latest}汇总同一补充采集批次。PRAF-S平均31.27 dB，比专用模型低0.05 dB，相对匹配\sfp{}提高1.80 dB，逐帧胜率92.0\%--98.7\%。专用模型平均增益1.85 dB，范围1.44--2.42 dB，胜率92.7\%--99.8\%。在0至$-40$ dB时，专用融合的$Q_{30}$由37.3\%--62.2\%提高至79.6\%--89.8\%；在空口条件下，输入、\sfp{}和专用融合SSIM为0.529、0.871和0.917。延长空口\sfp{}的训练后PSNR仍为28.41 dB，仍低于PRAF-S的30.67 dB。
+为避免每种条件维护一套融合权重，PRAF-S采用门控融合实现、条件混合训练及专用教师蒸馏（第~\ref{sec:implementation}节）。为隔离受控衰减的影响，表~\ref{tab:shared_latest}仅汇总七档有线衰减的测试结果；不重新训练或选择权重。PRAF-S平均31.35 dB，比专用模型低0.08 dB，相对匹配\sfp{}平均提高1.74 dB（各档1.31--2.34 dB），逐帧胜率92.0\%--98.7\%，各档帧级置信区间均为正。专用模型平均增益1.82 dB，范围1.44--2.42 dB，胜率92.7\%--99.8\%。在0至$-40$ dB时，专用融合的$Q_{30}$由37.3\%--62.2\%提高至79.6\%--89.8\%。结果说明在所测受控衰减范围内，共享融合权重仍有稳定恢复收益。
 \begin{table*}[t]
 \centering
-\caption{八条件恢复对照（320$\times$180，$L=10$，每条件2430帧）。CI为PRAF-S相对匹配\sfp{}的逐帧95\%自助区间，PSNR单位dB。}
+\caption{七档受控有线衰减恢复对照（320$\times$180，$L=10$，每条件2430帧）。CI为PRAF-S相对匹配\sfp{}的逐帧95\%自助区间，PSNR单位dB。}
 \label{tab:window_v3_8cond}
 \label{tab:shared_latest}
 \small
@@ -154,21 +154,20 @@ $L_{\mathrm{tr}}\backslash L_{\mathrm{te}}$ & 20 & 10 & 5\\
 -50 & 22.98 & 29.85 & 31.79 & 31.65 & 1.81 & [1.77,1.84] & .937 & 94.9\%\\
 -60 & 20.06 & 27.21 & 29.64 & 29.53 & 2.31 & [2.26,2.36] & .895 & 53.3\%\\
 -70 & 14.92 & 23.13 & 25.51 & 25.47 & 2.34 & [2.26,2.42] & .786 & 6.9\%\\
-OTA & 20.04 & 28.41 & 30.47 & 30.67 & 2.25 & [2.21,2.30] & .922 & 84.7\%\\
 \midrule
-均值 & -- & -- & 31.31 & 31.27 & 1.80 & -- & .921 & 78.7\%\\
+均值 & 21.51 & 29.62 & 31.43 & 31.35 & 1.74 & -- & .921 & 77.8\%\\
 \bottomrule
 \end{tabular}
 \end{table*}
 \begin{figure}[t]
 \centering
-\input{Figures/eight_condition_gain.tex}
+\input{Figures/seven_condition_gain.tex}
 \caption{PRAF-S相对匹配\sfp{}的逐帧PSNR增益与95\%区间。}
 \label{fig:window_v3_results}
 \end{figure}
 \subsubsection{真实接收图像的定性对照}
 \label{subsec:qualitative}
-图~\ref{fig:qualitative_final}展示PRAF-S的测试样本，包括0 dB与空口中位增益样本以及$-60$ dB的高、低增益样本；高分位增益约4.69 dB，低分位接近零。
+图~\ref{fig:qualitative_final}展示PRAF-S的测试样本，包括0 dB中位增益样本以及$-60$ dB的高、低增益样本；高分位增益约4.69 dB，低分位接近零。
 
 \begin{figure*}[t]
 \centering
@@ -176,23 +175,18 @@ OTA & 20.04 & 28.41 & 30.47 & 30.67 & 2.25 & [2.21,2.30] & .922 & 84.7\%\\
 \centering
 \includegraphics[width=\linewidth]{qualitative/0dB_median.png}\\[-1pt]
 \footnotesize (a) 0 dB, median, scene 268 / frame 54
-\end{minipage}\hfill
-\begin{minipage}[t]{.49\textwidth}
-\centering
-\includegraphics[width=\linewidth]{qualitative/wireless_median.png}\\[-1pt]
-\footnotesize (b) Wireless, median, scene 269 / frame 13
 \end{minipage}
 
 \medskip
 \begin{minipage}[t]{.49\textwidth}
 \centering
 \includegraphics[width=\linewidth]{qualitative/neg60dB_high.png}\\[-1pt]
-\footnotesize (c) $-60$ dB, high, scene 249 / frame 42
+\footnotesize (b) $-60$ dB, high, scene 249 / frame 42
 \end{minipage}\hfill
 \begin{minipage}[t]{.49\textwidth}
 \centering
 \includegraphics[width=\linewidth]{qualitative/neg60dB_low.png}\\[-1pt]
-\footnotesize (d) $-60$ dB, low, scene 259 / frame 63
+\footnotesize (c) $-60$ dB, low, scene 259 / frame 63
 \end{minipage}
 \caption{PRAF-S的真实接收样本恢复对照：从左至右为原始\af{}、\sfp{}、融合结果和真值，下排为局部放大。}
 \label{fig:qualitative_final}
@@ -268,7 +262,7 @@ kSPS & \praf{}(dB) & PRAF-DA(dB) & $\Delta$(dB) \\
 \end{table*}
 30 dB像素噪声下，$L=5,10$的重建损失由2.22/1.58降至0.36/0.30 dB；20 dB噪声、30\%块置零和40\%遮挡的收益见表~\ref{tab:key_quality_sweep}。几何错位仍较困难：2 px平移时PRAF-DA相对干净参考损失1.12/0.92 dB；训练使用1 px平移，30\%块置零与40\%遮挡为同类算子的强度外推。
 
-\textbf{失败案例分析。} 在八条件专用门控模型上，整组参考错配导致PSNR下降1.04--2.09 dB，空口$Q_{25}$从80.5\%降至19.8\%（PSNR从30.47降至28.72 dB）。PRAF-S单参考平移4像素的损失为0.09--0.24 dB，整组错配为1.05--1.89 dB；$-60$ dB和空口的$Q_{25}$分别降至约10.0\%和30.6\%。$-60$ dB下按前后向流不一致像素比例分四组，失败率为24.0/40.9/54.9/66.9\%，点双列相关0.346（0 dB为0.024）；约64\%失败帧仍不在最高四分位。
+\textbf{失败案例分析。} 在专用门控模型的0、$-40$、$-60$ dB诊断中，整组参考错配分别导致PSNR下降1.09、1.27及2.09 dB。七档有线衰减下，PRAF-S单参考空间平移4像素的损失为0.09--0.22 dB，整组错配为1.05--1.89 dB；$-60$ dB的$Q_{25}$由53.3\%降至约10.0\%。$-60$ dB下按前后向流不一致像素比例分四组，失败率为24.0/40.9/54.9/66.9\%，点双列相关0.346（0 dB为0.024）；约64\%失败帧仍不在最高四分位。
 
 \subsection{跨视频来源验证}
 \label{subsec:xiph_cv}
@@ -307,7 +301,7 @@ C_D&=\sum_{i=1}^L B_{D,\mathrm{base},i}T_{D,\mathrm{base},i}+C_{\mathrm{base,ext
 \begin{equation}
 B_AT_A<B_DT_D.\label{eq:resource_advantage}
 \end{equation}
-0/$-60$/空口的按需光流与缓存评估聚合PSNR一致（33.43/29.53/30.67 dB）。\pending{各阶段实测耗时及GPU型号、因果窗口、实际交付率、数字支路资源与能量，以及匹配全数字基线的端到端对比。}
+0/$-60$ dB的按需光流与缓存评估聚合PSNR一致（33.43/29.53 dB）。\pending{各阶段实测耗时及GPU型号、因果窗口、实际交付率、数字支路资源与能量，以及匹配全数字基线的端到端对比。}
 
 \subsection{附加分析}
 \label{subsec:additional_analysis}
@@ -335,7 +329,7 @@ PRAF-Ens vs \praf{} ($L=5$)& +0.17 & 四次融合\\
 \caption{主实验恢复与不同容量、集成变体的性能。}
 \label{fig:analog_v3_results}
 \end{figure*}
-八条件共享门控保留目标特征调制时平均31.27 dB，去除后31.27 dB（差0.006 dB）。空口专用模型复现为30.59 dB，两模型集成为30.65 dB，$Q_{25}$为83.9\%。增加SSIM权重使$-60$ dB的$Q_{25}$从53.3\%降至52.8\%。
+七档有线衰减测试中，共享门控保留目标特征调制时平均31.36 dB，去除后31.35 dB（差0.0064 dB）。增加SSIM权重使$-60$ dB的$Q_{25}$从53.3\%降至52.8\%。
 
 \begin{table}[t]
 \centering
@@ -370,7 +364,6 @@ kSPS & PRAF-base48 & PRAF-Ens\\
 -50&1.95&[1.91,1.99]&98.6\%&.938&40.3/0.16&95.3/70.5&31.66\\
 -60&2.42&[2.37,2.47]&97.8\%&.898&4.1/0.0&56.6/0.16&29.53\\
 -70&2.38&[2.30,2.46]&92.7\%&.790&0.3/0.0&6.3/0.0&25.47\\
-OTA&2.05&[2.01,2.10]&97.9\%&.917&12.6/0.0&80.5/15.8&30.67\\
 \bottomrule
 \end{tabular}
 \end{table*}

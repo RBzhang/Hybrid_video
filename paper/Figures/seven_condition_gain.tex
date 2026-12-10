@@ -1,0 +1,12 @@
+% main @ b56d58c: paired_final_single_vs_nafnet; frame-level bootstrap.
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=.96\columnwidth,height=5.65cm,xlabel={Paired PSNR gain (dB)},xmin=0,xmax=2.8,ymin=-.5,ymax=6.5,ytick={0,1,2,3,4,5,6},yticklabels={$-70$,$-60$,$-50$,$-40$,$-20$,$-10$,$0$},ylabel={Condition label},grid=major]
+\addplot+[methodviolet,only marks,mark=*,error bars/.cd,x dir=both,x explicit] coordinates {(1.529885,6) +=(0.028681,0) -=(0.029227,0)
+(1.493613,5) +=(0.030924,0) -=(0.030524,0)
+(1.310874,4) +=(0.028778,0) -=(0.028174,0)
+(1.360004,3) +=(0.030655,0) -=(0.030229,0)
+(1.808130,2) +=(0.036134,0) -=(0.035702,0)
+(2.311714,1) +=(0.047006,0) -=(0.048883,0)
+(2.337935,0) +=(0.080397,0) -=(0.075623,0)};
+\end{axis}
+\end{tikzpicture}

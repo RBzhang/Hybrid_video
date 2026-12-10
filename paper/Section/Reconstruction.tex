@@ -20,13 +20,13 @@
 
 \subsection{参考预对齐}
 \label{subsec:ref_prealignment}
-直接从含噪目标估计光流会受到链路失真的干扰。图~\ref{fig:alignment_motivation}给出两项测量：空口条件下改用\sfp{}估流，对齐参考PSNR从24.69提升至26.54 dB；时间距离为2、3、5帧时，预对齐均显著提高参考质量，而距离越远，对齐后的参考质量越低。
-\begin{figure*}[t]
+直接从含噪目标估计光流可能受到链路失真的干扰。为减轻这一影响，本文以单帧恢复先验作为估流目标。五档主实验的参考距离诊断（图~\ref{fig:alignment_motivation}）表明，时间距离为2、3、5帧时，预对齐均提高参考质量，而距离越远，对齐后的参考质量越低。原始目标与先验估流的匹配对照仍需在受控条件下补充。
+\begin{figure}[t]
 \centering
 \input{Figures/alignment_motivation.tex}
-\caption{先验引导与远参考预对齐的测量结果。(a) 原始目标与先验估流；(b) 不同时间距离下的对齐前后参考PSNR。}
+\caption{五档主实验参考距离诊断：不同时间距离下的对齐前后参考PSNR（原始模拟目标估流）。}
 \label{fig:alignment_motivation}
-\end{figure*}
+\end{figure}
 \praf{}在目标先验与各参考之间计算稠密Farneback光流\cite{farneback2003}，将各参考反向扭曲至当前帧坐标。相邻\af{}使用\sfp{}估计，高质量参考直接参与对齐。
 设 $P_t$ 为单帧先验，$R_i$ 为原始\rf{}或相邻\af{}先验。以目标先验估计指向各参考的位移场 $\mathbf u_i$，将参考重采样到目标坐标：
 \begin{equation}
