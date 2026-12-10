@@ -68,3 +68,7 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 2026-12-09：Xiph 同一八折、同折 NAFNet 先验，新增 L=20 训练的 BurstK6 base32，测试 L=20/10/5 的平均 PSNR 为 29.49/29.97/30.44 dB，SSIM 为 0.878/0.891/0.903；相同测试间隔下与 L=10/5 专训模型接近。固定 L=20 训练权重，测试间隔从20缩至10/5，32条序列等权均值分别提高0.54/1.03 dB，32/32条为正（非同帧配对）。第0折逐帧导出已由上游补齐，逐序列统计覆盖全部32条；L=10专训融合相对匹配先验的序列均值增益为3.78 dB，32/32为正。该结果支持已测三档参考间隔的共享权重部署（每折一个模型）；仍为理想数字参考的离线评估，未验证同源内容族隔离、严格同帧密度消融、真实数字无线闭环或系统资源收益。
 
 [实验核查与数据](../docs/evaluation/Xiph_Cross_Validation_Results.md)。
+
+## 2026-12-10 写作结构修订
+
+按 [写作修改方案](review/Writing_Revision_Plan.md) 重构正文：测量研究前置，PRAF 方法与实现分离，实验十节组织，讨论与局限独立。具体落实及待补证据见 [修订记录](review/Writing_Revision_Implementation.md)。本轮不修改原始实验数据，未完成全稿构建。

@@ -41,6 +41,14 @@
 \renewcommand{\refname}{参考文献}
 \newcommand{\drafttodo}[1]{\par\noindent\textit{（待撰写：#1）}\par}
 
+\newcommand{\rf}{参考帧}
+\newcommand{\af}{模拟帧}
+\newcommand{\praf}{PRAF}
+\newcommand{\sfp}{SFP}
+\newcommand{\qpass}{\ensuremath{Q_{25}}}
+\newcommand{\qpasshigh}{\ensuremath{Q_{30}}}
+\newcommand{\pending}[1]{\textit{[待补：#1]}}
+
 \begin{document}
 \title{面向视频通信的混合数字--模拟反向散射系统设计与参考辅助重建}
 \author{第一作者，第二作者，以及~通信作者%
@@ -50,10 +58,10 @@
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-反向散射为低功耗无线视频提供了新的途径，但现有数字传输方案仍需在节点处理开销与视频数据量之间进行权衡，而直接模拟传输又难以保留图像细节。本文提出一种混合数字--模拟反向散射架构，其核心思想是按固定周期分配稀疏数字参考帧与密集模拟观测帧，利用数字参考补偿模拟链路损失的细节，从而将复杂的视频处理转移至接收端。为实现这一设计，我们构建分离连续调相与频率搬移的射频反射结构，设计面向连续像素的同步与校准协议，并利用单帧恢复先验引导异构参考的对齐与联合重建，引入参考退化增强以改善受损参考下的恢复。我们搭建了实际模拟反向散射视频原型，并在不同像素传输速率与接收条件下开展评估。结果表明，所提出的射频结构缓解了移频引起的相位调制范围压缩。在每五帧提供一帧理想数字参考帧的离线评估中，五档速率下模拟观测帧的平均 PSNR 由 21.07 dB 提升至 30.65 dB；在独立采集的 Xiph 视频上，按序列划分的八折理想数字参考评估中，$L=10$ 的融合相对匹配单帧先验平均提升约 4.19 dB；以参考间隔20训练的融合模型适配间隔5、10和20，分别达到30.44、29.97和29.49 dB；在独立参考帧槽受到标称 30 dB 像素噪声的受控测试中，退化感知训练将重建质量损失从 1.58 dB 降至 0.30 dB（$L=10$）。这些结果表明，真实模拟观测与稀疏高质量参考的互补性为资源受限节点的视频通信提供了新的设计空间。
+反向散射为低功耗无线视频提供了新途径，但数字反向散射需要在节点压缩开销与传输数据量之间权衡，而直接模拟传输又难以保留图像细节。本文提出混合数字--模拟反向散射视频架构，按固定间隔分配稀疏的\rf{}至数字支路，其余时刻通过模拟支路发送\af{}，由接收端利用\rf{}恢复模拟链路丢失的细节。测量研究表明，\af{}保留了大部分低频空间结构，但高频纹理随像素速率升高而严重损失。为此，我们设计了将连续调相与频率搬移分离的环形器射频结构、带分组同步与帧内灰度校准的模拟视频协议，以及单帧先验引导的参考对齐与融合方法（Prior-guided Reference-Aligned Fusion，\praf{}），并以退化感知训练应对参考失真。基于400 MHz模拟反向散射原型和超过13万帧真实接收数据的实验表明，分离结构缓解了串联移频引起的相位跨度压缩。在20\%\rf{}比例下，使用无损参考的\praf{}将\af{}平均PSNR由21.07 dB提升至30.65 dB；在独立采集的Xiph视频上，\praf{}比匹配单帧恢复高4.19 dB，同一融合模型可适配5\%--20\%的\rf{}比例。\pending{与全数字方案在相同空口时间下的画质或帧率对比。}
 \end{abstract}
 \begin{IEEEkeywords}
-反向散射通信，混合数字--模拟传输，视频通信，数字参考帧，视频恢复
+反向散射通信，混合数字--模拟传输，视频通信，\rf{}，视频恢复
 \end{IEEEkeywords}}
 
 \maketitle
@@ -61,13 +69,15 @@
 \IEEEpeerreviewmaketitle
 
 \input{Section/Introduction}
+\input{Section/LinkCharacterization}
 \input{Section/SystemOverview}
 \input{Section/HardwareDesign}
 \input{Section/AnalogProtocol}
-\input{Section/LinkCharacterization}
 \input{Section/Reconstruction}
+\input{Section/Implementation}
 \input{Section/Evaluation}
 \input{Section/RelatedWorks}
+\input{Section/Discussion}
 \input{Section/Conclusion}
 
 % IEEEtran BibTeX 文献表；正文使用 \cite{条目键}，条目键定义在 references.bib 中。

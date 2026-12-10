@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\columnwidth,height=4.6cm,ybar,bar width=12pt,ymin=0,ymax=23,ylabel={PSNR (dB)},symbolic x coords={Raw,Repeat,Direct,Shift},xtick=data,nodes near coords,nodes near coords style={font=\scriptsize},point meta=y]
+\addplot[fill=analoggreen!55,draw=analoggreen] coordinates {(Raw,19.17) (Repeat,14.46) (Direct,16.95) (Shift,17.23)};
+\end{axis}
+\end{tikzpicture}

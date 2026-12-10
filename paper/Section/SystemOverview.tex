@@ -1,79 +1,35 @@
 % !TeX root = ../main.tex
 \section{系统概述}
 \label{sec:systemoverview}
-
 \subsection{混合视频传输架构}
 \label{subsec:hybrid_architecture}
-
 \begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{\input{Figures/system_architecture.tex}}
-\caption{混合反向散射视频架构。实线模拟路径已采集真实数据；虚线为拟验证的数字无线支路。当前离线恢复使用理想数字参考帧而非真实数字解码输出。}
+\caption{混合反向散射视频系统架构。}
 \label{fig:system_arch}
 \end{figure*}
-
-本文聚焦单节点低功耗视频传输闭环（不涉及多节点并发或频分/时分多址复用），总体架构如图~\ref{fig:system_arch} 所示。系统由资源受限的单节点射频前端与算力充裕的接收机两部分构成：
-\begin{enumerate}
-\item \textbf{发射端（单节点反向散射前端）}：在外部连续波（CW）载波激励下，系统将输入的 $320\times 240$ 分辨率 8-bit 灰度视频流按固定参考周期分配为数字参考帧（Digital Reference Frame）与模拟观测帧（Analog Observation Frame）两类。设计中的稀疏参考帧采用数字阻抗切换路径；模拟观测帧进入已实测的模拟 v2 协议编码，由 DAC 驱动变容二极管实现连续灰度相位调制，并经三端口环形器分离调相反射与周期开关移频路径后回传天线。数字参考帧路径的实际无线性能仍待测量。
-\item \textbf{接收端（SDR 解调与参考辅助重建）}：USRP 接收机以 $5\text{ MSPS}$ 采样率捕获复数基带 IQ 信号。模拟支路经逐档数字中频下变频、$35\text{ kHz}$ 低通滤波、载波频偏补偿、Barker 同步与九级灰度校准后，输出解码图像（BMP）及帧级元数据（JSON）；滤波前的原始 FC32 IQ 亦同步分叉记录以供物理链路辨识。离线重建实验将解码后的模拟观测帧与理想无误码 GT 参考帧输入由单帧先验、图像域预对齐及多帧联合恢复组成的接收端流水线（五档主实验采用早融合，V3 为对照）。真实数字参考帧的接收输出尚未进入该评估。
-\end{enumerate}
-
-已实现模拟采集、反向散射及解码，并完成两批真实模拟接收数据上的离线参考恢复。数字支路可靠性与混合系统的资源收益作为独立待验证问题。
+本文考虑单个资源受限摄像节点向接收机传输视频。节点在外部连续波激励下，将$320\times240$的8-bit灰度视频按间隔$L$划分为经数字支路传输的\rf{}（reference frame，R-frame）与经模拟支路传输的\af{}（analog frame，A-frame）。设计中的\rf{}采用数字阻抗切换路径发送（数字调制及链路参数见第~\ref{subsec:e2e}节）；\af{}的像素灰度由DAC映射为变容二极管偏置电压，实现连续调相，再经环形器分离的移频路径回传。接收机以SDR采集基带信号，完成下变频、滤波、频偏补偿、同步、灰度校准和图像重建，再由\praf{}结合\rf{}与相邻\af{}完成恢复。
 
 \subsection{系统模型与符号定义}
 \label{subsec:system_model}
-
-为避免资源受限节点上的内容分析与自适应选帧开销，本文采用固定周期的帧类型分配，不依据运动、纹理、场景切换或语义重要性选择参考帧。数字参考帧的名称描述其在接收端重建中的功能，而非传统编码中的独立解码帧或内容关键性。设数字参考帧间隔为整数 $L\ge 2$，第 $g$ 个完整周期包含原视频帧 $\{x_{gL},\ldots,x_{gL+L-1}\}$。其中 $x_{gL}$ 为一帧数字参考帧，其余 $L-1$ 帧为模拟观测帧，完整周期的名义数字参考帧比例为 $1/L$。从零开始编号时，数字参考索引集合为 $\mathcal{D}_L=\{t:t\bmod L=0\}$，模拟观测索引集合为 $\mathcal{A}_L=\{t:t\bmod L\neq0\}$。序列尾部不足一个周期时，以实际帧数计算比例。本文采用参考间隔 $L$ 作为统一术语；上游实验文件中的 \texttt{gop} 与 \texttt{key} 为历史实现标识，不表示视频编码预测结构。若接收端的模拟解码帧记为 $y_t^A$，数字参考帧接收结果记为 $y_{gL}^D$，则双向参考重建可写为
+\rf{}按帧序号周期分配，仅作为接收端恢复的辅助信息，而非视频编码中的I帧。设参考间隔为整数$L\ge2$，第$g$个完整周期包含$\{x_{gL},\ldots,x_{gL+L-1}\}$。参考索引集合为$\mathcal D_L=\{t:t\bmod L=0\}$，模拟索引集合为$\mathcal A_L=\{t:t\bmod L\ne0\}$。完整周期内\rf{}比例为$1/L$，尾部不足一个周期时按实际帧数计算。
+设$y_t^A$为接收\af{}，$y_{gL}^D$为数字接收结果，则双向参考恢复为
 \begin{equation}
-\widehat{x}_t = f_{\theta}\!\left(y_t^A,\,\mathcal{N}_t^A,\,y_{gL}^D,\,y_{(g+1)L}^D\right),\quad gL<t<(g+1)L,
+\widehat{x}_t=f_\theta(y_t^A,\mathcal N_t^A,y_{gL}^D,y_{(g+1)L}^D),\quad gL<t<(g+1)L,
 \label{eq:generic_gop_reconstruction}
 \end{equation}
-其中 $\mathcal{N}_t^A$ 表示可用的邻近模拟帧。当前离线实验以前后实际存在的原始真值帧替代对应数字解码输出，因此式~\eqref{eq:generic_gop_reconstruction} 尚不代表真实数字链路的端到端结果。本文已评测 $L\in\{5,10,20\}$；$L=17$（一帧数字参考帧加十六帧模拟观测帧）仅为拟定的系统评估基线，尚无正式恢复结果。若未来参考帧存在，其到达时间为 $a_{(g+1)L}$，当前模拟帧到达时间为 $a_t$，则该帧的额外参考等待下界为
-\begin{equation}
-W_t=\max(0,a_{(g+1)L}-a_t).
-\end{equation}
-实际交付延迟还包含解码、预对齐、推理及排队，不能以单次网络前向耗时替代。
+其中$\mathcal N_t^A$为可用相邻\af{}；序列尾部的参考边界处理见第~\ref{subsec:problem_ref_set}节。
 
 \begin{figure*}[t]
 \centering
 \input{Figures/gop_schedule.tex}
-\caption{固定参考周期 串行调度与双向参考窗口。各块宽度仅为示意，非实测发送时间。}
+\caption{周期性串行调度与双向参考窗口（示意）。}
 \label{fig:gop_resource}
 \end{figure*}
-
-以图~\ref{fig:gop_resource} 所示的串行发送调度为例，记单帧数字参考帧的实际码流及协议发送时间为 $T_D$、占用带宽为 $B_D$、消耗能量为 $E_D$；单帧完整模拟协议时隙时长为 $T_A$、等效带宽为 $B_A$、消耗能量为 $E_A$；模式切换、保护间隔与重传等不重复计入单帧的额外开销分别记为 $T_{\text{extra}}$、$C_{\text{extra}}$ 与 $E_{\text{extra}}$。则单个参考周期 的总持续时间、名义输出帧率（不计同步失败或丢帧）、时频资源消耗及总能耗分别定义为：
+记\rf{}与\af{}的发送时间分别为$T_D$和$T_A$，模式切换、保护及重传等额外时间为$T_{\rm extra}$。图~\ref{fig:gop_resource}所示串行调度的周期与名义帧率为
 \begin{align}
-T_G &= T_D + (L - 1) T_A + T_{\text{extra}}, \label{eq:gop_time}\\
-F_{\text{nom}} &= \frac{L}{T_G}, \label{eq:gop_fps}\\
-C_H &= B_D T_D + (L - 1) B_A T_A + C_{\text{extra}}, \label{eq:gop_resource}\\
-E_G &= E_D + (L - 1) E_A + E_{\text{extra}}. \label{eq:gop_energy}
+T_G&=T_D+(L-1)T_A+T_{\rm extra},\label{eq:gop_time}\\
+F_{\rm nom}&=L/T_G.\label{eq:gop_fps}
 \end{align}
-作为对比基线，全数字方案在相同画质、帧率与可靠性约束下传输 $L$ 帧所需的总时频资源可表示为
-\begin{equation}
-C_D = \sum_{i=1}^{L} B_{D,\text{base},i} T_{D,\text{base},i} + C_{\text{base,extra}},
-\label{eq:digital_baseline_resource}
-\end{equation}
-全数字能耗 $E_{D,\text{base}}$ 亦按同口径对 $L$ 帧及附加控制开销求和。若采用并发或交织调度，则需依据实际硬件时序日志对上述重叠区间修正统计。
-
-\subsection{设计目标与资源约束}
-\label{subsec:design_goals_constraints}
-
-在一致的频谱分配与活动占用统计口径下，假设数字参考帧与全数字基线单帧开销及额外控制开销相当，由式~\eqref{eq:gop_resource} 与式~\eqref{eq:digital_baseline_resource} 可知，在上述简化假设下，混合系统时频乘积低于全数字系统的充要条件为
-\begin{equation}
-B_A T_A < B_D T_D.
-\label{eq:resource_advantage}
-\end{equation}
-需要强调的是，式~\eqref{eq:resource_advantage} 度量的是单帧时频乘积（BWT），而非固定总信道宽度，其本身并不自动保证所有条件下均产生资源节省。严格的公平评价必须遵循三项约束：
-\begin{enumerate}
-\item \textbf{匹配约束与全口径占用}：全数字基线须采用实际视频压缩码流与实际物理层调制编码，在匹配重建画质、实际交付帧率及可靠性条件下对比；频谱统计须计入真实 RF 载波、上下边带、保护带以及固定分配下的持续占用；
-\item \textbf{真实失败样本纳入}：模拟与数字传输中均可能出现同步失败或重传开销，计算有效吞吐与平均每帧资源时必须计入失败尝试；
-\item \textbf{全链路能量边界}：能量模型 $E_G$ 须按同一测量边界覆盖 DAC、MCU/FPGA、射频开关、图像传感器及空闲态功耗，不能预先假定模拟路径在所有工作占空比下必然省电。
-\end{enumerate}
-
-
-
-在固定帧时隙的模拟 v2 协议下，$T_A=100000/F_s$。由式~\eqref{eq:gop_time} 可进一步得到在给定目标帧率 $F_0$ 时，数字参考帧与额外开销的可用时间预算
-\begin{equation}
-T_D+T_{\rm extra}\le L/F_0-(L-1)T_A.
-\end{equation}
-若右端为负，则即使数字帧开销为零，当前串行调度也无法达到该目标。该关系为后续选择数字参考帧比例与数字传输速率提供约束，不需要预设数字链路吞吐率；当前没有足够实测证据给出完整系统的最优参考间隔或资源节省比例。
+模拟协议规定$T_A=100000/F_s$。若目标帧率为$F_0$，则数字发送与附加时间预算为$T_D+T_{\rm extra}\le L/F_0-(L-1)T_A$。右端为负时该串行调度无法达到目标帧率。资源和时延评价定义见第~\ref{subsec:resource_latency}节。

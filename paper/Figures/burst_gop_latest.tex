@@ -1,8 +1,9 @@
 % base48 from 621954a; base64 and ensemble from 0935d3d. No base64 $L=20$.
 \begin{tikzpicture}
-\begin{axis}[paperaxis,width=.95\columnwidth,height=5.1cm,xlabel={Reference interval $L$},ylabel={Mean PSNR (dB)},xtick={5,10,20},xmin=4,xmax=21,ymin=27,ymax=32,legend pos=north east]
-\addplot+[rawgray,mark=square*,dashed] coordinates {(5,30.34)(10,29.05)(20,27.84)};\addlegendentry{base48}
-\addplot+[methodviolet,mark=*,solid] coordinates {(5,30.65)(10,29.34)};\addlegendentry{base64 EMA}
-\addplot+[diagorange,mark=triangle*,dashdotted] coordinates {(5,30.83)(10,29.49)};\addlegendentry{4-member ensemble}
+\begin{axis}[paperaxis,width=.95\columnwidth,height=5.1cm,xlabel={Reference interval $L$},ylabel={Mean PSNR (dB)},xtick={5,10,20},xmin=4,xmax=21,ymin=26,ymax=32,legend pos=north east]
+\addplot+[rawgray,mark=square*,dashed] coordinates {(5,30.34)(10,29.05)(20,27.84)};\addlegendentry{PRAF-base48}
+\addplot+[methodviolet,mark=*,solid] coordinates {(5,30.65)(10,29.34)};\addlegendentry{PRAF}
+\addplot+[diagorange,mark=triangle*,dashdotted] coordinates {(5,30.83)(10,29.49)};\addlegendentry{PRAF-Ens}
+\addplot+[keyblue,mark=diamond*,dotted] coordinates {(5,28.57)(10,27.56)(20,26.58)};\addlegendentry{Gated-Fusion}
 \end{axis}
 \end{tikzpicture}

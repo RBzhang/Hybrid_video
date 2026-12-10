@@ -2,14 +2,14 @@
 \begin{tikzpicture}[x=1cm,y=1cm]
 \node[paperblock,text width=1.7cm] (src) at (0.95,2.5) {Video\\source};
 \node[paperblock,text width=1.65cm] (split) at (3.0,2.5) {Periodic\\assignment};
-\node[paperkey,text width=2.0cm] (digital) at (5.6,3.65) {Digital reference\\modulation};
+\node[paperkey,text width=2.0cm] (digital) at (5.6,3.65) {R-frame\\modulation};
 \node[paperanalog,text width=2.0cm] (analog) at (5.6,1.35) {RAW8 protocol\\DAC + varactor};
 \node[paperanalog,text width=2.15cm] (rf) at (8.5,1.35) {Frequency-shifted\\reflection};
 \node[paperblock,text width=1.85cm] (cw) at (8.5,0) {CW source};
 \node[paperblock,text width=1.7cm] (rx) at (11.1,2.5) {SDR receiver\\raw IQ};
 \node[paperkey,text width=1.85cm] (key) at (13.5,3.65) {Digital\\decoding};
 \node[paperanalog,text width=1.85cm] (dec) at (13.5,1.35) {Analog\\decoding};
-\node[papermethod,text width=2cm] (rest) at (16.0,2.5) {Reference-assisted\\restoration};
+\node[papermethod,text width=2cm] (rest) at (16.0,2.5) {PRAF\\restoration};
 \draw[paperarrow] (src)--(split);
 \draw[paperarrow,keyblue] (split.east)-| (digital.west);
 \draw[paperarrow,analoggreen] (split.east)-| (analog.west);
@@ -21,8 +21,6 @@
 \draw[paperarrow,analoggreen] (rx.east)-|(dec.west);
 \draw[paperarrow,keyblue,dashed] (key.east)-|(rest.north);
 \draw[paperarrow,analoggreen] (dec.east)-|(rest.south);
-\node[font=\footnotesize,text=keyblue] (gt) at (14.85,4.6) {Ideal digital ref. (offline)};
-\draw[paperarrow,keyblue] (gt.east)-| (rest.north east);
 \draw[rawgray!55,densely dotted] (9.8,-.62)--(9.8,4.95);
 \node[font=\footnotesize,anchor=west] at (.1,4.95) {\textbf{(a) Node and excitation}};
 \node[font=\footnotesize,anchor=west] at (10,4.95) {\textbf{(b) Receiver}};

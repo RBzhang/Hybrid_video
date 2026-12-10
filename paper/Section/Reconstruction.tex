@@ -1,79 +1,68 @@
 % !TeX root = ../main.tex
-\section{参考帧辅助的视频重建}
+\section{先验引导的参考对齐与融合（\praf{}）}
 \label{sec:reconstruction}
-
-第~\ref{sec:linkcharacterization} 节的物理表征表明，模拟反向散射链路虽能稳健保留低频几何与亮度结构，但在高速率下会遭遇严重的高频衰减与序列记忆失真。为此，本节设计一种两阶段“单帧先验引导 + 预对齐异构多帧融合”的视频重建框架，以输入端早融合为五档速率实验的主要实现，以显式多尺度门控融合为架构对照，并在另一接收批次研究共享融合权重。
+第~\ref{sec:linkcharacterization}节表明，\af{}保留低频结构，却丢失高频纹理；直接参考融合甚至降低画质。本节提出\praf{}，包括三个步骤（图~\ref{fig:burst_early_fusion}）：（1）单帧先验抑制链路失真；（2）以先验估计光流，将\rf{}与相邻\af{}对齐至当前时刻；（3）将对齐后的多路观测作为独立通道输入融合网络。
 
 \subsection{问题定义与参考集合}
 \label{subsec:problem_ref_set}
 
-对于任意模拟观测帧时刻 $t$，设接收端解码得到的模拟图像为 $Y_t$，其对应的像素发送速率与参考时序参数记为元数据 $\mathbf{m}_t$。重建网络的目标是从 $Y_t$ 及其参考窗口集合 $\mathcal{R}_t$ 中恢复接近原始真值 $X_t$ 的估计 $\hat{X}_t$。在固定参考间隔 $L$ 的周期调度下，参考集合 $\mathcal{R}_t$ 由两类异构帧构成：
+对于任意\af{}时刻 $t$，设接收端解码得到的模拟图像为 $Y_t$，其对应的像素发送速率与参考时序参数记为元数据 $\mathbf{m}_t$。重建网络的目标是从 $Y_t$ 及其参考窗口集合 $\mathcal{R}_t$ 中恢复接近原始真值 $X_t$ 的估计 $\hat{X}_t$。在固定参考间隔 $L$ 的周期调度下，参考集合 $\mathcal{R}_t$ 由两类异构帧构成：
 \begin{equation}
 \mathcal{R}_t = \big\{K_{\text{prev}}(t),\, K_{\text{next}}(t)\big\} \cup \big\{Y_{t\pm 1},\, (Y_{t\pm 2}),\, (Y_{t\pm 3})\big\},
 \label{eq:ref_set}
 \end{equation}
-其中 $K_{\text{prev}}(t)$ 与 $K_{\text{next}}(t)$ 分别为当前模拟观测时刻之前及之后的数字参考帧，而邻近模拟参考帧根据配置取 $2$ 帧（$t\pm 1$，共 $4$ 参考）、$4$ 帧（$t\pm 1,t\pm 2$，共 $6$ 参考）或 $6$ 帧（$t\pm 1,t\pm 2,t\pm 3$，共 $8$ 参考）。
+其中 $K_{\text{prev}}(t)$ 与 $K_{\text{next}}(t)$ 分别为当前模拟观测时刻之前及之后的\rf{}，而相邻\af{}根据配置取 $2$ 帧（$t\pm 1$，共 $4$ 参考）、$4$ 帧（$t\pm 1,t\pm 2$，共 $6$ 参考）或 $6$ 帧（$t\pm 1,t\pm 2,t\pm 3$，共 $8$ 参考）。
+若序列尾部不存在未来\rf{}，则将其有效标志置为无效，并回退至最后一个实际\rf{}；若相邻位置与参考索引重合，则由对应\rf{}替换。
 
-在参考索引构造中，为避免序列末尾引入不存在的未来参考帧，当帧 $t$ 处于视频尾部且后续不存在真实参考帧时，系统将 $K_{\text{next}}(t)$ 的有效标志位置为无效，并回退至最后一个真实参考帧（已在 2026-11-25 协议修正中消除早期末尾帧越界索引问题）；在预对齐参考加载模式下，若邻近槽位 $t\pm\delta$ 恰好落在合法参考帧位置，则由对应参考帧替换。需要明确的是，本文当前的网络设计与离线实验采用理想无误码参考帧与包含未来参考的双向窗口（需接收端缓冲等待），真实数字参考帧误码、丢包及因果单向模式将在未来端到端闭环实验中进一步扩展。
-
-\subsection{单帧恢复先验}
+\subsection{单帧先验}
 \label{subsec:single_frame_prior}
-
-在真实模拟失真下，接收帧 $Y_t$ 存在明显的高频模糊、灰度依赖噪声以及蛇形扫描引入的奇偶行方向性条带。若直接基于原始含噪帧 $Y_t$ 与参考帧计算光流或块匹配，链路噪声会严重误导运动估计（早期在真实无线条件 \texttt{wireless} 下的诊断显示：使用原始含噪目标估流时，对齐参考 PSNR 仅为 $24.69\text{ dB}$；改用单帧修复先验估流后升至 $26.54\text{ dB}$）。
-
-因此，本框架首先在单帧阶段利用 NAFNet\cite{chen2022nafnet} 结构（320×180 补充批次模型为 $1.67\text{ M}$ 参数；320×240 主实验模型 \texttt{AnalogNAFNet} 为 $1.68\text{ M}$ 参数）对当前模拟观测帧及其模拟邻居分别执行单帧复原，生成去噪与初步去模糊的先验估计 $\tilde{X}_t$ 及 $\tilde{X}_{t\pm\delta}$，而数字参考帧则直接保留高质量先验。在针对五档实测模拟链路的增强训练配方中，单帧先验网络训练至 $24\text{k}$ 步并引入快速傅里叶变换（FFT）幅度谱损失，以缓解纯空域损失导致的频谱高频过度平滑。需要说明的是，在先验网络输入端拼接速率与版式条件通道后，12k 步条件化先验均值（$24.077\text{ dB}$）略低于同预算无条件 vanilla NAFNet（$24.219\text{ dB}$），表明当前条件化先验未超过该无条件基线；版式条件在融合阶段的独立作用仍需匹配预算的消融验证。
+\af{}含有高频模糊、灰度依赖噪声和扫描方向性条带。我们采用NAFNet\cite{chen2022nafnet}构建单帧先验\sfp{}，对当前\af{}$Y_t$及相邻\af{}分别恢复，生成去噪和初步去模糊的估计$\tilde X_t$及$\tilde X_{t\pm\delta}$。训练引入频谱损失以缓解高频过度平滑。
 
 \subsection{参考预对齐}
 \label{subsec:ref_prealignment}
-
-获得单帧先验后，系统在目标先验 $\tilde{X}_t$ 与参考集合 $\mathcal{R}_t$ 中各帧（参考帧取高保真帧，模拟邻居取对应的单帧恢复先验）之间计算稠密 Farneback 光流\cite{farneback2003}（默认缩放因子 \texttt{flow-scale=0.5}），并将所有参考帧反向扭曲（warp）至当前帧 $t$ 的几何坐标系，生成预对齐参考缓存。因此，完整的接收端重建流水线包含“单帧先验推理 $\rightarrow$ 光流预对齐 $\rightarrow$ 多帧融合”三个环节，而非单一端到端网络的单次前向传播。
-
-对真实接收数据的定量诊断表明，预对齐显著提升了远距离参考帧的信息可用性：当参考帧与目标帧时间间隔分别为 $2$、$3$、$5$ 帧时，未对齐参考帧的参考 PSNR 仅分别为 $16.3$、$15.6$、$14.2\text{ dB}$，而经预对齐后分别提升至 $22.7$、$20.8$、$19.7\text{ dB}$；同时也可观察到，对齐后的参考帧可用性仍随时间距离增加而单调衰减，这为后文第~\ref{sec:evaluation} 节中长参考间隔 设定下重建增益逐步回落提供了一个可能解释。
-
-设 $P_t$ 为单帧先验，$R_i$ 为原始参考帧或模拟邻居先验。以目标先验估计指向各参考的位移场 $\mathbf u_i$，将参考重采样到目标坐标：
+直接从含噪目标估计光流会受到链路失真的干扰。图~\ref{fig:alignment_motivation}给出两项测量：空口条件下改用\sfp{}估流，对齐参考PSNR从24.69提升至26.54 dB；时间距离为2、3、5帧时，预对齐均显著提高参考质量，而距离越远，对齐后的参考质量越低。
+\begin{figure*}[t]
+\centering
+\input{Figures/alignment_motivation.tex}
+\caption{先验引导与远参考预对齐的测量结果。(a) 原始目标与先验估流；(b) 不同时间距离下的对齐前后参考PSNR。}
+\label{fig:alignment_motivation}
+\end{figure*}
+\praf{}在目标先验与各参考之间计算稠密Farneback光流\cite{farneback2003}，将各参考反向扭曲至当前帧坐标。相邻\af{}使用\sfp{}估计，高质量参考直接参与对齐。
+设 $P_t$ 为单帧先验，$R_i$ 为原始\rf{}或相邻\af{}先验。以目标先验估计指向各参考的位移场 $\mathbf u_i$，将参考重采样到目标坐标：
 \begin{equation}
 \widetilde R_i(\mathbf p)=R_i(\mathbf p+\mathbf u_i(\mathbf p)).
 \end{equation}
-
-\subsection{预对齐多帧早融合}
+\subsection{异构多帧早融合}
 \label{subsec:burst_early_fusion}
 
-模拟邻居与高质量 数字参考 的失真特征不同。与先提取参考特征再加权聚合的方式（第~\ref{subsec:multiscale_fusion} 节）相比，在输入端保留各路参考的独立通道，可使网络联合学习目标与参考之间的局部对应和补偿关系。为此采用预对齐早融合结构。设 $\mathcal D=\{-3,-2,-1,1,2,3\}$，将单帧先验引导预对齐后的邻居与两个 数字参考 槽拼接，构造
+模拟邻居与高质量 参考 的失真特征不同。与先提取参考特征再加权聚合的方式（第~\ref{subsec:multiscale_fusion} 节）相比，在输入端保留各路参考的独立通道，可使网络联合学习目标与参考之间的局部对应和补偿关系。为此采用预对齐早融合结构。设 $\mathcal D=\{-3,-2,-1,1,2,3\}$，将单帧先验引导预对齐后的邻居与两个参考槽拼接，构造
 \begin{equation}
 I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 \widetilde K_{\rm prev},\widetilde K_{\rm next},\mathbf C_t].
 \end{equation}
-其中 $\mathbf C_t$ 为五个速率与版式条件平面，完整输入为 15 通道（四邻居版本为 13 通道）。不同于 V3 的共享参考编码器、显式门控和 FiLM 特征调制，\texttt{BurstNAFNet} 直接将拼接张量送入 NAFNet 编解码器，使用跨尺度跳连与残差重建：
+其中 $\mathbf C_t$ 为五个速率与版式条件平面，完整输入为 15 通道（四邻居版本为 13 通道）。\praf{} 直接将拼接张量送入 NAFNet 编解码器，使用跨尺度跳连与残差重建：
 \begin{equation}
 \hat X_t=\operatorname{clip}_{[0,1]}
 (Y_t+\mathcal B_\theta(I_t)).
 \end{equation}
-该结构保留先验恢复与图像域预对齐，但不包含显式参考权重或不确定性头。实验支持联合处理多路观测的有效性，尚不足以单独证明亚像素反卷积机制。
-
+\praf{}采用独立通道拼接和残差恢复，不依赖显式参考加权。
 \begin{figure*}[t]
 \centering
 \resizebox{.86\textwidth}{!}{\input{Figures/burst_early_fusion.tex}}
-\caption{最新早融合恢复结构（六邻居、两个 数字参考）。邻居使用预对齐恢复观测；合法 数字参考 位置的邻居槽可由同一 数字参考 替换。所有 数字参考 在当前评估中均为理想 GT。}
+\caption{\praf{}：单帧先验、参考预对齐及多路独立通道早融合。}
 \label{fig:burst_early_fusion}
 \end{figure*}
-
-历史宽模型采用 base48、batch8、crop128、seed1234，训练 30k 步再从最佳检查点续训至 34k（学习率 $2\times10^{-4}$ 与 $5\times10^{-5}$，高频、FFT、SSIM 权重依次为 .1、.05、.3，SSIM 项仅在微调阶段启用）。四种参考扰动增强均关闭，验证最多 200 个 batch；融合网络参数量约 3.73M（上游记录），不包含单帧先验。该设置与 V3 或 base32 不构成严格等预算的容量消融。当前主模型采用 base64（融合网络约 6.59M 参数，上游记录），seed1234、batch3、crop160，48k 步基础训练（学习率 $2\times10^{-4}$）后用 SSIM 权重 .3 续训至 52k（学习率 $5\times10^{-5}$）。训练维护指数移动平均（EMA）权重
-\begin{equation}
-\bar\theta_k=0.999\bar\theta_{k-1}+0.001\theta_k,
-\end{equation}
-主训练从第 1000 步起更新，微调从累计 48000 步起更新。正式单模型采用 EMA 检查点。第二种子 2024 的微调 batch 为 4，故并非严格仅改变种子的重复实验。将两次训练的 EMA 与 raw 检查点共四个成员输出平均得到集成结果，单模型与集成分开报告；集成需要四次融合前向计算，不宣称无额外代价。
-
-\subsection{显式多尺度可靠性融合（V3 对照）}
+\subsection{显式门控融合变体}
 \label{subsec:multiscale_fusion}
 
 \begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{\input{Figures/network_architecture.tex}}
-\caption{AnalogWindowV3 的两阶段结构。粗尺度计算参考门控，权重插值至细尺度，各尺度独立特征对齐，最终预测相对模拟输入的残差。}
+\caption{Gated-Fusion的多尺度特征对齐与显式参考加权。}
 \label{fig:window_v3_arch}
 \end{figure*}
 
-作为对照，融合阶段采用结构 \texttt{Window v3} 及其模拟链路适配版 \texttt{AnalogWindowV3}（初始四参考配置约 $2.84\text{ M}$），整体数据流如图~\ref{fig:window_v3_arch} 所示。该网络接收两路输入：一路将原始接收帧 $Y_t$ 与单帧先验 $\tilde{X}_t$ 沿通道拼接后进行联合编码，以同时保留原始观测忠实度与先验结构特征；另一路采用权值共享编码器提取所有预对齐参考帧的多尺度特征。
+一个自然的替代方案是先提取参考特征，再显式估计每路参考的可靠性权重。我们将该变体称为Gated-Fusion，整体数据流如图~\ref{fig:window_v3_arch} 所示。该网络接收两路输入：一路将原始接收帧 $Y_t$ 与单帧先验 $\tilde{X}_t$ 沿通道拼接后进行联合编码，以同时保留原始观测忠实度与先验结构特征；另一路采用权值共享编码器提取所有预对齐\rf{}的多尺度特征。
 
 目标编码器输入为 $[Y_t,P_t,\mathbf C_t]$，其中 $\mathbf C_t$ 由五个条件平面组成。参考编码器在各参考间共享权重。三个尺度 $l=1,2,3$ 的通道数依次为 32、64、128，空间分辨率为 $(H,W)$、$(H/2,W/2)$、$(H/4,W/4)$。目标与参考特征均使用相同尺度的元数据仿射调制：
 \begin{equation}
@@ -88,7 +77,7 @@ d_i&=\operatorname{mean}_c|T_3-\bar R_{i,3}|,\\
 v_i&=\operatorname{var}_c(\bar R_{i,3}),\\
 q_i&=\exp[-\mathcal P_4(|\widetilde R_i-A_i|)/\tau_q],
 \end{align}
-其中 $\mathcal P_4$ 为 $4\times4$ 平均池化，$\tau_q=0.08$ 为默认值。令 $z_i$ 为槽位类型标志（数字参考 为 1，邻居槽为 0），则 $A_i=P_t$ 若 $z_i=1$，否则为 $Y_t$。邻居位置落在真实 数字参考 时可替换为对应 数字参考，但其槽位类型仍由索引决定。证据向量 $e_i=[s_i,d_i,v_i,q_i,z_i,1-z_i]$；遮挡实验额外输入一个掩码通道。门控权重为
+其中 $\mathcal P_4$ 为 $4\times4$ 平均池化，$\tau_q=0.08$ 为默认值。令 $z_i$ 为槽位类型标志（参考 为 1，邻居槽为 0），则 $A_i=P_t$ 若 $z_i=1$，否则为 $Y_t$。邻居位置落在真实 参考 时可替换为对应 参考，但其槽位类型仍由索引决定。证据向量 $e_i=[s_i,d_i,v_i,q_i,z_i,1-z_i]$；遮挡实验额外输入一个掩码通道。门控权重为
 \begin{equation}
 w_i=\frac{\exp(g(e_i)+b_i+g_m(\mathbf m)_i)}
 {\sum_j\exp(g(e_j)+b_j+g_m(\mathbf m)_j)}.
@@ -105,19 +94,11 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 \quad l=2,1,\\
 \hat X_t&=\operatorname{clip}_{[0,1]}(Y_t+\operatorname{Head}(D_1)).
 \end{align}
-权重跨尺度共享、各尺度特征独立对齐，是该实现的两个重要区别。学习式光流虽然改善对齐指标，但当前实验中最终恢复下降 0.822 dB；原因尚不能唯一归结为纹理伪影或分布失配。
+权重跨尺度共享，各尺度独立对齐。第~\ref{subsec:ablation_robustness}节比较Gated-Fusion与\praf{}的恢复性能。
 
-\subsection{模拟链路适配与训练}
+\subsection{训练目标}
 \label{subsec:analog_adaptation_training}
-
-针对第~\ref{sec:analogprotocol} 与第~\ref{sec:linkcharacterization} 节所述的 $320\times 240$ 五档速率蛇形扫描真实数据，\texttt{AnalogWindowV3} 并未从其它批次权重迁移，而是完全从零训练，并实现了\textbf{五档速率（$100\text{–}500\text{ kSPS}$）共享同一套融合权重}。为描述不同传输速率与蛇形版式，V3 对照引入以下机制；其中五个位置平面和高频损失也用于早融合，但 FiLM 及类型感知门控仅属于 V3：
-\begin{enumerate}
-\item \textbf{五通道速率与空间版式先验}：向输入端显式注入像素速率归一化编码、当前张量的行列归一化坐标、每 20 行分组编号以及行奇偶标志（源码在裁剪张量内生成坐标，尚需核查训练裁剪与整图推理的全局位置一致性），向网络提供扫描方向与组边界信息，其独立增益尚未确证；
-\item \textbf{12 维元数据 FiLM 调制}：将常数 1、未来 数字参考 有效标志、归一化前后 数字参考 距离、速率除以 500 kSPS、五档速率 one-hot、尾部无未来 数字参考 标志和 $L/10$ 组成 12 维向量，映射为特征仿射调制参数（缩放与偏置），在多尺度特征层动态调节特征分布；
-\item \textbf{参考类型感知的光度一致性}：针对数字参考帧与模拟邻居的噪声属性差异，在计算光度一致性时将参考帧与低噪先验 $\tilde{X}_t$ 比对，而将邻近模拟帧与原始接收帧 $Y_t$ 比对；
-\item \textbf{高频敏感损失与微调配方}：融合阶段联合高频 L1（HF-L1）损失优化边缘重建，并在增强配方中采用“$12\text{k}$ 步基础融合 + $4\text{k}$ 步 SSIM 结构微调”；同时严格未使用原始 IQ 或帧级 JSON 统计量作为网络输入。
-\end{enumerate}
-
+\praf{}使用像素速率及空间版式条件平面，包括行列归一化坐标、每20行分组编号及行奇偶标志。融合网络以五档速率共享权重。训练目标同时约束像素、梯度、多尺度结构与频谱信息。
 设预测图像为 $Z$，真值为 $X$，均归一化至 $[0,1]$，记 $\langle\cdot\rangle$ 为元素均值。基础损失由 Charbonnier、梯度与多尺度项构成：
 \begin{align}
 \mathcal L_c(Z,X)&=\langle\sqrt{(Z-X)^2+10^{-6}}\rangle,\\
@@ -133,79 +114,18 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 \mathcal L_{\rm FFT}&=\langle||\mathcal FZ|-|\mathcal FX||\rangle,\\
 \mathcal L_{\rm SSIM}&=1-\operatorname{SSIM}(Z,X).
 \end{align}
-融合网络的不确定性头输出正值 $u$（softplus）。令 $\ell=\log\max(u,10^{-4})$，$e=\operatorname{stopgrad}(|Z-X|)$，其辅助损失为 $\mathcal L_u=\langle e^{-\ell}e+\ell\rangle$，系数为 0.05；不确定性头并不直接产生门控权重。实际训练目标为
 \begin{equation}
-\mathcal L=\mathcal L_0+
-\lambda_h\mathcal L_{\rm HF}+\lambda_f\mathcal L_{\rm FFT}
-+\lambda_s\mathcal L_{\rm SSIM}
-+\lambda_u\mathcal L_u.
+\mathcal L=\mathcal L_0+\lambda_h\mathcal L_{\rm HF}+\lambda_f\mathcal L_{\rm FFT}+\lambda_s\mathcal L_{\rm SSIM}.
 \end{equation}
-早融合不输出不确定性头，故 $\lambda_u=0$。各阶段使用的权重与优化配置见表~\ref{tab:training_recipe}。初始 $L=5$ 与增强 $L=10$/$L=20$ 的训练预算不同，评价时分别匹配对应单帧基线。SSIM 使用 11 像素高斯窗（$\sigma=1.5$），与链路分析的 7 像素均匀窗口径不同。
+训练配置见第~\ref{sec:implementation}节。
 
-\begin{table*}[t]
-\centering
-\caption{五档实验的训练配置（AdamW，seed 1234，weight decay $10^{-4}$）。早期先验及 V3 使用 base32、batch16；base48 使用 batch8，base64 主模型使用 batch3、crop160。步数为累计目标。}
-\label{tab:training_recipe}
-\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrrrrrl@{}}
-\toprule
-配置 & $L$ & 累计步数 & 学习率 & $\lambda_h$ & $\lambda_f$ & $\lambda_s$ & 初始化 \\
-\midrule
-AnalogNAFNet & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
-增强先验 & 5 & 24k & $10^{-4}$ & .10 & .05 & 0 & 12k 先验 \\
-四参考 V3 & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
-六参考 V3（SSIM 微调） & 10/20 & 16k & $5\times10^{-5}$ & .10 & .05 & .30 & 对应 12k 融合 \\
-BurstK6 base48 & 10 & 30k & $2\times10^{-4}$ & .10 & .05 & 0 & 从零 \\
-BurstK6 base48（SSIM 微调） & 10 & 34k & $5\times10^{-5}$ & .10 & .05 & .30 & 30k 最佳权重 \\
-BurstK6 base64（EMA） & 10 & 48k & $2\times10^{-4}$ & .10 & .05 & 0 & 从零 \\
-BurstK6 base64（EMA+SSIM） & 10 & 52k & $5\times10^{-5}$ & .10 & .05 & .30 & 48k EMA \\
-\bottomrule
-\end{tabular}
-\end{table*}
-四参考及六参考融合配置的参考替换增强概率分别设置为：参考整体替换 0.20、数字参考打乱 0.10、prior dropout 0.05、整组错配 0.15（各增强按源码依次采样，不是互斥事件）。最终评估在完整图像上进行；先验增强的验证配置为整图，初始先验及融合模型验证裁剪为 128。具体缓存覆盖率、教师检查点与跨参考间隔 索引仍须在本地逐项核验。
-
-对于 $320\times 180$ 顺序扫描的八衰减条件补充批次，主分支模型 \texttt{Window v3} 采用与上述同源的预对齐多尺度融合骨干（$6$ 参考输入），按各衰减条件独立训练 $18\text{k}\text{–}22\text{k}$ 步（配合对应条件 $10\text{k}/20\text{k}$ 步 NAFNet 先验），并在训练中引入序列错配增强以提升参考异常时的稳定性。两组数据集均严格采用 REDS 场景级 $216/27/27$ 划分（训练 \texttt{000–215}、验证 \texttt{216–242}、测试 \texttt{243–269}），基础配方使用 \texttt{crop=128}、\texttt{batch=16} 与随机种子 1234；base48 使用 batch8、base64 使用 crop160/batch3 或4，八条件部分专用模型另以 seed2024 复跑，并在完整测试帧上仅对模拟观测帧计算评测指标。
-
-
-\subsection{参考帧退化感知训练}
+\subsection{\rf{}退化感知训练}
 \label{subsec:key_degradation_training}
-实际数字参考可能因量化、局部损坏或对齐误差而偏离理想数字参考帧。只在干净参考上训练的模型容易过度依赖其细节。为使联合恢复适应不同参考质量，我们在原早融合结构及恢复损失不变的条件下，引入参考帧槽的随机退化增强。记两路已预对齐的独立 数字参考 张量为 $\widetilde{\mathbf K}_t$。对每个训练样本独立抽取各类退化的 Bernoulli 触发变量 $b_j$，构造
+\rf{}可能因量化、局部损坏或对齐误差而失真。只在无损参考上训练的模型容易过度依赖其细节。为使联合恢复适应不同参考质量，我们在\praf{}结构及恢复损失不变的条件下，引入参考槽的随机退化增强。记两路已预对齐的独立参考槽张量为 $\widetilde{\mathbf K}_t$。对每个训练样本独立抽取各类退化的 Bernoulli 触发变量 $b_j$，构造
 \begin{equation}
 \mathbf K'_t=\mathcal D_6^{b_6}\circ\cdots\circ
 \mathcal D_1^{b_1}(\widetilde{\mathbf K}_t),
 \quad b_j\sim\operatorname{Bernoulli}(p_j),
 \end{equation}
 其中 $\mathcal D_j^0$ 为恒等变换，组合顺序为遮挡、块置零、噪声、量化、平移及旋转。训练在当前模拟观测、先验和邻居不变的情况下，将 $\mathbf K'_t$ 代入早融合输入，以原恢复损失最小化对真值的期望重建误差。噪声算子为 $\operatorname{clip}_{[0,1]}(K+\sigma\epsilon)$，$\epsilon\sim\mathcal N(0,1)$，$\sigma=10^{-q/20}$；$q$ 为归一化像素域标称 PSNR 而非 RF SNR。均匀量化为 $Q_b(K)=\operatorname{round}[(2^b-1)K]/(2^b-1)$。
-
-\begin{table}[t]
-\centering
-\caption{独立数字参考槽退化增强的训练配置。概率按样本及退化族抽取，多个退化可以同时触发。}
-\label{tab:key_augment}
-\small
-\begin{tabular}{@{}lcl@{}}
-\toprule
-退化类型 & 概率 & 强度 \\
-\midrule
-高斯噪声 & .5 & 20--40 dB \\
-均匀量化 & .3 & 3--7 bit \\
-$8\times8$ 块置零 & .3 & 0--25\% \\
-循环平移 & .3 & 四方向 1 px \\
-旋转 & .2 & $[-0.5^\circ,0.5^\circ]$ \\
-矩形灰度遮挡 & .2 & 5--30\% 面积 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-各算子及配置见表~\ref{tab:key_augment}。除量化位宽在每个 batch 内对命中样本共享一次抽样（连续均匀抽样后取整）外，连续强度按命中样本抽取；每对 数字参考 槽共享该样本的强度参数，噪声、块掩码和遮挡位置独立生成。平移使用循环边界，旋转使用归一化坐标的仿射变换及边界填充，不等同于真实无线位错。各类触发并非互斥，按独立触发概率计算，约 $11.0\%$ 的样本未触发任何退化族。
-
-退化感知模型与干净参考基线使用相同 base64 骨干、六邻居、$L=10$、seed1234、batch3、crop160、48k 基础训练与 4k SSIM 微调、EMA 系数 0.999；验证额外记录固定种子的 30 dB 像素噪声结果，仍以 clean 验证 PSNR 选择检查点。增强不增加融合网络参数或推理前向次数。当前增强与测试均作用于独立的预对齐 数字参考 槽；邻居槽中合法 数字参考 的替换发生在增强之前，可能保留干净 数字参考 信息。故该方法的实证范围是部分参考退化，不是完整数字支路的容错保证。第~\ref{subsec:key_quality_sweep} 节给出干净与受损参考的对照。
-
-\subsection{八条件共享融合模型}
-\label{subsec:shared_condition_model}
-在另一真实接收批次中，原先八个专用 Window v3 分别训练。为减少融合权重的存储与维护数量，采用按条件分组的混合 batch 训练共享 V3。在已有 22k 共享权重基础上，引入条件匹配的冻结专用融合模型 $T_c$ 作为训练教师，蒸馏阶段使用
-\begin{equation}
-\mathcal L_{\rm share}=\mathcal L_{\rm V3}
-+0.5\,\mathcal L_c(\hat X_t,T_c(Y_t,\mathcal R_t)).
-\end{equation}
-比较有无目标编码器 FiLM 的两条训练路线，续训至 26k 后仅用重损伤三条件微调至 27.5k。最终选用无 FiLM 权重，两个阶段均配置蒸馏权重 0.5；未指定教师映射文件时，训练源码从默认 \texttt{DISTILL\_TEACHERS} 映射加载教师。注意关闭 FiLM 并不等于删除元数据：WindowV3 仍将 \texttt{meta\_gate(meta)} 加到参考门控 logits，评估脚本仍传入 meta；已有标签扰动试验只能支持对所测条件/SNR 字段不敏感，不足以证明最终模型完全无元数据。蒸馏教师不参与推理，但仍使用条件匹配的单帧先验；预对齐可按需计算（第~\ref{subsec:resource_latency} 节）。
+六类退化的配置见表~\ref{tab:key_augment}。训练保持当前\af{}、先验与相邻帧不变，增强两个独立预对齐参考槽；得到PRAF-DA。增强不增加参数或推理前向次数，实验见第~\ref{subsec:key_quality_sweep}节。

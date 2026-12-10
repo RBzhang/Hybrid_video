@@ -1,0 +1,50 @@
+% !TeX root = ../main.tex
+\section{系统实现}
+\label{sec:implementation}
+\subsection{射频与接收平台}
+原型以USRP与GNU Radio实现CW激励及IQ采集，TX/RX中心频率为400/405 MHz，接收采样率5 MSPS，低通截止35 kHz。五档速率对应的接收数字中频见表~\ref{tab:analog_v2_rates}。硬件移频频率与数字中频分别定义于式~\eqref{eq:freq_plan}，20 MHz硬件对照与五档图像测量并非同一受控扫频实验。
+\subsection{恢复网络实现}
+\sfp{}采用约1.68 M参数的单帧网络（八条件批次1.67 M），\praf{}融合网络约6.59 M参数；较窄融合变体约3.73 M，初始四参考Gated-Fusion约2.84 M。光流以0.5倍空间尺度估计。\praf{}采用AdamW，完整图像推理，训练配置见表~\ref{tab:training_recipe}。SSIM采用11像素高斯窗（$\sigma=1.5$），链路测量使用7像素均匀窗。
+\begin{table*}[t]
+\centering
+\caption{五档实验训练配置（AdamW，权重衰减$10^{-4}$，累计步数）。}
+\label{tab:training_recipe}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+配置 & $L$ & 累计步数 & 学习率 & $\lambda_h$ & $\lambda_f$ & $\lambda_s$ & 初始化 \\
+\midrule
+\sfp{}初训 & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
+\sfp{} & 5 & 24k & $10^{-4}$ & .10 & .05 & 0 & 12k 先验 \\
+Gated-Fusion（四参考） & 5 & 12k & $2\times10^{-4}$ & .10 & 0 & 0 & 从零 \\
+Gated-Fusion（六参考）（SSIM 微调） & 10/20 & 16k & $5\times10^{-5}$ & .10 & .05 & .30 & 对应 12k 融合 \\
+PRAF-base48 & 10 & 30k & $2\times10^{-4}$ & .10 & .05 & 0 & 从零 \\
+PRAF-base48（SSIM 微调） & 10 & 34k & $5\times10^{-5}$ & .10 & .05 & .30 & 30k 最佳权重 \\
+\praf{}（EMA） & 10 & 48k & $2\times10^{-4}$ & .10 & .05 & 0 & 从零 \\
+\praf{}（EMA+SSIM） & 10 & 52k & $5\times10^{-5}$ & .10 & .05 & .30 & 48k EMA \\
+\bottomrule
+\end{tabular}
+\end{table*}
+训练裁剪尺寸为128（\praf{}主模型160），先验及门控变体批大小16、PRAF-base48为8、\praf{}为3。主模型采用EMA，系数0.999，基础训练自第1000步更新，微调自第48000步更新。第二次训练的微调批大小为4。初始四参考及六参考融合配置的参考整体替换、参考打乱、先验丢弃及整组错配概率为0.20、0.10、0.05及0.15；PRAF-base48关闭这四类增强。
+\subsection{退化增强与共享实现}
+\begin{table}[t]
+\centering
+\caption{独立参考槽退化增强的训练配置。概率按样本及退化族抽取，多个退化可以同时触发。}
+\label{tab:key_augment}
+\small
+\begin{tabular}{@{}lcl@{}}
+\toprule
+退化类型 & 概率 & 强度 \\
+\midrule
+高斯噪声 & .5 & 20--40 dB \\
+均匀量化 & .3 & 3--7 bit \\
+$8\times8$ 块置零 & .3 & 0--25\% \\
+循环平移 & .3 & 四方向 1 px \\
+旋转 & .2 & $[-0.5^\circ,0.5^\circ]$ \\
+矩形灰度遮挡 & .2 & 5--30\% 面积 \\
+\bottomrule
+\end{tabular}
+\end{table}
+各算子及配置见表~\ref{tab:key_augment}。除量化位宽在每个 批次 内对命中样本共享一次抽样（连续均匀抽样后取整）外，连续强度按命中样本抽取；每对 参考槽共享该样本的强度参数，噪声、块掩码和遮挡位置独立生成。平移使用循环边界，旋转使用归一化坐标的仿射变换及边界填充。各类触发并非互斥，按独立触发概率计算，约 $11.0\%$ 的样本未触发任何退化族。
+PRAF-DA使用与\praf{}相同的主模型配置，按无损参考验证PSNR选择权重，额外记录30 dB噪声验证结果。八条件批次的PRAF-S采用门控融合实现，与\praf{}共享先验引导与预对齐思想而非相同融合骨干。专用门控模型训练18k--22k步，使用各条件匹配的10k/20k单帧先验。共享模型采用条件混合批次与冻结专用教师蒸馏（权重0.5），去除目标特征FiLM但保留元数据门控；教师不参与推理。Xiph采用每折独立的32通道\sfp{}（12k步）与\praf{}（12k步初训、续训至16k步），不使用EMA。 

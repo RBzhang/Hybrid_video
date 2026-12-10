@@ -3,7 +3,7 @@
 \node[paperanalog,text width=2.1cm] (raw) at (1.3,3.3) {Current observation\\$Y_t$};
 \node[paperanalog,text width=2.1cm] (prior) at (1.3,2.15) {Single-frame prior\\$P_t$};
 \node[paperanalog,text width=2.1cm] (nb) at (1.3,1) {6 aligned\\neighbours};
-\node[paperkey,text width=2.1cm] (key) at (1.3,-.15) {2 aligned digital refs.};
+\node[paperkey,text width=2.1cm] (key) at (1.3,-.15) {2 aligned R-frames};
 \node[paperblock,text width=2.1cm] (pos) at (1.3,-1.30) {5 conditioning\\planes};
 \node[papermethod,text width=1.5cm,minimum height=4.9cm] (cat) at (4.1,1) {Concat\\15 channels};
 \foreach \a in {raw,prior,nb,key,pos}{\draw[paperarrow] (\a.east)--(cat.west |- \a.east);}
@@ -17,5 +17,5 @@
 \draw[paperarrow] (dec)--(out);
 \draw[paperarrow,dashed] (enc.north)--++(0,.6)-|node[pos=.25,above]{Multiscale skip connections}(dec.north);
 \draw[paperarrow,analoggreen] (raw.north)--++(0,.5)-|(out.north);
-\node[anchor=west] at (6.0,-.4) {No explicit reference gate or FiLM in fusion backbone};
+\node[anchor=west] at (6.0,-.4) {Independent-channel fusion};
 \end{tikzpicture}

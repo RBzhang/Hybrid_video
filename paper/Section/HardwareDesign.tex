@@ -5,7 +5,7 @@
 \subsection{变容二极管模拟反射调制}
 \label{subsec:varactor_modulation}
 
-为在受限单节点上实现连续灰度像素的无源射频调制，系统射频前端采用外部连续波（CW）激励下的混合反向散射架构：数字参考帧通过数字阻抗切换路径发送，而模拟观测帧则由数模转换器（DAC）输出灰度控制电压 $V(t)$，直接驱动变容二极管（SMV2201-040LF）及其匹配与偏置网络，连续改变天线的等效负载阻抗 $Z(V)$。对于参考阻抗 $Z_0$，节点端的复反射系数可表示为
+为在受限单节点上实现连续灰度像素的无源射频调制，系统射频前端采用外部连续波（CW）激励下的混合反向散射架构：设计中的\rf{}通过数字阻抗切换路径发送，而\af{}则由数模转换器（DAC）输出灰度控制电压 $V(t)$，直接驱动变容二极管（SMV2201-040LF）及其匹配与偏置网络，连续改变天线的等效负载阻抗 $Z(V)$。对于参考阻抗 $Z_0$，节点端的复反射系数可表示为
 \begin{equation}
 \Gamma(V) = \frac{Z(V) - Z_0}{Z(V) + Z_0} = |\Gamma(V)| \exp\!\big(j\phi(V)\big),
 \label{eq:gamma_varactor}
@@ -17,11 +17,11 @@
 \subsection{串联移频引起的相位范围压缩}
 \label{subsec:serial_compression}
 
-在实际反向散射链路中，为避免微弱反射信号被强发射直达泄漏信号淹没，通常需要利用射频开关的周期性切换对反射信号进行频移，使目标侧带远离中心激励载波（注：频移用于分离目标侧带与直达分量，但并不保证彻底消除直达泄漏）。早期单节点前端采用串联耦合结构，将频移开关（ADG902）直接串联在天线与调相反射网络（含 ADG919 与 SMV2201-040LF，两者间节点不接地）之间。
+在实际反向散射链路中，为避免微弱反射信号被强发射直达泄漏信号淹没，通常需要利用射频开关的周期性切换对反射信号进行频移，使目标侧带远离中心激励载波。串联对照前端采用串联耦合结构，将频移开关（ADG902）直接串联在天线与调相反射网络（含 ADG919 与 SMV2201-040LF，两者间节点不接地）之间。
 
 \begin{table}[t]
 \centering
-\caption{不同射频开关移频拓扑下的历史观测相位跨度对比}
+\caption{串联与分离射频结构的实测相位跨度。}
 \label{tab:rf_phase_span}
 \small
 \begin{tabular}{@{}p{.57\columnwidth}p{.34\columnwidth}@{}}
@@ -34,19 +34,19 @@ ADG902 串联移频，$1\text{ MHz}$ & 约 $14^\circ$ \\
 ADG902 串联移频，$5\text{ MHz}$ & 约 $14^\circ$ \\
 ADG902 串联移频，$20\text{ MHz}$ & 不足 $10^\circ$ \\
 替换为吸收型开关 ADG901，$1\text{ MHz}$ & 约 $14^\circ$ \\
-三端口环形器分离反射路径，$20\text{ MHz}$ & 基本恢复（未见明显衰减） \\
+三端口环形器分离反射路径，$20\text{ MHz}$ & 恢复趋势；精确值[待补] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-如表~\ref{tab:rf_phase_span} 所示，历史实测记录表明，串联移频结构会引发严重的相位动态范围压缩：当开关移频频率为 $1\text{ MHz}$ 与 $5\text{ MHz}$ 时，接收端有效相位跨度由约 $40^\circ$ 急剧压缩至约 $14^\circ$；当移频提高至 $20\text{ MHz}$ 时，相位跨度进一步跌至不足 $10^\circ$。即便将反射型开关 ADG902 替换为吸收型开关 ADG901，在 $1\text{ MHz}$ 移频下观测到的相位跨度仍约为 $14^\circ$，未能消除压缩现象（该现象仅说明替换 ADG901 未解决本电路在 $1\text{ MHz}$ 下的压缩，并不足以推断所有吸收型开关均不适用）。
+如表~\ref{tab:rf_phase_span} 所示，串联移频结构会引发严重的相位动态范围压缩：当开关移频频率为 $1\text{ MHz}$ 与 $5\text{ MHz}$ 时，接收端有效相位跨度由约 $40^\circ$ 急剧压缩至约 $14^\circ$；当移频提高至 $20\text{ MHz}$ 时，相位跨度进一步跌至不足 $10^\circ$。即便将反射型开关 ADG902 替换为吸收型开关 ADG901，在 $1\text{ MHz}$ 移频下观测到的相位跨度仍约为 $14^\circ$，未能消除压缩现象。 这一结果提示应从两种功能共享射频路径的耦合入手。
 
 在固定开关导通状态的静态近似下，串联开关与后级调相负载之间的相互作用可借助二端口级联反射模型定性解释：
 \begin{equation}
 \Gamma_{\text{in}} = S_{11} + \frac{S_{12} S_{21} \Gamma}{1 - S_{22} \Gamma},
 \label{eq:twoport_coupling}
 \end{equation}
-其中 $S_{ij}$ 为前置开关网络的散射参数，$\Gamma$ 为后级调相网络反射系数。由式~\eqref{eq:twoport_coupling} 可知，非理想隔离、端口失配与双向传输损耗会对 $\Gamma$ 施加非线性莫比乌斯变换，从而改变最终输入反射系数的复平面轨迹与相位灵敏度；该变换本身并不保证相位跨度收缩。需要强调的是，高速周期开关本质上属于时变网络，实际接收相位同时受路径泄漏、传播信道、阻抗时变与多次反射影响，因此式~\eqref{eq:twoport_coupling} 仅作为定性机理假设，而非唯一因果归因。
+其中 $S_{ij}$ 为前置开关网络的散射参数，$\Gamma$ 为后级调相网络反射系数。由式~\eqref{eq:twoport_coupling} 可知，非理想隔离、端口失配与双向传输损耗会对 $\Gamma$ 施加非线性莫比乌斯变换，从而改变最终输入反射系数的复平面轨迹与相位灵敏度。该模型给出了相位灵敏度改变的机理，高速开关的时变响应及定量预测需结合实测S参数。
 
 为将静态反射模型与实际移频联系起来，定义开关状态 $b\in\{0,1\}$ 下的散射参数 $S_{ij}^{(b)}$，并以 $\Gamma_b(V)$ 表示由式~\eqref{eq:twoport_coupling} 计算的对应输入反射系数。在固定状态且 $\Gamma_b\ne0$ 的条件下，相位灵敏度满足
 \begin{align}
@@ -69,7 +69,7 @@ c_m&=\frac{1}{T_s}\int_0^{T_s}u(t)e^{-j2\pi mt/T_s}\,dt\\
 a_m^{\rm ser}(V)=c_m[\Gamma_1(V)-\Gamma_0(V)].
 \label{eq:serial_sideband}
 \end{equation}
-接收侧带相位由两个状态的复反射差决定，未必保留单独调相负载的相位变化。该结果为历史压缩现象提供可检验的机制解释，而非对压缩程度的数值预测；实测两状态 S 参数与瞬态响应仍是建立定量模型的必要条件。
+式~\eqref{eq:serial_sideband}表明，串联结构的侧带相位由两个开关状态的反射差决定，而非由调相负载单独决定，为观测到的压缩提供机理解释。\pending{两状态实测S参数及预测与实测相位跨度对比。}
 
 \subsection{基于环形器的功能分离结构}
 \label{subsec:circulator_separation}
@@ -90,30 +90,30 @@ r_m(t) \propto K\, c_m\, \Gamma_a\!\big(V(t)\big) \exp\!\big[j 2\pi (f_c + m f_{
 \end{equation}
 这表明幅度缩放与固定相位旋转不改变连续调相跨度。有限隔离、插损、非理想反射及动态记忆会使真实系统偏离该理想关系。
 
-历史对照测试验证了该结构的有效性（如图~\ref{fig:rf_topology} 所示）：在 $20\text{ MHz}$ 移频条件下，采用三端口环形器分离反射功能后，观测到的调相跨度基本恢复至无移频基线水平，未见串联结构中的剧烈压缩（注：该历史测试仅记录了恢复趋势而未归档精确数值，且静态相位跨度的恢复并不等同于环形器无插损、具备完美隔离度或拥有无限动态带宽，端到端动态带宽受限与像素间干扰特性将在第~\ref{sec:linkcharacterization} 节详述）。
+在20 MHz移频条件下，分离反射功能后观测到的相位跨度恢复至接近无移频基线，未见串联结构中的剧烈压缩。\pending{相位跨度随移频频率的实测曲线、精确跨度及环形器插损与隔离度。}
 
 \begin{figure*}[t]
 \centering
 \resizebox{0.95\textwidth}{!}{\input{Figures/rf_topology.tex}}
-\caption{反向散射射频前端拓扑演进功能示意：原串联移频结构（A）与三端口环形器路径分离结构（B）对比。}
+\caption{串联移频结构（A）与环形器分离反射结构（B）。}
 \label{fig:rf_topology}
 \end{figure*}
 
 \subsection{硬件实现与验证}
 \label{subsec:hardware_impl}
 
-在单节点系统实现与链路联调中，需严格区分四个不同的频率概念：硬件射频开关移频 $f_{\text{shift}}$、软件无线电（SDR）接收数字中频 $f_{\text{IF,rx}}$、模拟像素发送速率 $F_s$ 以及接收机原始 IQ 采样率。在忽略晶振频偏与多径相移的理想条件下，设 USRP 发射与接收本振中心频率分别为 $f_{\text{TX},c}$ 与 $f_{\text{RX},c}$，发射端 CW 支路引入的数字频移为 $f_{\text{TX,IF}}$，则硬件第 $m$ 阶移频侧带在接收端对应的理想数字中频为
+设USRP发射与接收本振中心频率分别为$f_{\text{TX},c}$与$f_{\text{RX},c}$，发射端数字频移为$f_{\text{TX,IF}}$，则第$m$阶侧带的理想接收中频为
 \begin{equation}
 f_{\text{IF,rx}} = f_{\text{TX},c} + f_{\text{TX,IF}} + m f_{\text{shift}} - f_{\text{RX},c}.
 \label{eq:freq_plan}
 \end{equation}
-实际系统中还存在载波频偏与时钟漂移，需通过接收机帧头同步进行估计与补偿。在当前实测的模拟 v2 GNU Radio（GRC）平台中，USRP TX 与 RX 中心频率分别设为 $400\text{ MHz}$ 和 $405\text{ MHz}$（TX 支路实施正向数字旋转、RX 实施负向旋转），原始复数 IQ 采样率固定为 $5\text{ MSPS}$；对应 $100\text{–}500\text{ kSPS}$ 五档像素发送速率，实际捕获文件测得的接收目标数字中频分别约为 $50$、$100$、$150$、$200$ 与 $250\text{ kHz}$。需要说明的是，历史电路对照中的 $20\text{ MHz}$ 为特定硬件移频设置，不应仅凭接收数字中频或历史测试反推所有采集批次的硬件移频时钟。
+实际载波频偏与时钟漂移由帧同步估计和补偿。接收配置见第~\ref{sec:implementation}节。
 
-表~\ref{tab:hardware_components} 汇总已确认的射频功能器件与接收平台设置。器件替换对照与最终方案分开标注，不将历史器件候选当作当前实物配置。
+表~\ref{tab:hardware_components}列出原型主要器件与接收配置。
 
 \begin{table}[t]
 \centering
-\caption{原型已归档的器件与接收配置（功能级记录）。}
+\caption{原型主要器件与接收配置。}
 \label{tab:hardware_components}
 \small
 \begin{tabular}{@{}p{.40\columnwidth}p{.51\columnwidth}@{}}
@@ -122,13 +122,13 @@ f_{\text{IF,rx}} = f_{\text{TX},c} + f_{\text{TX,IF}} + m f_{\text{shift}} - f_{
 \midrule
 SMV2201-040LF & 连续反射调相负载，DAC 控制偏置 \\
 ADG919 & 调相反射网络中的射频开关 \\
-ADG902 & 原串联移频开关，分离结构采用反射式开关负载 \\
-ADG901 & 吸收型开关替换对照，非默认最终方案 \\
+反射式射频开关负载 & 周期开关移频 \\
+
 三端口环形器 & 调相与移频功能分离，端口关系见图~\ref{fig:rf_topology} \\
 USRP / GNU Radio & CW 激励与复数 IQ 接收，TX/RX 中心 400/405 MHz，RX 5 MSPS \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-现有历史记录表明分离反射结构缓解相位跨度压缩；但尚缺逐批硬件时钟、偏置及两状态 S 参数的对应记录，因此不能把后续五档图像指标与历史 20 MHz 测试构成严格受控的硬件 A/B 对照。数字时隙的 DAC 固定偏置或关断是设计选项，尚未通过时序与能量日志核验。实物照片、原始 VNA 幅相曲线、环形器插损/隔离度、偏置网络元件值与分模块实测功耗将在后续硬件归档中补齐。
+\pending{硬件实物照片、偏置网络元件值及分模块功耗。}
 % TODO(TMC): 补充硬件实物照片、原始 VNA 幅相曲线、环形器插损/隔离度、偏置网络具体元件值、实际数字时隙控制及分模块功耗。
