@@ -39,6 +39,6 @@
 直接在受损\af{}上估计运动会误导对齐。我们提出\praf{}，先用单帧先验估计光流，再将预对齐的相邻\af{}与\rf{}作为独立通道联合输入融合网络。进一步引入参考退化感知训练，提高量化、噪声及局部损坏下的恢复能力；实验还验证了同一融合权重对不同参考间隔的适配能力。
 \end{itemize}
 
-\textbf{实验结果概述。} 我们实现了400 MHz模拟反向散射原型并采集超过13万帧真实接收视频。射频对照表明，分离结构缓解了串联结构在20 MHz移频时的相位跨度压缩。在20\%\rf{}比例下，\praf{}将\af{}PSNR由21.07 dB提升至30.65 dB；在独立采集的Xiph视频上，比匹配单帧先验高4.19 dB。\pending{全数字基线的端到端及资源对比。}
+\textbf{实验结果概述。} 我们实现了400 MHz模拟反向散射原型并采集超过13万帧真实接收视频。射频对照表明，分离结构缓解了串联结构在20 MHz移频时的相位跨度压缩。在20\%\rf{}比例下，\praf{}将\af{}PSNR由21.07 dB提升至30.65 dB，相对匹配先验提高6.33 dB。固定权重对照分别验证先验引导估流及数字参考的作用；在七档受控有线衰减的189个场景--条件组合中，共享恢复相对匹配先验均获得正向平均收益。在独立采集的Xiph视频上，逐折训练模型可适配5\%--20\%的参考比例。\pending{全数字基线的端到端及资源对比。}
 
 第~\ref{sec:linkcharacterization}节介绍测量研究，第~\ref{sec:systemoverview}节介绍系统架构，第~\ref{sec:hardwaredesign}、\ref{sec:analogprotocol}节介绍射频结构和模拟协议，第~\ref{sec:reconstruction}节提出\praf{}，第~\ref{sec:implementation}节介绍实现，第~\ref{sec:evaluation}节评估性能，第~\ref{sec:relatedworks}、\ref{sec:discussion}节讨论相关工作及局限，第~\ref{sec:conclusion}节总结全文。

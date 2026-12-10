@@ -1,0 +1,43 @@
+% Final A2; values from final_20261210/analog/a2_gates.csv and a2r per-rate paired summary.
+% Separate 12k/24k markers and line styles; preserve shared SFP colour.
+\begin{minipage}[t]{.328\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=4.3cm,scale only axis=false,xlabel={Pixel rate (kSPS)},ylabel={PSNR (dB)},title={(a) PSNR},title style={font=\footnotesize},xmin=85,xmax=515,xtick={100,200,300,400,500},xticklabel style={font=\scriptsize},yticklabel style={font=\scriptsize},ymin=18,ymax=36,legend style={font=\scriptsize,at={(0.02,0.98)},anchor=north west,fill=white,draw=none},]
+\addplot[color=rawgray,mark=square*,dashed,line width=.8pt] coordinates {(100,23.7754) (200,21.6387) (300,20.6111) (400,19.909) (500,19.4167)};
+\addlegendentry{Raw}
+\addplot[color=analoggreen,mark=triangle,dotted,line width=.8pt] coordinates {(100,27.0291) (200,24.7368) (300,23.6052) (400,22.7781) (500,22.2374)};
+\addlegendentry{SFP-12k}
+\addplot[color=analoggreen,mark=triangle*,dashed,line width=.8pt] coordinates {(100,27.4897) (200,25.0038) (300,23.8021) (400,22.9418) (500,22.3605)};
+\addlegendentry{SFP-24k}
+\addplot[color=methodviolet,mark=*,solid,line width=.8pt] coordinates {(100,33.5413) (200,31.7013) (300,30.4158) (400,29.2774) (500,28.3294)};
+\addlegendentry{PRAF}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.328\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=4.3cm,scale only axis=false,xlabel={Pixel rate (kSPS)},ylabel={SSIM},title={(b) SSIM},title style={font=\footnotesize},xmin=85,xmax=515,xtick={100,200,300,400,500},xticklabel style={font=\scriptsize},yticklabel style={font=\scriptsize},ymin=.4,ymax=1,]
+\addplot[color=rawgray,mark=square*,dashed,line width=.8pt] coordinates {(100,0.663) (200,0.5453) (300,0.4868) (400,0.4469) (500,0.425)};
+
+\addplot[color=analoggreen,mark=triangle,dotted,line width=.8pt] coordinates {(100,0.827) (200,0.7275) (300,0.6687) (400,0.6247) (500,0.596)};
+
+\addplot[color=analoggreen,mark=triangle*,dashed,line width=.8pt] coordinates {(100,0.8367) (200,0.7378) (300,0.6777) (400,0.6342) (500,0.6049)};
+
+\addplot[color=methodviolet,mark=*,solid,line width=.8pt] coordinates {(100,0.9535) (200,0.9333) (300,0.9157) (400,0.8977) (500,0.8802)};
+
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.328\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=4.3cm,xlabel={Pixel rate (kSPS)},ylabel={PSNR gain (dB)},title={(c) Paired gain},title style={font=\footnotesize},xmin=85,xmax=515,xtick={100,200,300,400,500},xticklabel style={font=\scriptsize},yticklabel style={font=\scriptsize},ymin=0,ymax=8]
+\addplot[color=methodviolet,mark=*,solid,line width=.8pt,error bars/.cd,y dir=both,y explicit] coordinates {
+(100,6.0516) += (0,0.6336) -= (0,0.5731)
+(200,6.6974) += (0,0.6655) -= (0,0.6068)
+(300,6.6137) += (0,0.6180) -= (0,0.5790)
+(400,6.3356) += (0,0.5557) -= (0,0.5302)
+(500,5.969) += (0,0.4797) -= (0,0.4623)
+};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}

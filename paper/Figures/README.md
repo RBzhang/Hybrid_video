@@ -1,6 +1,9 @@
 # 论文图表目录
 
-> 论文当前使用 `seven_condition_gain.tex`（七档原PRAF-S配对增益）及三张有线样本图；`eight_condition_gain.tex`、旧八条件SVG/PDF及wireless图保留为历史素材，不参与正文。`alignment_motivation.tex`仅保留五档参考距离诊断。
+> **2026-12-10 第三轮整合（当前）**：[最终实验结果与证据索引](../../docs/evaluation/Final_Experiment_Results_20261210.md)。以下旧版本描述保留为历史记录；冲突时以最终报告及最新论文为准。
+
+
+> 正文现采用 [最终恢复实验图](final/README.md)，旧七档森林图、八条件图、原样本图仅为历史素材。
 
 这里存放正式论文采用的 PDF/PNG 矢量或位图，不继承旧课题图表和作者照片。项目已有 SVG 原图见 [docs/figures](../../docs/figures/)。建议从已有 SVG 按最终论文版式转换为 PDF 后放在本目录，保留原始 SVG 和数据溯源；正文使用相对路径，如 `\includegraphics[width=\columnwidth]{system_overview.pdf}`。不需要 shell-escape。
 
