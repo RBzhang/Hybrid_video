@@ -17,6 +17,9 @@
 | wired7_three_panel.pdf | fig_w1_final_three_panel | 七档三联 |
 | wired7_qualitative.pdf | fig_w2_final_four_groups | 四组真实样本 |
 | wired7_mismatch.pdf | fig_w4_final_mismatch | 错配 |
-| wired7_scene_gain.pdf | fig_w6_final_scene_gain | 四个代表条件分布 |
+| wired7_scene_gain.pdf | [2026-12-11 全七档 fig_w6_final_scene_gain](https://github.com/RBzhang/hybrid_compansation/tree/7faa8d72e9976111849199f542a307a4c2e03afc/runs/paper_figures_wired7_full_conditions_20261211) | 正文单栏：七档各27场景，189个场景–条件组合；实际衰减横轴、纵向场景CI |
+| wired7_scene_rho.pdf | 同一提交 fig_w6_final_rho | 补充分析：七档Pearson相关系数 |
+| wired7_scene_ecdf.pdf | 同一提交 fig_w6_final_ecdf | 补充分析：七档场景收益ECDF |
+| wired7_scene_correlation_selected.pdf | 同一提交 fig_w6_final_correlation | 补充分析：明确标注0/50/60/70 dB四档代表性分面，非全部档位 |
 
 物理自变量数值横轴，纵向非对称CI；正衰减30dB无观测。热图、ECDF与分类不机械转置。历史图保留但不再重复引用。上游figure_index.csv部分子图字段未正确转义，故此处采用独立映射。实际版面须编译视觉验收。

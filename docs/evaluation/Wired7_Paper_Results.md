@@ -17,8 +17,11 @@
 
 Q25为PSNR≥25且SSIM≥.90。七档联合CI按相同27场景跨条件联合抽样；不是平均各档CI端点。189个场景×条件均正，场景均值范围.7093–5.7309 dB；原场景CSV独立复算1.7360201058 dB。配对胜率92.0–98.7%。专用模型平均增益1.815 dB；原FiLM共享31.359 dB。
 
-新三联图使用真实数值衰减横轴、纵向非对称场景CI，30dB无测量点：[PDF](../../paper/Figures/final/wired7_three_panel.pdf)。[四组定性图](../../paper/Figures/final/wired7_qualitative.pdf)；[错配](../../paper/Figures/final/wired7_mismatch.pdf)；[四个代表条件的场景分布](../../paper/Figures/final/wired7_scene_gain.pdf)。
+新三联图使用真实数值衰减横轴、纵向非对称场景CI，30dB无测量点：[PDF](../../paper/Figures/final/wired7_three_panel.pdf)。[四组定性图](../../paper/Figures/final/wired7_qualitative.pdf)；[错配](../../paper/Figures/final/wired7_mismatch.pdf)；[七档完整场景收益分布](../../paper/Figures/final/wired7_scene_gain.pdf)。
 
 数据入口：[七档逐档指标](data/final_20261210/wired7/w1r_data.csv)、[189场景记录](data/final_20261210/wired7/w3r_scene_stats.csv)、[联合CI](data/final_20261210/wired7/w3r_summary.json)。旧window_v3_wired7_*.csv及历史图为此前快照，不用于当前CI。
 
 单参考空间平移损失.087–.222 dB，整组错配1.048–1.887 dB；60dB诊断Q25 53.3→9.96%。在线对齐与预计算在同缓存先验、同源条件下逐像素一致；不含SFP重算，不采用绝对整链计时。此实验不是实际无线传播/数字支路验证。
+
+
+2026-12-11：[完整条件修订来源](https://github.com/RBzhang/hybrid_compansation/tree/7faa8d72e9976111849199f542a307a4c2e03afc/runs/paper_figures_wired7_full_conditions_20261211)。七档各27共同场景的189条场景统计均纳入正文图（30 dB未测）。原CSV与既有归档一致，直接复算均值1.7360201058 dB；原置信区间不变。补充图：[七档相关系数](../../paper/Figures/final/wired7_scene_rho.pdf)、[七档ECDF](../../paper/Figures/final/wired7_scene_ecdf.pdf)、[四档代表性相关分面](../../paper/Figures/final/wired7_scene_correlation_selected.pdf)。数据见 [完整条件快照](data/wired7_full_conditions_20261211/)。
