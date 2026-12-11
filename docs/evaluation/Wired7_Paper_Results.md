@@ -1,5 +1,7 @@
 # 七档受控有线衰减：论文最终展示口径
 
+> **2026-12-11 八档最新论文口径（替代下方历史七档）**：[八档核查报告](Wired8_Paper_Results.md)。原始−30 dB存在，旧manifest白名单遗漏，现恢复27000帧。0/10/20/30/40/50/60/70 dB共216000接收记录、19440模拟测试目标、21600完整测试帧；27共同场景×8=216组合全正。PRAF-S 31.369 dB，配对+1.679 [1.4683,1.9147] dB，Q25 79.05%；完整Hybrid SSIM .928496（Raw .588199、SFP .882000），Q25 81.144%，未压缩数字载荷减少90%。原共享权重固定、仅新增30 dB匹配SFP训练，原七档专用/FiLM及错配仍为历史/选定条件；不含wireless。下方原七档数字及图作为历史记录，不用于新八档总体结论。
+
 > **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。七档10%参考Hybrid SSIM .928705（Raw .572338、SFP .879075），Q25 80.0265%，数字载荷减少90%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](System_Baseline_Results_20261211.md)。
 
 
@@ -27,4 +29,4 @@ Q25为PSNR≥25且SSIM≥.90。七档联合CI按相同27场景跨条件联合抽
 单参考空间平移损失.087–.222 dB，整组错配1.048–1.887 dB；60dB诊断Q25 53.3→9.96%。在线对齐与预计算在同缓存先验、同源条件下逐像素一致；不含SFP重算，不采用绝对整链计时。此实验不是实际无线传播/数字支路验证。
 
 
-2026-12-11：[完整条件修订来源](https://github.com/RBzhang/hybrid_compansation/tree/7faa8d72e9976111849199f542a307a4c2e03afc/runs/paper_figures_wired7_full_conditions_20261211)。七档各27共同场景的189条场景统计均纳入正文图（30 dB未测）。原CSV与既有归档一致，直接复算均值1.7360201058 dB；原置信区间不变。补充图：[七档相关系数](../../paper/Figures/final/wired7_scene_rho.pdf)、[七档ECDF](../../paper/Figures/final/wired7_scene_ecdf.pdf)、[四档代表性相关分面](../../paper/Figures/final/wired7_scene_correlation_selected.pdf)。数据见 [完整条件快照](data/wired7_full_conditions_20261211/)。
+2026-12-11：[完整条件修订来源](https://github.com/RBzhang/hybrid_compansation/tree/7faa8d72e9976111849199f542a307a4c2e03afc/runs/paper_figures_wired7_full_conditions_20261211)。七档各27共同场景的189条场景统计均纳入正文图（当时实验清单未包含30 dB（非未采集））。原CSV与既有归档一致，直接复算均值1.7360201058 dB；原置信区间不变。补充图：[七档相关系数](../../paper/Figures/final/wired7_scene_rho.pdf)、[七档ECDF](../../paper/Figures/final/wired7_scene_ecdf.pdf)、[四档代表性相关分面](../../paper/Figures/final/wired7_scene_correlation_selected.pdf)。数据见 [完整条件快照](data/wired7_full_conditions_20261211/)。

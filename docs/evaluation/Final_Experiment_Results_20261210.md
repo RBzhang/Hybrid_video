@@ -1,9 +1,11 @@
 # 最终实验结果与论文证据索引（2026-12-10）
 
+> **2026-12-11 八档最新论文口径（替代下方历史七档）**：[八档核查报告](Wired8_Paper_Results.md)。原始−30 dB存在，旧manifest白名单遗漏，现恢复27000帧。0/10/20/30/40/50/60/70 dB共216000接收记录、19440模拟测试目标、21600完整测试帧；27共同场景×8=216组合全正。PRAF-S 31.369 dB，配对+1.679 [1.4683,1.9147] dB，Q25 79.05%；完整Hybrid SSIM .928496（Raw .588199、SFP .882000），Q25 81.144%，未压缩数字载荷减少90%。原共享权重固定、仅新增30 dB匹配SFP训练，原七档专用/FiLM及错配仍为历史/选定条件；不含wireless。下方原七档数字及图作为历史记录，不用于新八档总体结论。
+
 > **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。七档10%参考Hybrid SSIM .928705（Raw .572338、SFP .879075），Q25 80.0265%，数字载荷减少90%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](System_Baseline_Results_20261211.md)。
 
 
-固定上游：[五档 REDS / Xiph](https://github.com/RBzhang/hybrid_compansation/tree/b9fa785ef6feea3d94fdb65adf58bebc929ead7d/runs/paper_figures_final_20261210)、[七档受控衰减](https://github.com/RBzhang/hybrid_compansation/tree/9aaaa941596803d9839d37f695c0c4d1c47a793a/runs/paper_figures_wired7_final_20261210)。本报告为当前论文口径，历史报告原值保留。未重训、未换权重。接收分析 [d88f188](https://github.com/RBzhang/hybrid_receive/tree/d88f18828d8ad861803007bddb7b072dd037dc0c) 只有新增计划，无新实测数据；保留已有物理链路证据。
+固定上游：[五档 REDS / Xiph](https://github.com/RBzhang/hybrid_compansation/tree/b9fa785ef6feea3d94fdb65adf58bebc929ead7d/runs/paper_figures_final_20261210)、[七档受控衰减](https://github.com/RBzhang/hybrid_compansation/tree/9aaaa941596803d9839d37f695c0c4d1c47a793a/runs/paper_figures_wired7_final_20261210)。本报告为12月10日五档及历史七档口径，历史报告原值保留。未重训、未换权重。接收分析 [d88f188](https://github.com/RBzhang/hybrid_receive/tree/d88f18828d8ad861803007bddb7b072dd037dc0c) 只有新增计划，无新实测数据；保留已有物理链路证据。
 
 ## 主实验（320×240，五档100–500 kSPS）
 
@@ -77,4 +79,4 @@ SFP 1,678,625、PRAF 6,586,625参数；RTX 5070 Ti Laptop GPU FP16 batch1模块p
 
 ## 2026-12-11 七档场景分布完整化
 
-固定来源：[实验仓库 main @ 7faa8d7](https://github.com/RBzhang/hybrid_compansation/tree/7faa8d72e9976111849199f542a307a4c2e03afc/runs/paper_figures_wired7_full_conditions_20261211)。W6原场景图只选0/50/60/70 dB；新图包含0/10/20/40/50/60/70 dB，每档27个共同场景（189个组合），30 dB未测。原始场景CSV与主仓库快照的Git blob SHA一致；新逐点表逐条核对一致。由189条四位小数场景均值独立复算总体1.7360201058 dB（范围0.7093–5.7309 dB），全部为正；保留原联合场景级95% CI [1.5225,1.9732]。上游验收摘要另记1.736014 dB，与直接复算差约0.000006 dB，正文继续采用1.736020 dB，不将其视为新实验结果。新数据见 [W6完整条件归档](data/wired7_full_conditions_20261211/)，正文图见 [全七档场景收益](../../paper/Figures/final/wired7_scene_gain.pdf)。相关系数、ECDF亦覆盖七档；代表性相关性分面仍为四档且明确标注，作为补充材料。相关性存在指标耦合，不作因果推断。本次仅重绘，无模型重训或推理。
+固定来源：[实验仓库 main @ 7faa8d7](https://github.com/RBzhang/hybrid_compansation/tree/7faa8d72e9976111849199f542a307a4c2e03afc/runs/paper_figures_wired7_full_conditions_20261211)。W6原场景图只选0/50/60/70 dB；新图包含0/10/20/40/50/60/70 dB，每档27个共同场景（189个组合），当时实验清单未包含30 dB（非未采集）。原始场景CSV与主仓库快照的Git blob SHA一致；新逐点表逐条核对一致。由189条四位小数场景均值独立复算总体1.7360201058 dB（范围0.7093–5.7309 dB），全部为正；保留原联合场景级95% CI [1.5225,1.9732]。上游验收摘要另记1.736014 dB，与直接复算差约0.000006 dB，正文继续采用1.736020 dB，不将其视为新实验结果。新数据见 [W6完整条件归档](data/wired7_full_conditions_20261211/)，正文图见 [全七档场景收益](../../paper/Figures/final/wired7_scene_gain.pdf)。相关系数、ECDF亦覆盖七档；代表性相关性分面仍为四档且明确标注，作为补充材料。相关性存在指标耦合，不作因果推断。本次仅重绘，无模型重训或推理。
