@@ -1,12 +1,15 @@
 # 最终恢复实验图表
 
+> **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。七档10%参考Hybrid SSIM .928705（Raw .572338、SFP .879075），Q25 80.0265%，数字载荷减少90%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](../../../docs/evaluation/System_Baseline_Results_20261211.md)。
+
+
 上游固定版本 [analog](https://github.com/RBzhang/hybrid_compansation/tree/b9fa785ef6feea3d94fdb65adf58bebc929ead7d/runs/paper_figures_final_20261210) / [wired7](https://github.com/RBzhang/hybrid_compansation/tree/9aaaa941596803d9839d37f695c0c4d1c47a793a/runs/paper_figures_wired7_final_20261210)。14个原PDF复制时逐个核对Git blob SHA。主实验另用PGFPlots同数据重绘以区分SFP-12k/24k，旧PDF保留。图表数据见 [最终证据报告](../../../docs/evaluation/Final_Experiment_Results_20261210.md)。
 
 | 文件 | 上游 | 使用 |
 |---|---|---|
 | flow_source.pdf | F-A1_flow_source | 预对齐 |
 | main_restoration.tex / .pdf | F-A2_main、a2_gates、A2R/summary | tex为正文，PDF原图 |
-| joint_gates.pdf | F-A2_gates | 每档2160 |
+| joint_gates.pdf | F-A2_gates | 原非参考质量门槛图，保留归档 |
 | main_qualitative.pdf | 第一轮A2/qualitative | 真实主实验 |
 | reference_density.pdf | F-A3_density | 公共目标密度 |
 | six_degradations.pdf | F-A4_degradation | 六类失真 |
@@ -23,3 +26,15 @@
 | wired7_scene_correlation_selected.pdf | 同一提交 fig_w6_final_correlation | 补充分析：明确标注0/50/60/70 dB四档代表性分面，非全部档位 |
 
 物理自变量数值横轴，纵向非对称CI；正衰减30dB无观测。热图、ECDF与分类不机械转置。历史图保留但不再重复引用。上游figure_index.csv部分子图字段未正确转义，故此处采用独立映射。实际版面须编译视觉验收。
+
+## 完整视频系统对照（2026-12-11）
+
+| 文件 | 固定上游 | 用途 |
+|---|---|---|
+| system_ratio_quality.pdf | [F-S1](https://github.com/RBzhang/hybrid_compansation/tree/0d78900a454c160ac572b485e65228d3b69e641d/runs/system_baselines_20261211) | 正文完整视频SSIM、Q25/Q30、数字载荷 |
+| system_wired7_quality.pdf | [W-S2](https://github.com/RBzhang/hybrid_compansation/tree/ccbe710521779911987b3f75fbd192f148b0e12f/runs/system_baselines_wired7_20261211) | 正文七档完整视频SSIM/MSE/Q25 |
+| system_rate_quality.pdf | [F-S2](https://github.com/RBzhang/hybrid_compansation/tree/0d78900a454c160ac572b485e65228d3b69e641d/runs/system_baselines_20261211) | 补充五档速率 |
+| system_reference_only.pdf | [F-S4](https://github.com/RBzhang/hybrid_compansation/tree/0d78900a454c160ac572b485e65228d3b69e641d/runs/system_baselines_20261211) | 补充仅参考低成本生成 |
+| system_wired7_qualitative.pdf | [W-S3](https://github.com/RBzhang/hybrid_compansation/tree/ccbe710521779911987b3f75fbd192f148b0e12f/runs/system_baselines_wired7_20261211) | 归档重标注版本，正文沿用原拆分图 |
+
+五个PDF复制时Git blob SHA一致。主实验F-S3沿用原四列图及裁剪，重标注PDF留在上游，不重复加入高大通栏图。完整视频和模拟目标分开；GT不设有限PSNR。未重新编译。

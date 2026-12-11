@@ -5,13 +5,26 @@
 \label{subsec:eval_setup_protocol}
 实验采用第~\ref{sec:implementation}节的原型。主实验与接收条件实验分别采集REDS\cite{nah2019reds}的270个场景（每场景100帧），采用相同216/27/27场景级训练、验证及测试划分。主实验包含320$\times$240蛇形扫描、五档100--500 kSPS的135,000帧接收图像；$L=5,10,20$下每档\af{}数分别为2160、2430、2565。接收条件实验采用320$\times$180顺序扫描、七档受控有线衰减（衰减量$A=0,10,20,40,50,60,70$ dB，对应原条件标签$0,-10,-20,-40,-50,-60,-70$ dB）的189,000条接收记录作为补充评价范围，$L=10$下每档2430帧（共17,010帧）；原混合训练权重保持不变。独立采集的Xiph用于跨来源验证。
 
-\textbf{评价方法。}除特别说明外，恢复实验中的参考取自原始视频（无损参考），用于隔离模拟链路与恢复算法的性能；实际数字链路结果见第~\ref{subsec:e2e}节[待补]。使用前后两个参考的双向窗口，因果模式见第~\ref{subsec:latency}节。所有恢复指标只在\af{}上计算。不同采集批次的分辨率、扫描方式及训练配置不同，按批次独立对比。衰减标签不等同于SNR。采用PSNR、SSIM、配对增益及逐帧胜率；核心REDS配对比较采用27个测试场景为重采样单元，5000次场景聚类自助抽样得到95\%置信区间（CI）；跨速率或衰减的总体区间按共同场景联合重采样。历史逐帧区间另行标注，不视为独立场景证据。定义达标率$Q_{25}$为PSNR$\ge25$ dB且SSIM$\ge0.90$的比例，$Q_{30}$为PSNR$\ge30$ dB且SSIM$\ge0.95$的比例；二者为联合工程质量门槛。参考间隔的原始目标集合不同，间隔适配另在共同目标集合上比较固定权重；匹配先验仅在同一目标身份上比较。Xiph整体结果以每折帧等权后八折等权为主（每档样本数相同，等价于折与速率等权），逐序列等权仅用于场景分布。折间样本标准差不是置信区间。
+\textbf{评价方法。}除特别说明外，恢复实验中的参考取自原始视频（无损参考），用于隔离模拟链路与恢复算法的性能；第~\ref{subsec:e2e}节以GT作为理想无损数字接收的对照，实际数字链路尚未验证。使用前后两个参考的双向窗口，因果模式见第~\ref{subsec:latency}节。算法恢复实验仅在\af{}上计算指标；系统对照另以完整视频（含\rf{}）为共同目标集合，两种口径明确区分。不同采集批次的分辨率、扫描方式及训练配置不同，按批次独立对比。衰减标签不等同于SNR。采用PSNR、SSIM、配对增益及逐帧胜率；核心REDS配对比较采用27个测试场景为重采样单元，5000次场景聚类自助抽样得到95\%置信区间（CI）；跨速率或衰减的总体区间按共同场景联合重采样。历史逐帧区间另行标注，不视为独立场景证据。定义达标率$Q_{25}$为PSNR$\ge25$ dB且SSIM$\ge0.90$的比例，$Q_{30}$为PSNR$\ge30$ dB且SSIM$\ge0.95$的比例；二者为联合工程质量门槛。参考间隔的原始目标集合不同，间隔适配另在共同目标集合上比较固定权重；匹配先验仅在同一目标身份上比较。Xiph整体结果以每折帧等权后八折等权为主（每档样本数相同，等价于折与速率等权），逐序列等权仅用于场景分布。折间样本标准差不是置信区间。
 
-\textbf{系统级比较口径。}全数字基线采用实际码流与物理层调制编码，在匹配画质、交付帧率和可靠性条件下比较；频谱计入载波、上下边带、保护带和持续占用；有效吞吐及单位成功交付帧资源计入失败与重传；能量覆盖传感器、DAC、MCU/FPGA、射频开关及空闲态的同一测量边界。
+\textbf{系统级比较口径。} 完整视频比较使用同一批真实模拟接收及无损数字假设。采用归一化MSE（像素范围$[0,1]$）、SSIM及联合$Q_{25}/Q_{30}$。完整集合的聚合PSNR定义为$10\log_{10}(1/\overline{\mathrm{MSE}})$，不等同于逐帧PSNR算术均值；无损数字的MSE为0、SSIM为1、PSNR为$\infty$。数字有效载荷按未压缩8-bit灰度像素数计算，不含模拟支路、协议开销或压缩；实际资源、可靠性及能耗的公平比较仍需物理层测量。
 
-\subsection{端到端性能}
+\subsection{系统对照：画质与数字有效载荷}
 \label{subsec:e2e}
-\pending{数字调制、编码、真实数字参考接收质量及丢帧率；匹配空口时间的全数字、稀疏数字传输加插帧对照；真实混合调度的画质、帧率与定性对比图。}
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=\textwidth,height=.27\textheight,keepaspectratio]{final/system_ratio_quality.pdf}
+\caption{五档REDS完整视频对照（每档2700帧，共13,500帧--速率记录）：(a) SSIM，(b) 联合质量达标率，(c) 每100帧未压缩8-bit数字有效载荷。两种纯模拟方法均为0\%数字帧，标记略作横向错开便于辨识；仅连接已测混合工作点。100\%数字为GT无损假设，不是实际数字链路测量。}
+\label{fig:system_ratio_quality}
+\end{figure*}
+
+\textbf{系统定义。} 为回答为何传输模拟观测而非仅依赖数字发送，比较四种接收结果：(1) Pure Analog：每一时刻使用真实模拟观测；(2) Analog + SFP：每一时刻仅由该模拟观测进行匹配单帧恢复；(3) Hybrid：数字参考位置采用GT，其余时刻采用固定权重PRAF；(4) Ideal Digital：全部位置采用GT，作为理想无损数字画质上界。四者均在同一完整测试视频集合上评价；纯模拟基线的所有帧（包括原参考位置）来自模拟观测及无GT单帧恢复缓存。Hybrid在$L=5,10,20$分别包含每档540、270、135个数字参考及2160、2430、2565个模拟目标。完整视频由已有成功采集样本离线组合，不是实测交付视频或交付率。
+
+\textbf{画质与载荷权衡。} 图~\ref{fig:system_ratio_quality}表明，纯模拟及单帧恢复的完整视频SSIM分别为0.5134与0.6979；混合方案在5\%、10\%、20\%数字比例下分别为0.8586、0.8985、0.9328，联合$Q_{25}$分别为36.82\%、55.56\%、77.09\%，$Q_{30}$分别为12.02\%、22.57\%、39.88\%。20\%配置相对纯模拟及单帧恢复的SSIM配对增益为0.4194（95\%场景CI [0.4059,0.4329]）和0.2350（[0.2137,0.2566]）；平均MSE由$8.796\times10^{-3}$及$4.331\times10^{-3}$降至$8.902\times10^{-4}$，聚合PSNR为30.51 dB。理想纯数字SSIM为1且MSE为0，故不能赋予其任意有限PSNR。对于320$\times$240灰度帧，每个数字帧的原始载荷为75 KiB；每100帧在5\%、10\%、20\%配置下分别为375、750、1500 KiB，相对理想未压缩全数字7500 KiB分别减少95\%、90\%、80\%的数字有效载荷。结果支持以稀疏高质量参考补偿模拟链路退化的设计，但不等同于总通信资源减少。
+
+\textbf{仅数字参考的低成本对照。} 固定$L=5$的数字参考时刻与内容，仅使用上一参考重复和相邻两参考按时间线性插值，不读取模拟观测或非参考真值；末端无未来参考时重复上一参考。27场景的2160个非参考目标上，二者的SSIM为0.3964/0.4571、聚合PSNR为15.75/17.82 dB、$Q_{25}$为1.81\%/3.19\%；相比之下，五档PRAF在同样的非参考身份上平均SSIM为0.9161、聚合PSNR为29.54 dB、$Q_{25}$为71.36\%。仅参考对照不随模拟速率变化，五档不是独立重复的数字实验。该结果说明在所测低成本生成方法下，当前模拟观测与学习式融合提供了明显质量收益；不代表先进视频插帧的性能上限，亦不属于匹配总传输预算的比较。
+
+七档受控衰减下的同口径完整视频对照见第~\ref{subsec:attenuation_perf}节。实际数字调制、压缩、PER、交付率、匹配空口时间及能量仍需端到端验证。
 
 \subsection{恢复性能}
 \label{subsec:five_rate_perf}
@@ -44,26 +57,19 @@ kSPS & 原始 & SFP-12k & SFP-24k & Gated-Fusion & \praf{} & SSIM & $Q_{25}$\\
 \end{tabular}
 \end{table*}
 
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\columnwidth]{final/joint_gates.pdf}
-\caption{联合质量达标率（每档2160个目标）。实线与点线分别表示$Q_{25}$与$Q_{30}$；纯PSNR门槛另行统计。}
-\label{fig:main_joint_gates}
-\end{figure}
-
-\praf{}的平均SSIM为0.916，联合$Q_{25}$与$Q_{30}$分别为71.36\%与24.85\%，匹配单帧先验仅有0.065\%与0\%。图~\ref{fig:main_joint_gates}显示，随速率升高，达到联合门槛的比例下降，但500 kSPS仍有40.74\%的模拟目标达到$Q_{25}$。纯PSNR$\ge25$ dB比例为96.99\%，不能与联合门槛混用。
+\praf{}的平均SSIM为0.916，联合$Q_{25}$与$Q_{30}$分别为71.36\%与24.85\%，匹配单帧先验仅有0.065\%与0\%。表~\ref{tab:analog_v3_rates}显示，随速率升高，达到联合门槛的比例下降，但500 kSPS仍有40.74\%的模拟目标达到$Q_{25}$。纯PSNR$\ge25$ dB比例为96.99\%，不能与联合门槛混用。
 % Original PDF BBox 784.398 x 843.544 bp; row 2 bottom 396 bp,
 % row 3 top 383 bp. Crop the intervening gap, retaining every image.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth,viewport=0 390 784.398 793.5,clip]{final/main_qualitative.pdf}
-\caption{主实验中位收益样本（序列262，帧11；100、500 kSPS）。从左至右为原始观测、SFP-24k、PRAF、真值。}
+\caption{主实验中位收益样本（序列262，帧11；100、500 kSPS）。同一模拟目标时刻从左至右为纯模拟、纯模拟+SFP-24k、混合PRAF恢复、理想纯数字（GT）。}
 \label{fig:main_qualitative}
 \end{figure}
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth,viewport=0 0 784.398 390,clip]{final/main_qualitative.pdf}
-\caption{主实验最低收益样本（序列250，帧99；100、500 kSPS），列顺序与图~\ref{fig:main_qualitative}一致。}
+\caption{主实验最低收益样本（序列250，帧99；100、500 kSPS），列顺序与图~\ref{fig:main_qualitative}一致，非实际数字解码结果。}
 \label{fig:main_qualitative_low}
 \end{figure}
 
@@ -154,6 +160,14 @@ $A$ (dB) & PSNR & 增益及CI & $Q_{25}$\\
 \label{fig:wired_scene_gain}
 \end{figure}
 
+\textbf{完整视频系统对照。} 在相同27场景、七档共18,900个完整帧--条件记录上，按$L=10$将每档270个数字参考位置的GT与2430个PRAF-S输出组合；纯模拟+SFP在全部2700个时刻从真实模拟输入独立推理，未复用历史参考位置预填GT的恢复缓存。图~\ref{fig:system_wired7_quality}显示混合方案在七档完整视频上均有较高SSIM及较低MSE。七档等权平均SSIM为0.9287（纯模拟0.5723、纯模拟+SFP 0.8791），平均MSE为$1.070\times10^{-3}$（纯模拟$9.692\times10^{-3}$、纯模拟+SFP $1.728\times10^{-3}$），联合$Q_{25}$为80.03\%（纯模拟0.016\%、纯模拟+SFP 65.43\%）。在60 dB衰减时完整视频SSIM为0.9056、$Q_{25}$为58.00\%；70 dB时仍分别为0.8076、16.19\%。完整集的达标率包含无损参考，不能与上文仅模拟目标的53.33\%和6.87\%直接混用。理想全数字在各档均为SSIM=1、MSE=0、$Q_{25}=100\%$，仅反映无损假设。320$\times$180下每数字帧56.25 KiB，混合每100帧的原始数字载荷562.5 KiB，相比全数字5625 KiB减少90\%，不计模拟传输及协议开销。
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=\textwidth,height=.27\textheight,keepaspectratio]{final/system_wired7_quality.pdf}
+\caption{七档受控有线衰减下的完整视频系统对照（$L=10$，每档2700帧）：(a) SSIM，(b) 归一化平均MSE，(c) 联合$Q_{25}$。全部四种方法在相同目标集合评价；Ideal Digital为GT无损上界。30 dB未测；图中为完整集合均值。}
+\label{fig:system_wired7_quality}
+\end{figure*}
+
 \subsubsection{真实接收图像的定性对照}
 \label{subsec:qualitative}
 图~\ref{fig:qualitative_final}和图~\ref{fig:qualitative_final_low}展示0 dB中位收益、50 dB中位收益及60 dB高、低收益的四组真实接收样本，增益分别约1.44、1.69、4.69及0.004 dB。最后一组保留近零收益与SSIM下降的例子，避免只展示最优恢复结果。
@@ -162,13 +176,13 @@ $A$ (dB) & PSNR & 增益及CI & $Q_{25}$\\
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth,viewport=0 34 257 308.652,clip]{final/wired7_qualitative.pdf}
-\caption{0 dB中位、60 dB高收益真实接收样本。每组从左至右：原始、匹配SFP、PRAF-S、真值；下排为同一64像素局部区域的最近邻放大。}
+\caption{0 dB中位、60 dB高收益真实接收样本。同一模拟目标时刻每组从左至右：纯模拟、纯模拟+匹配SFP、混合PRAF-S恢复、理想纯数字（GT）；下排为同一64像素局部区域的最近邻放大。}
 \label{fig:qualitative_final}
 \end{figure}
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth,viewport=257 34 513.245 308.652,clip]{final/wired7_qualitative.pdf}
-\caption{50 dB中位、60 dB近零收益样本；列及局部放大规则与图~\ref{fig:qualitative_final}一致。}
+\caption{50 dB中位、60 dB近零收益样本；列及局部放大规则与图~\ref{fig:qualitative_final}一致，非实际数字解码结果。}
 \label{fig:qualitative_final_low}
 \end{figure}
 

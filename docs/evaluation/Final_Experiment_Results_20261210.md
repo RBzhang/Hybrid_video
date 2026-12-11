@@ -1,5 +1,8 @@
 # 最终实验结果与论文证据索引（2026-12-10）
 
+> **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。七档10%参考Hybrid SSIM .928705（Raw .572338、SFP .879075），Q25 80.0265%，数字载荷减少90%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](System_Baseline_Results_20261211.md)。
+
+
 固定上游：[五档 REDS / Xiph](https://github.com/RBzhang/hybrid_compansation/tree/b9fa785ef6feea3d94fdb65adf58bebc929ead7d/runs/paper_figures_final_20261210)、[七档受控衰减](https://github.com/RBzhang/hybrid_compansation/tree/9aaaa941596803d9839d37f695c0c4d1c47a793a/runs/paper_figures_wired7_final_20261210)。本报告为当前论文口径，历史报告原值保留。未重训、未换权重。接收分析 [d88f188](https://github.com/RBzhang/hybrid_receive/tree/d88f18828d8ad861803007bddb7b072dd037dc0c) 只有新增计划，无新实测数据；保留已有物理链路证据。
 
 ## 主实验（320×240，五档100–500 kSPS）
