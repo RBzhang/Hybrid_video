@@ -1,0 +1,12 @@
+% Compact schedule; spacing is schematic rather than measured airtime.
+\begin{tikzpicture}[font=\footnotesize,x=1cm,y=1cm]
+\node[paperkey,minimum width=1.1cm,minimum height=6mm] at (0,0){$K_g$};
+\foreach \x/\lab in {1.5/$Y_1$,3/$\cdots$,4.5/$Y_{L-1}$}{
+\node[paperanalog,minimum width=1.1cm,minimum height=6mm] at (\x,0){\lab};}
+\node[paperkey,minimum width=1.1cm,minimum height=6mm] at (6,0){$K_{g+1}$};
+\draw[paperarrow,keyblue] (0,.38) to[bend left=22] (3,.38);
+\draw[paperarrow,keyblue] (6,.38) to[bend right=22] (3,.38);
+\node at (3,1.05) {Bidirectional reference window};
+\draw[|-|,line width=.6pt] (-.6,-.55)--node[below]{$T_G=T_D+(L-1)T_A+T_{\rm extra}$}(5.3,-.55);
+\draw[paperarrow] (6.66,0)--(7.15,0) node[right]{Time};
+\end{tikzpicture}

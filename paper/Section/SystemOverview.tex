@@ -3,7 +3,7 @@
 \label{sec:systemoverview}
 \subsection{混合视频传输架构}
 \label{subsec:hybrid_architecture}
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \resizebox{\textwidth}{!}{\input{Figures/system_architecture.tex}}
 \caption{混合反向散射视频系统架构。}
@@ -21,12 +21,12 @@
 \end{equation}
 其中$\mathcal N_t^A$为可用相邻\af{}；序列尾部的参考边界处理见第~\ref{subsec:problem_ref_set}节。
 
-\begin{figure*}[!tbp]
+\begin{figure}[!htb]
 \centering
-\input{Figures/gop_schedule.tex}
+\resizebox{\columnwidth}{!}{\input{Figures/gop_schedule_column.tex}}
 \caption{周期性串行调度与双向参考窗口（示意）。}
 \label{fig:gop_resource}
-\end{figure*}
+\end{figure}
 记\rf{}与\af{}的发送时间分别为$T_D$和$T_A$，模式切换、保护及重传等额外时间为$T_{\rm extra}$。图~\ref{fig:gop_resource}所示串行调度的周期与名义帧率为
 \begin{align}
 T_G&=T_D+(L-1)T_A+T_{\rm extra},\label{eq:gop_time}\\

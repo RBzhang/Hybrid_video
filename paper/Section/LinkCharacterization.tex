@@ -9,7 +9,7 @@
 
 在滤波前原始 IQ 的九级灰度校准段上，五档速率的接收等效相位跨度均稳定落在约 $39^\circ\text{–}41^\circ$ 区间，对应的 IQ 相位跨度中位数分别为 $0.689$、$0.696$、$0.709$、$0.710$ 与 $0.677\text{ rad}$（如表~\ref{tab:analog_link_stats} 所示），与第~\ref{sec:hardwaredesign} 节所述的基线调相范围基本吻合。与此同时，九级校准电平间的相对幅度变化中位数约为 $4.9\%\text{–}6.3\%$，表明反射调相链路以相位调制为主导，仅伴随轻度寄生幅度波动，且九级校准能够有效覆盖单帧灰度动态范围。
 
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \includegraphics[width=.90\textwidth]{measured/iq_gray_amplitude_phase.pdf}
 \caption{九级灰度校准段的实测幅相响应，每种速率15次捕获。}
@@ -19,7 +19,7 @@
 
 以有效像素段相对零填充段的正向超额功率谱估计条件可检测调制的95\%占用带宽（$\mathrm{OBW}_{95}$）。逐次下变频后扣除五倍稳健离带噪声尺度，排除中心$\pm1$ kHz，在$\pm100$ kHz内积分，每档取10张自然图像的中位数。五档带宽为18.29--19.86 kHz；像素调制时间带宽积$\mathrm{BWT}=\mathrm{OBW}_{95}\times76800/F_s$由15.23降至3.05 kHz$\cdot$s。
 
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \includegraphics[width=.90\textwidth]{measured/ideal_measured_spectrum.pdf}
 \caption{理想无记忆相位调制谱与实测条件可检测基带调制谱。}
@@ -37,7 +37,7 @@
 \item \textbf{误差统计与杂散成分检验}：解码误差呈非高斯、灰度依赖及沿扫描路径的记忆特征。原始IQ中存在约$-6.108$ kHz的固定谱峰，离线扣除后相位残差和阶跃估计未见明显改善。
 \end{enumerate}
 
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \includegraphics[width=.92\textwidth]{measured/iq_step_response.pdf}
 \caption{Barker极端灰度跳变附近的实测IQ阶跃响应。正文以保序回归估计升降沿时间。}
@@ -60,7 +60,7 @@ A_\tau(f)=[1+(2\pi f\tau)^2]^{-1/2}.
 \end{equation}
 216 个训练场景的成簇重采样得到 $\tau=16.15~\mu$s，95\% 区间为 $[15.91,16.39]~\mu$s，幅频拟合 RMSE 为 0.143 dB。27 个测试场景未用于 FIR 拟合或阶数选择。五档相频响应与一阶最小相位模型仍有约 0.22--0.50 rad 的 RMSE，故仅采用共享幅频近似。作为独立的前向预测诊断，偏置加独立噪声模型在 100/500 kSPS 的 RMSE 为 16.58/27.24 灰度级，而 FIR 加残差模型为 12.84/14.87 灰度级，支持显式考虑序列记忆。
 
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \includegraphics[width=.92\textwidth]{measured/group_fir_response.pdf}
 \caption{协议组连续FIR模型的归一化幅频与相频响应；共享一阶模型拟合1--25 kHz的幅频。}
@@ -80,7 +80,7 @@ X_L&=\mathcal U_8(\mathcal P_8(X)),&X_H&=X-X_L,\\
 \end{align}
 其中相关性按对应像素计算，时间差分仅在同一场景内构造。低频归一化 MSE 以 GT 低频方差为分母，高频以 GT 高频均方值为分母。100 至 500 kSPS 的低频 nMSE 由 0.018 升至 0.086，高频由 0.370 升至 0.879。帧差相关性由 0.713 降至 0.395。以原始视频场景为重采样单位计算置信区间，不将同一场景的相邻帧作为独立观测。
 
-\begin{table*}[!tbp]
+\begin{table*}[!tb]
 \centering
 \caption{五档像素速率下真实模拟反向散射链路的端到端画质、信息保留与调制统计（135,000 成功帧及 75 组 IQ）}
 \label{tab:analog_link_stats}
@@ -104,7 +104,7 @@ X_L&=\mathcal U_8(\mathcal P_8(X)),&X_H&=X-X_L,\\
 
 图~\ref{fig:measured_link}揭示了模拟链路信息保留的显著分化：即使在500 kSPS，低频结构相关系数仍达0.967，而高频纹理相关系数从0.801降至0.430，帧差相关系数从0.713降至0.395。\af{}提供当前时刻的粗空间结构，而纹理与精细运动明显受损；稀疏高质量参考由此具有互补价值。
 
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \input{Figures/link_retention.tex}
 \caption{五档速率的空间及时间相关性与空间归一化误差。误差线为 270 个原始视频场景的重采样 95\% 区间。}
@@ -113,7 +113,7 @@ X_L&=\mathcal U_8(\mathcal P_8(X)),&X_H&=X-X_L,\\
 
 进一步以 $L=17$ 的 108,000 个\af{}诊断简单参考融合（每档 21,600 帧）。在 500 kSPS 下，直接重复\rf{}、高低频直接融合、全局平移后融合的 PSNR 分别为 14.46、16.95、17.23 dB，均低于同子集原始模拟观测的 19.17 dB。这说明高质量参考的存在本身并不保证正增益：运动、遮挡和局部变化可能使高频纹理错位。见图~\ref{fig:simple_fusion_motivation}。
 
-\begin{figure}[!tbp]
+\begin{figure}[!htb]
 \centering
 \input{Figures/simple_fusion_motivation.tex}
 \caption{500 kSPS、$L=17$时直接参考融合的PSNR。}

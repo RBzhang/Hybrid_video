@@ -1,0 +1,19 @@
+% Single-column representation; same operations as network_architecture.tex.
+\begin{tikzpicture}[font=\footnotesize,x=1cm,y=1cm,compact/.style={paperblock,minimum height=6mm,inner sep=2pt,font=\footnotesize},a/.style={compact,draw=analoggreen,fill=analoggreen!8},k/.style={compact,draw=keyblue,fill=keyblue!8},g/.style={compact,draw=methodviolet,fill=methodviolet!8}]
+\node[a,text width=3.15cm] (t) at (-1.95,0) {Target $[Y_t,P_t,\mathbf C_t]$\\7 channels};
+\node[k,text width=3.15cm] (r) at (1.95,0) {Warped references\\1 channel per slot};
+\node[a,text width=3.15cm] (te) at (-1.95,-1.02) {Target encoder};
+\node[k,text width=3.15cm] (re) at (1.95,-1.02) {Shared reference encoder};
+\draw[paperarrow] (t)--(te);
+\draw[paperarrow] (r)--(re);
+\node[compact,text width=6.95cm] (align) at (0,-2.02) {Independent alignment at 3 scales\\32 / 64 / 128 channels (optional shared FiLM)};
+\draw[paperarrow] (te.south)--(te.south |- align.north);
+\draw[paperarrow] (re.south)--(re.south |- align.north);
+\node[g,text width=6.95cm] (gate) at (0,-3.08) {Coarse gate at $H/4\times W/4$\\Evidence + 12-D metadata; softmax over slots};
+\draw[paperarrow] (align)--(gate);
+\node[g,text width=6.95cm] (fuse) at (0,-4.14) {Interpolate weights; weighted fusion $M_1,M_2,M_3$};
+\draw[paperarrow] (gate)--(fuse);
+\draw[paperarrow] (align.east)--++(.22,0)|-(fuse.east);
+\node[g,text width=6.95cm] (dec) at (0,-5.10) {Coarse-to-fine decoder; $\operatorname{clip}(Y_t+\Delta)$};
+\draw[paperarrow] (fuse)--(dec);
+\end{tikzpicture}

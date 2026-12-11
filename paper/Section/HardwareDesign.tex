@@ -19,7 +19,7 @@
 
 在实际反向散射链路中，为避免微弱反射信号被强发射直达泄漏信号淹没，通常需要利用射频开关的周期性切换对反射信号进行频移，使目标侧带远离中心激励载波。串联对照前端采用串联耦合结构，将频移开关（ADG902）直接串联在天线与调相反射网络（含 ADG919 与 SMV2201-040LF，两者间节点不接地）之间。
 
-\begin{table}[!tbp]
+\begin{table}[!htb]
 \centering
 \caption{串联与分离射频结构的实测相位跨度。}
 \label{tab:rf_phase_span}
@@ -92,7 +92,7 @@ r_m(t) \propto K\, c_m\, \Gamma_a\!\big(V(t)\big) \exp\!\big[j 2\pi (f_c + m f_{
 
 在20 MHz移频条件下，分离反射功能后观测到的相位跨度恢复至接近无移频基线，未见串联结构中的剧烈压缩。\pending{相位跨度随移频频率的实测曲线、精确跨度及环形器插损与隔离度。}
 
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \resizebox{0.95\textwidth}{!}{\input{Figures/rf_topology.tex}}
 \caption{串联移频结构（A）与环形器分离反射结构（B）。}
@@ -111,7 +111,7 @@ f_{\text{IF,rx}} = f_{\text{TX},c} + f_{\text{TX,IF}} + m f_{\text{shift}} - f_{
 
 表~\ref{tab:hardware_components}列出原型主要器件与接收配置。
 
-\begin{table}[!tbp]
+\begin{table}[!htb]
 \centering
 \caption{原型主要器件与接收配置。}
 \label{tab:hardware_components}

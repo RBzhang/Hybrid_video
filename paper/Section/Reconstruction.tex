@@ -1,6 +1,13 @@
 % !TeX root = ../main.tex
 \section{先验引导的参考对齐与融合（\praf{}）}
 \label{sec:reconstruction}
+\begin{figure*}[!tb]
+\centering
+\resizebox{.86\textwidth}{!}{\input{Figures/burst_early_fusion.tex}}
+\caption{\praf{}：单帧先验、参考预对齐及多路独立通道早融合。}
+\label{fig:burst_early_fusion}
+\end{figure*}
+
 第~\ref{sec:linkcharacterization}节表明，\af{}保留低频结构，却丢失高频纹理；直接参考融合甚至降低画质。本节提出\praf{}，包括三个步骤（图~\ref{fig:burst_early_fusion}）：（1）单帧先验抑制链路失真；（2）以先验估计光流，将\rf{}与相邻\af{}对齐至当前时刻；（3）将对齐后的多路观测作为独立通道输入融合网络。
 
 \subsection{问题定义与参考集合}
@@ -21,7 +28,7 @@
 \subsection{参考预对齐}
 \label{subsec:ref_prealignment}
 直接从含噪目标估计光流可能受到链路失真的干扰。为减轻这一影响，本文以单帧恢复先验作为估流目标。图~\ref{fig:alignment_motivation}比较同一参考源、相同Farneback与重采样配置下，原始模拟目标、单帧先验及真值目标估流的效果。距离为1、3及5帧时，原始目标估流的数字参考PSNR为25.56、22.20及20.27 dB，以先验估流后分别为26.95、22.78及20.58 dB。距离越远，对齐后的质量总体越低。第~\ref{subsec:ablation_robustness}节进一步通过固定权重恢复消融验证这一机制。
-\begin{figure*}[!tbp]
+\begin{figure*}[!tb]
 \centering
 \includegraphics[width=\textwidth,height=.30\textheight,keepaspectratio]{final/flow_source.pdf}
 \caption{五档主实验的估流目标对照（$L=10$，每档2430目标）：(a) 不同参考源的对齐PSNR，(b) 数字参考的实际时间距离，(c) 固定PRAF权重的估流替换范围及场景级95\% CI。GT估流仅为不可部署诊断。}
@@ -48,21 +55,16 @@ I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 (Y_t+\mathcal B_\theta(I_t)).
 \end{equation}
 \praf{}采用独立通道拼接和残差恢复，不依赖显式参考加权。
-\begin{figure*}[!tbp]
-\centering
-\resizebox{.86\textwidth}{!}{\input{Figures/burst_early_fusion.tex}}
-\caption{\praf{}：单帧先验、参考预对齐及多路独立通道早融合。}
-\label{fig:burst_early_fusion}
-\end{figure*}
+
 \subsection{显式门控融合变体}
 \label{subsec:multiscale_fusion}
 
-\begin{figure*}[!tbp]
+\begin{figure}[!htb]
 \centering
-\resizebox{\textwidth}{!}{\input{Figures/network_architecture.tex}}
-\caption{Gated-Fusion的多尺度特征对齐与显式参考加权。}
+\resizebox{\columnwidth}{!}{\input{Figures/network_architecture_column.tex}}
+\caption{Gated-Fusion的目标/共享参考编码、多尺度特征对齐与显式参考加权；元数据FiLM为原变体配置，共享无FiLM版本去除相应调制。}
 \label{fig:window_v3_arch}
-\end{figure*}
+\end{figure}
 
 一个自然的替代方案是先提取参考特征，再显式估计每路参考的可靠性权重。我们将该变体称为Gated-Fusion，整体数据流如图~\ref{fig:window_v3_arch} 所示。该网络接收两路输入：一路将原始接收帧 $Y_t$ 与单帧先验 $\tilde{X}_t$ 沿通道拼接后进行联合编码，以同时保留原始观测忠实度与先验结构特征；另一路采用权值共享编码器提取所有预对齐\rf{}的多尺度特征。
 

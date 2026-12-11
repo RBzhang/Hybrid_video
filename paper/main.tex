@@ -10,19 +10,18 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-% Draft float scheduling: allow two-column bottom floats, retain IEEEtran geometry.
+% Continuous text flow: no forced section-end float flushing.
 \usepackage{stfloats}
-\usepackage{placeins}
 \setcounter{topnumber}{3}
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{5}
-\setcounter{dbltopnumber}{3}
+\setcounter{dbltopnumber}{2}
 \renewcommand{\topfraction}{.92}
 \renewcommand{\bottomfraction}{.75}
 \renewcommand{\textfraction}{.08}
-\renewcommand{\floatpagefraction}{.70}
+\renewcommand{\floatpagefraction}{.85}
 \renewcommand{\dbltopfraction}{.92}
-\renewcommand{\dblfloatpagefraction}{.70}
+\renewcommand{\dblfloatpagefraction}{.85}
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
@@ -94,18 +93,12 @@
 \input{Section/AnalogProtocol}
 \input{Section/Reconstruction}
 \input{Section/Implementation}
-% Drain method/implementation floats before the dense evaluation.
-\FloatBarrier
 \input{Section/Evaluation}
-% Evaluation figures/tables must never spill into related work or references.
-\FloatBarrier
 \input{Section/RelatedWorks}
-\FloatBarrier
 \input{Section/Discussion}
 \input{Section/Conclusion}
 
 % IEEEtran BibTeX 文献表；正文使用 \cite{条目键}，条目键定义在 references.bib 中。
-\FloatBarrier
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
