@@ -21,9 +21,9 @@
 \subsection{参考预对齐}
 \label{subsec:ref_prealignment}
 直接从含噪目标估计光流可能受到链路失真的干扰。为减轻这一影响，本文以单帧恢复先验作为估流目标。图~\ref{fig:alignment_motivation}比较同一参考源、相同Farneback与重采样配置下，原始模拟目标、单帧先验及真值目标估流的效果。距离为1、3及5帧时，原始目标估流的数字参考PSNR为25.56、22.20及20.27 dB，以先验估流后分别为26.95、22.78及20.58 dB。距离越远，对齐后的质量总体越低。第~\ref{subsec:ablation_robustness}节进一步通过固定权重恢复消融验证这一机制。
-\begin{figure*}[t]
+\begin{figure*}[!tbp]
 \centering
-\includegraphics[width=\textwidth]{final/flow_source.pdf}
+\includegraphics[width=\textwidth,height=.30\textheight,keepaspectratio]{final/flow_source.pdf}
 \caption{五档主实验的估流目标对照（$L=10$，每档2430目标）：(a) 不同参考源的对齐PSNR，(b) 数字参考的实际时间距离，(c) 固定PRAF权重的估流替换范围及场景级95\% CI。GT估流仅为不可部署诊断。}
 \label{fig:alignment_motivation}
 \end{figure*}
@@ -48,7 +48,7 @@ I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 (Y_t+\mathcal B_\theta(I_t)).
 \end{equation}
 \praf{}采用独立通道拼接和残差恢复，不依赖显式参考加权。
-\begin{figure*}[t]
+\begin{figure*}[!tbp]
 \centering
 \resizebox{.86\textwidth}{!}{\input{Figures/burst_early_fusion.tex}}
 \caption{\praf{}：单帧先验、参考预对齐及多路独立通道早融合。}
@@ -57,7 +57,7 @@ I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 \subsection{显式门控融合变体}
 \label{subsec:multiscale_fusion}
 
-\begin{figure*}[t]
+\begin{figure*}[!tbp]
 \centering
 \resizebox{\textwidth}{!}{\input{Figures/network_architecture.tex}}
 \caption{Gated-Fusion的多尺度特征对齐与显式参考加权。}

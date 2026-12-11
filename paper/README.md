@@ -1,5 +1,19 @@
 # TMC 中文论文工作稿
 
+## 2026-12-11 双栏浮动体排版修订
+
+根据24页旧稿的第18–24页积压现象，启用 stfloats 与 placeins，允许页顶/页底及浮动页的调度；不改变 IEEEtran 的版心和字号。评估按论证组设置少量 FloatBarrier，避免越过相关工作及参考文献。大尺寸图限制高宽且保持宽高比，单面板源退化估流改单栏。五张完整数值表移入独立 [supplement.tex](supplement.tex)，正文保留关键数值和补充表S1–S5索引，原表数据不变。需要 TeX Live/MiKTeX 安装 stfloats、placeins。
+
+从 paper/ 运行全量重编译（避免旧 aux 标签及图号）：
+
+```bash
+latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex
+latexmk -xelatex -gg -interaction=nonstopmode -file-line-error -halt-on-error supplement.tex
+```
+
+验收：图表应接近首次引用，实验图表不应跨入相关工作/参考文献；检查页内空白、字号及主文/补充材料图表编号。当前远程修改仅静态检查与本地浮动策略最小测试，未完整编译主稿，最终页数不作承诺。
+
+
 > **2026-12-10 第三轮整合（当前）**：[最终实验结果与证据索引](../docs/evaluation/Final_Experiment_Results_20261210.md)。以下旧版本描述保留为历史记录；冲突时以最终报告及最新论文为准。
 
 [最终图表目录](Figures/final/README.md) 包含上游PDF快照及可编辑主实验三联图。论文已写入场景CI、公共目标、固定权重数字参考及估流消融；正式双栏排版与实际数字端到端证据仍需验收。

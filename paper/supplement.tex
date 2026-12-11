@@ -1,0 +1,62 @@
+% !TeX program = xelatex
+% IEEE Transactions on Mobile Computing (TMC) 中文工作稿（基于 IEEEtran compsoc 期刊格式）。使用 XeLaTeX。
+\RequirePackage[T1]{fontenc}
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage{cite}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{keyblue}{HTML}{2458A6}
+\definecolor{analoggreen}{HTML}{087E83}
+\definecolor{methodviolet}{HTML}{7052A0}
+\definecolor{rawgray}{HTML}{586779}
+\definecolor{diagorange}{HTML}{B66B18}
+\tikzset{paperblock/.style={draw=rawgray,rounded corners=1pt,minimum height=9mm,align=center,font=\footnotesize,inner sep=3pt},paperarrow/.style={-{Latex[length=1.8mm]},line width=.65pt,draw=rawgray},paperkey/.style={paperblock,draw=keyblue,fill=keyblue!8},paperanalog/.style={paperblock,draw=analoggreen,fill=analoggreen!8},papermethod/.style={paperblock,draw=methodviolet,fill=methodviolet!8}}
+\pgfplotsset{paperaxis/.style={font=\footnotesize,tick label style={font=\footnotesize},label style={font=\footnotesize},legend style={font=\footnotesize,draw=none,fill=none,cells={anchor=west}},axis line style={black!75},grid=major,major grid style={black!12},tick align=outside,mark size=2pt,thick}}
+\usepackage{xeCJK}
+\usepackage{hyperref}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{SimSun}{%
+  \setCJKmainfont[BoldFont=Microsoft YaHei,ItalicFont=KaiTi,BoldItalicFont=Microsoft YaHei,SmallCapsFont=SimSun]{SimSun}
+  \setCJKsansfont{Microsoft YaHei}\setCJKmonofont{SimSun}
+}{%
+  \setCJKmainfont[BoldFont=Noto Serif CJK SC Bold,AutoFakeSlant=true]{Noto Serif CJK SC}
+  \setCJKsansfont{Noto Sans CJK SC}\setCJKmonofont{Noto Sans Mono CJK SC}
+}
+\graphicspath{{Figures/}}
+\hypersetup{hidelinks}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\IEEEkeywordsname}{关键词}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\newcommand{\drafttodo}[1]{\par\noindent\textit{（待撰写：#1）}\par}
+
+\newcommand{\rf}{参考帧}
+\newcommand{\af}{模拟帧}
+\newcommand{\praf}{PRAF}
+\newcommand{\sfp}{SFP}
+\newcommand{\qpass}{\ensuremath{Q_{25}}}
+\newcommand{\qpasshigh}{\ensuremath{Q_{30}}}
+\newcommand{\pending}[1]{\textit{[待补：#1]}}
+
+\begin{document}
+\title{混合数字--模拟反向散射视频：恢复实验补充数据表}
+\author{论文工作稿补充材料}
+\maketitle
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
+本文档独立编译，不进入正文浮动体队列。以下表格保留主稿此前的完整数值及实验口径，不代表新增实验。理想参考、历史逐帧CI及场景CI的区分见主文与最终实验报告。
+\input{Section/Evaluation_Supplement}
+\clearpage
+\end{document}

@@ -23,7 +23,7 @@ T_{\rm pad}&=T_A-T_{\rm content}.
 \end{align}
 像素时隙占完整帧的比例恒为 $76.8\%$；固定标记时间占比随速率升高而增大，零填充由 213.12 ms 缩短至 27.52 ms。零填充期间节点保持在零灰度对应的反射状态，接收机以此估计谱噪声基线。
 
-\begin{table}[t]
+\begin{table}[!tbp]
 \centering
 \caption{五档像素速率、接收中频及名义帧率（不含同步失败）。}
 \label{tab:analog_v2_rates}
@@ -42,7 +42,7 @@ T_{\rm pad}&=T_A-T_{\rm content}.
 \end{tabular}
 \end{table}
 
-\begin{figure*}[t]
+\begin{figure*}[!tbp]
 \centering
 \resizebox{0.95\textwidth}{!}{\input{Figures/protocol_structure.tex}}
 \caption{模拟协议的帧结构与蛇形扫描。上方各区间宽度仅为示意；固定时长标记与像素时间按正文公式计算。}
@@ -71,7 +71,7 @@ rW+W-1-c,&r\bmod2=1.
 
 \subsection{接收端频偏补偿与灰度校准}
 \label{subsec:rx_cfo_calibration}
-\begin{figure*}[t]
+\begin{figure*}[!tbp]
 \centering
 \resizebox{.96\textwidth}{!}{\input{Figures/receiver_pipeline.tex}}
 \caption{模拟视频接收机处理流程。}
