@@ -14,7 +14,7 @@
 
 ## 2026-12-11 双栏浮动体排版修订
 
-根据24页旧稿的第18–24页积压现象，启用 stfloats 与 placeins，允许页顶/页底及浮动页的调度；不改变 IEEEtran 的版心和字号。评估按论证组设置少量 FloatBarrier，避免越过相关工作及参考文献。大尺寸图限制高宽且保持宽高比，单面板源退化估流改单栏。五张完整数值表移入独立 [supplement.tex](supplement.tex)，正文保留关键数值和补充表S1–S5索引，原表数据不变。需要 TeX Live/MiKTeX 安装 stfloats、placeins。
+根据24页旧稿的第18–24页积压现象，启用 stfloats 与 placeins，允许页顶/页底及浮动页的调度；不改变 IEEEtran 的版心和字号。评估按论证组设置少量 FloatBarrier，避免越过讨论、结论及参考文献。大尺寸图限制高宽且保持宽高比，单面板源退化估流改单栏。五张完整数值表移入独立 [supplement.tex](supplement.tex)，正文保留关键数值和补充表S1–S5索引，原表数据不变。需要 TeX Live/MiKTeX 安装 stfloats、placeins。
 
 从 paper/ 运行全量重编译（避免旧 aux 标签及图号）：
 
@@ -23,7 +23,7 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 latexmk -xelatex -gg -interaction=nonstopmode -file-line-error -halt-on-error supplement.tex
 ```
 
-验收：图表应接近首次引用，实验图表不应跨入相关工作/参考文献；检查页内空白、字号及主文/补充材料图表编号。当前远程修改仅静态检查与本地浮动策略最小测试，未完整编译主稿，最终页数不作承诺。
+验收：图表应接近首次引用，实验图表不应跨入讨论、结论或参考文献；检查页内空白、字号及主文/补充材料图表编号。当前远程修改仅静态检查与本地浮动策略最小测试，未完整编译主稿，最终页数不作承诺。
 
 
 > **2026-12-10 第三轮整合（当前）**：[最终实验结果与证据索引](../docs/evaluation/Final_Experiment_Results_20261210.md)。以下旧版本描述保留为历史记录；冲突时以最终报告及最新论文为准。
@@ -67,7 +67,7 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 | [链路特性](Section/LinkCharacterization.tex) | [Stage 1](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_DATA_ANALYSIS_REPORT.md)、[Stage 2](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE2_REPORT.md)、[Stage 3](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE3_REPORT.md)、[Stage 4](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE4_REPORT.md)、[Stage 5](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md) |
 | [视频重建](Section/Reconstruction.tex) | [五档模拟恢复核查](../docs/evaluation/Analog_Restoration_Results.md)、[八条件恢复核查](../docs/evaluation/Restoration_Results.md) |
 | [实验评估](Section/Evaluation.tex) | 上述两组恢复报告及 [真实数据指南](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVED_DATA_GUIDE.md) |
-| [相关工作与讨论](Section/RelatedWorks.tex) | 待开展文献核验并整理 BibTeX |
+| [相关工作](Section/RelatedWorks.tex) | 已扩展为引言后的独立章节，按视觉反向散射、连续模拟射频结构、HDA/JSCC、异构参考恢复及研究定位组织；新增文献已落到技术正文，既有条目仍需投稿前书目终审 |
 | [结论](Section/Conclusion.tex) | 完成正文后凝练已验证贡献 |
 
 ## 论文口径
@@ -107,3 +107,7 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 ## 2026-12-10 写作结构修订
 
 按 [写作修改方案](review/Writing_Revision_Plan.md) 重构正文：测量研究前置，PRAF 方法与实现分离，实验十节组织，讨论与局限独立。具体落实及待补证据见 [修订记录](review/Writing_Revision_Implementation.md)。本轮不修改原始实验数据，未完成全稿构建。
+
+### 2026-12-11 文献与相关工作更新
+
+独立相关工作移至引言后；原未核定的跨系统数值表替换为设计机制对照。新增 BibTeX 包括低功耗反向散射基础、SoftCast 完整会议论文、微波网络与同步/DSP、SSIM、场景聚类 bootstrap、Xiph 原始测试集、视频对齐/插帧、频谱监督、退化增强、条件调制和优化器。所有新条目均由正文实际引用；外部算法仅作相关工作或待测基线，未声称已运行对照。原始实验数据和图表不变。需在完整 XeLaTeX/BibTeX 编译后检查新增引用和浮动表布局。

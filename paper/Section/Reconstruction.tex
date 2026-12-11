@@ -23,11 +23,11 @@
 
 \subsection{单帧先验}
 \label{subsec:single_frame_prior}
-\af{}含有高频模糊、灰度依赖噪声和扫描方向性条带。我们采用NAFNet\cite{chen2022nafnet}构建单帧先验\sfp{}，对当前\af{}$Y_t$及相邻\af{}分别恢复，生成去噪和初步去模糊的估计$\tilde X_t$及$\tilde X_{t\pm\delta}$。训练引入频谱损失以缓解高频过度平滑。
+\af{}含有高频模糊、灰度依赖噪声和扫描方向性条带。我们采用NAFNet\cite{chen2022nafnet}构建单帧先验\sfp{}，对当前\af{}$Y_t$及相邻\af{}分别恢复，生成去噪和初步去模糊的估计$\tilde X_t$及$\tilde X_{t\pm\delta}$。频域重建监督研究\cite{jiang2021frequency}为该设计提供参考；训练引入本文定义的频谱损失以缓解高频过度平滑，并非直接复用该文的焦点频率权重。
 
 \subsection{参考预对齐}
 \label{subsec:ref_prealignment}
-直接从含噪目标估计光流可能受到链路失真的干扰。为减轻这一影响，本文以单帧恢复先验作为估流目标。图~\ref{fig:alignment_motivation}比较同一参考源、相同Farneback与重采样配置下，原始模拟目标、单帧先验及真值目标估流的效果。距离为1、3及5帧时，原始目标估流的数字参考PSNR为25.56、22.20及20.27 dB，以先验估流后分别为26.95、22.78及20.58 dB。距离越远，对齐后的质量总体越低。第~\ref{subsec:ablation_robustness}节进一步通过固定权重恢复消融验证这一机制。
+视频恢复中的对齐质量直接影响后续聚合，已有研究采用光流、可变形对齐或两者结合\cite{wang2019edvr,chan2022basicvsrpp}。直接从含噪目标估计光流可能受到链路失真的干扰。为减轻这一影响，本文以单帧恢复先验作为估流目标。图~\ref{fig:alignment_motivation}比较同一参考源、相同Farneback与重采样配置下，原始模拟目标、单帧先验及真值目标估流的效果。距离为1、3及5帧时，原始目标估流的数字参考PSNR为25.56、22.20及20.27 dB，以先验估流后分别为26.95、22.78及20.58 dB。距离越远，对齐后的质量总体越低。第~\ref{subsec:ablation_robustness}节进一步通过固定权重恢复消融验证这一机制。
 \begin{figure*}[!tb]
 \centering
 \includegraphics[width=\textwidth,height=.30\textheight,keepaspectratio]{final/flow_source.pdf}
@@ -44,7 +44,7 @@
 \subsection{异构多帧早融合}
 \label{subsec:burst_early_fusion}
 
-模拟邻居与高质量 参考 的失真特征不同。与先提取参考特征再加权聚合的方式（第~\ref{subsec:multiscale_fusion} 节）相比，在输入端保留各路参考的独立通道，可使网络联合学习目标与参考之间的局部对应和补偿关系。为此采用预对齐早融合结构。设 $\mathcal D=\{-3,-2,-1,1,2,3\}$，将单帧先验引导预对齐后的邻居与两个参考槽拼接，构造
+模拟邻居与高质量 参考 的失真特征不同。与先提取参考特征再加权聚合的方式（第~\ref{subsec:multiscale_fusion} 节）相比，在输入端保留各路参考的独立通道，可使网络联合学习目标与参考之间的局部对应和补偿关系。不同于EDVR的特征对齐与时空注意力\cite{wang2019edvr}，本文保留各异构槽的显式输入，为此采用预对齐早融合结构。设 $\mathcal D=\{-3,-2,-1,1,2,3\}$，将单帧先验引导预对齐后的邻居与两个参考槽拼接，构造
 \begin{equation}
 I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 \widetilde K_{\rm prev},\widetilde K_{\rm next},\mathbf C_t].
@@ -68,7 +68,7 @@ I_t=[Y_t,P_t,\{\widetilde R_{t+\delta}\}_{\delta\in\mathcal D},
 
 一个自然的替代方案是先提取参考特征，再显式估计每路参考的可靠性权重。我们将该变体称为Gated-Fusion，整体数据流如图~\ref{fig:window_v3_arch} 所示。该网络接收两路输入：一路将原始接收帧 $Y_t$ 与单帧先验 $\tilde{X}_t$ 沿通道拼接后进行联合编码，以同时保留原始观测忠实度与先验结构特征；另一路采用权值共享编码器提取所有预对齐\rf{}的多尺度特征。
 
-目标编码器输入为 $[Y_t,P_t,\mathbf C_t]$，其中 $\mathbf C_t$ 由五个条件平面组成。参考编码器在各参考间共享权重。三个尺度 $l=1,2,3$ 的通道数依次为 32、64、128，空间分辨率为 $(H,W)$、$(H/2,W/2)$、$(H/4,W/4)$。目标与参考特征均使用相同尺度的元数据仿射调制：
+目标编码器输入为 $[Y_t,P_t,\mathbf C_t]$，其中 $\mathbf C_t$ 由五个条件平面组成。参考编码器在各参考间共享权重。三个尺度 $l=1,2,3$ 的通道数依次为 32、64、128，空间分辨率为 $(H,W)$、$(H/2,W/2)$、$(H/4,W/4)$。目标与参考特征均使用类似FiLM的条件特征仿射调制\cite{perez2018film}：
 \begin{equation}
 \mathcal M_l(F,\mathbf m)=(1+\gamma_l(\mathbf m))\odot F+\beta_l(\mathbf m).
 \end{equation}
@@ -102,8 +102,8 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 
 \subsection{训练目标}
 \label{subsec:analog_adaptation_training}
-\praf{}使用像素速率及空间版式条件平面，包括行列归一化坐标、每20行分组编号及行奇偶标志。融合网络以五档速率共享权重。训练目标同时约束像素、梯度、多尺度结构与频谱信息。
-设预测图像为 $Z$，真值为 $X$，均归一化至 $[0,1]$，记 $\langle\cdot\rangle$ 为元素均值。基础损失由 Charbonnier、梯度与多尺度项构成：
+\praf{}使用像素速率及空间版式条件平面，包括行列归一化坐标、每20行分组编号及行奇偶标志。融合网络以五档速率共享权重。训练目标同时约束像素、梯度、多尺度结构与频谱信息，结构相似性指标和频域监督分别参照\cite{wang2004ssim,jiang2021frequency}，具体权重与组合由本文设定。
+设预测图像为 $Z$，真值为 $X$，均归一化至 $[0,1]$，记 $\langle\cdot\rangle$ 为元素均值。基础损失由 Charbonnier型鲁棒惩罚\cite{charbonnier1997edge}、梯度与多尺度项构成：
 \begin{align}
 \mathcal L_c(Z,X)&=\langle\sqrt{(Z-X)^2+10^{-6}}\rangle,\\
 \mathcal L_g&=\langle|\nabla_x Z-\nabla_x X|\rangle+
@@ -125,7 +125,7 @@ D_l&=U_l(D_{l+1})+T_l+B_l([T_l,T_l+M_l]),
 
 \subsection{\rf{}退化感知训练}
 \label{subsec:key_degradation_training}
-\rf{}可能因量化、局部损坏或对齐误差而失真。只在无损参考上训练的模型容易过度依赖其细节。为使联合恢复适应不同参考质量，我们在\praf{}结构及恢复损失不变的条件下，引入参考槽的随机退化增强。记两路已预对齐的独立参考槽张量为 $\widetilde{\mathbf K}_t$。对每个训练样本独立抽取各类退化的 Bernoulli 触发变量 $b_j$，构造
+\rf{}可能因量化、局部损坏或对齐误差而失真。真实图像恢复研究通过多种退化组合扩展训练分布\cite{zhang2021degradation}。在本文的异构参考场景中，只在无损参考上训练的模型可能过度依赖其细节。为使联合恢复适应不同参考质量，我们在\praf{}结构及恢复损失不变的条件下，引入参考槽的随机退化增强。记两路已预对齐的独立参考槽张量为 $\widetilde{\mathbf K}_t$。对每个训练样本独立抽取各类退化的 Bernoulli 触发变量 $b_j$，构造
 \begin{equation}
 \mathbf K'_t=\mathcal D_6^{b_6}\circ\cdots\circ
 \mathcal D_1^{b_1}(\widetilde{\mathbf K}_t),

@@ -1,27 +1,47 @@
 % !TeX root = ../main.tex
 \section{相关工作}
 \label{sec:relatedworks}
-\subsection{反向散射视觉系统}
-WISPCam、BackCam、Hermit Crab及VideoBack探索了数字视觉反向散射及其吞吐和前端开销优化\cite{naderiparizi2015wispcam,josephson2019backcam,wang2020hermitcrab,wang2025videoback}。Mighty以低分辨率兴趣帧传输、超分辨率及插帧降低无人机视频处理开销\cite{guo2025mighty}。与之不同，本文保留每个\af{}时刻的直接观测。\begin{table*}[!tb]
+
+\subsection{低功耗反向散射与视觉通信}
+反向散射通过控制负载反射复用外部射频激励，避免节点主动产生射频载波。Ambient Backscatter利用环境射频信号建立设备间通信\cite{liu2013ambient}，Passive Wi-Fi进一步实现与商用WiFi接收设备兼容的低功耗发送\cite{kellogg2016passivewifi}。这些研究确立了反向散射在低功耗通信中的技术基础，但持续视觉传输还需要解决大规模源数据的采集与处理问题。
+
+面向视觉节点，WISPCam实现射频供能的图像采集与发送\cite{naderiparizi2015wispcam}；BackCam将视觉处理与商用无线设备支持的反向散射链路结合\cite{josephson2019backcam}。Hermit Crab和VideoBack针对环境WiFi激励下的视频发送效率与可靠性展开研究\cite{wang2020hermitcrab,wang2025videoback}。Mighty面向无人机场景提高反向散射距离和吞吐，并通过低分辨率兴趣帧、超分辨率与插帧减轻视频源处理负担\cite{guo2025mighty}。上述工作说明降低链路开销和源端编码开销均十分重要。不同于仅依靠其他时刻推断未发送帧的方式，本文的模拟路径在非数字参考时刻仍发送直接观测；不过其细节受到真实模拟链路退化，因而需要联合恢复。本文不宣称已在相同功耗、距离或吞吐条件下优于上述系统。
+
+\subsection{连续模拟反射调制与射频结构}
+Naderiparizi等采用模拟像素驱动的脉宽调制反向散射，实现面向低功耗高清视频的直接模拟路径\cite{naderiparizi2018video}。Talla等提出将数字寻址与模拟感知传输结合的反向散射平台\cite{talla2013hybrid}；Leggiero使用变容二极管将传感器电压映射为相位变化，并探索在商用WiFi链路中透明承载模拟感知信息\cite{na2025leggiero}。这些结果说明连续反射调制并非本文首次提出。另一方面，频率搬移可将反向散射分量与强激励分离，已用于数字反向散射链路\cite{zhang2016fsbackscatter}。然而，针对离散符号的移频结构未必能维持连续灰度所需的完整相位映射。
+
+本文关注两项具体问题：串联移频网络如何改变目标侧带的相位灵敏度，以及如何借助环形器将调相负载与开关移频负载安排在不同反射端口。第~\ref{sec:hardwaredesign}节以标准微波网络理论\cite{pozar2012microwave}为基础推导两种结构的侧带模型；第~\ref{sec:linkcharacterization}节使用实测IQ与解码图像区分静态相位跨度、动态带宽和方向性像素失真。这些分析针对本文原型，并不将所测响应推广为所有模拟反向散射系统的共同特性。
+
+\subsection{混合数字--模拟与联合源信道视频传输}
+SoftCast通过线性变换及连续波形映射，使接收视频质量随信道质量渐进变化\cite{jakubczak2010softcast,jakubczak2011softcast}。Lan等提出实际混合数字--模拟视频编码方案，以标量量化区分数字和模拟信息并考虑资源分配\cite{lan2018hda}。DeepWiVe以学习式联合源信道编码整合视频压缩、信道保护和调制，并考虑跨帧带宽分配\cite{tung2022deepwive}。上述工作提供了将源表示与无线信道联合设计的经验，但其典型问题是发送端视频表示的设计，而非连续像素反射路径的物理退化。
+
+本文采用不同的时间域分工：按固定间隔传输高质量数字参考，其余时刻发送完整模拟像素观测，不以内容分析选择关键帧，也不要求节点运行神经视频编码器。恢复算法置于接收端，资源比较首先限定于未压缩数字有效载荷；实际数字链路、混合调度及总空口资源仍需验证。因此，本文与HDA/联合源信道编码的区别是源表示与节点处理方式，而非已证明端到端资源效率更高。
+
+\subsection{异构参考辅助恢复与视频插帧}
+NeuriCam通过低分辨率灰度序列和稀疏高分辨率彩色参考恢复低功耗摄像视频\cite{veluri2023neuricam}；关键帧辅助压缩视频感知利用高质量帧补偿压缩测量\cite{huang2022khcvs}。两者与本文在利用异构时间观测方面密切相关。然而，本文的模拟帧并非单纯低分辨率或光学压缩采样，而是受到连续射频幅相响应、扫描路径记忆和接收处理共同影响的同目标栅格观测。其退化分布通过真实接收数据表征，而非预设为简单下采样。
+
+多帧恢复通常涉及运动估计、参考对齐与信息聚合。EDVR利用可变形对齐与时空注意力\cite{wang2019edvr}；BasicVSR及BasicVSR++分别研究双向传播、特征对齐和更强的传播/对齐结构\cite{chan2021basicvsr,chan2022basicvsrpp}。Farneback与RAFT代表不同的稠密光流估计方法\cite{farneback2003,teed2020raft}；RIFE则估计中间时刻的运动场并合成目标帧\cite{huang2022rife}。与仅参考插帧不同，本文在目标时刻具有真实模拟观测。与一般多帧恢复相比，本文强调当前目标、近邻模拟先验与较远高质量参考之间的退化不对称性：先利用NAFNet单帧先验\cite{chen2022nafnet}减轻估流目标退化，再将预对齐的异构观测以独立输入通道融合。本文采用Farneback而非RAFT，并未将上述先进恢复或插帧方法作为已完成的定量基线。
+
+真实退化建模也是学习式恢复的重要问题。已有研究通过频域目标改善纹理重建\cite{jiang2021frequency}，并利用复合退化增强提高盲超分辨率的适应性\cite{zhang2021degradation}。本文借鉴频域监督与退化增强的通用思想，但训练数据来自实测反向散射，增强针对高质量参考可能出现的失真，而非将通用图像退化等同于无线误码。
+
+\subsection{本文的研究定位}
+表~\ref{tab:related_design_scope}比较最相关方向的观测与处理分工。本文的核心是结合实际模拟链路测量、连续调相与移频的兼容性设计，以及针对异构观测的接收恢复。该组合不同于单纯提高数字吞吐、纯模拟发送、对单帧作HDA源分解或仅由稀疏帧生成视频。
+
+\begin{table*}[!tb]
 \centering
-\caption{代表性视觉反向散射系统的报告指标；空缺表示本表尚未核定，功耗边界与运行配置见原文。}
+\caption{代表性相关方向与本文的设计维度比较。仅描述方法机制，不进行异构设备、数据集和通信预算下的数值排名；本文实际数字链路尚待验证。}
+\label{tab:related_design_scope}
 \small
-\begin{tabular}{@{}llllll@{}}
+\begin{tabular}{@{}p{.21\textwidth}p{.23\textwidth}p{.23\textwidth}p{.23\textwidth}@{}}
 \toprule
-系统 & 调制或传输方式 & 分辨率 & 帧率 & 距离 & 功耗\\
+方向 & 节点发送或采集的表示 & 接收端主要处理 & 与本文的区别\\
 \midrule
-模拟HD\cite{naderiparizi2018video} & 模拟PWM & 720p & 10 fps & 16 ft & --\\
-BackCam\cite{josephson2019backcam} & 数字反向散射 & -- & -- & -- & 9.7 mW（最低功耗模式）\\
-Mighty\cite{guo2025mighty} & 数字反向散射 & -- & -- & 150 m（吞吐对照） & --\\
-VideoBack\cite{wang2025videoback} & 环境WiFi反向散射 & -- & -- & -- & --\\
-本文模拟原型 & 连续调相与移频 & $320\times240$ & 1--5 fps（名义） & [待补] & [待补]\\
+数字视觉反向散射\cite{josephson2019backcam,wang2025videoback} & 数字图像或视频数据 & 数字解码、视频重建 & 主要优化数字链路或源处理\\
+模拟HD视频\cite{naderiparizi2018video} & 模拟像素、脉宽调制 & 模拟波形解码 & 不以本文的稀疏数字参考辅助恢复为目标\\
+Mighty\cite{guo2025mighty} & 低分辨率兴趣帧 & 超分辨率与插帧 & 本文非参考时刻也有直接观测\\
+HDA视频\cite{lan2018hda} & 数字及模拟源表示 & 联合源表示重建 & 本文按完整帧时刻分配传输路径\\
+NeuriCam\cite{veluri2023neuricam} & 双模式灰度及彩色观测 & 超分辨率与色彩恢复 & 本文关注真实模拟RF链路退化\\
+本文 & 稀疏数字参考与逐时刻模拟像素观测 & 先验引导异构对齐与融合 & 实测模拟路径，数字参考以无损假设评价\\
 \bottomrule
 \end{tabular}
 \end{table*}
-\pending{其余代表性系统的同一运行配置及功耗边界。}
-\subsection{模拟与混合反向散射}
-Naderiparizi等直接将模拟像素送入反向散射硬件，降低视觉节点处理负担\cite{naderiparizi2018video}。Leggiero利用变容二极管将传感器电压映射为RF相位，并以商用WiFi提取感知数据\cite{na2025leggiero}。早期混合反向散射利用数字寻址与模拟音频传输\cite{talla2013hybrid}，频率搬移则用于分离激励和反射信号\cite{zhang2016fsbackscatter}。本文关注连续调相与移频的兼容性，以及接收端如何补偿真实模拟失真。
-\subsection{混合数字--模拟及联合源信道视频传输}
-SoftCast以连续线性映射使视频质量随接收条件变化\cite{jakubczak2010softcast}；Lan等以标量量化划分数字和模拟信息，并优化功率与带宽分配\cite{lan2018hda}。本文沿时间维度分配完整\rf{}与\af{}，而非对单帧源表示进行数字与模拟分解。DeepWiVe使用神经网络联合完成视频压缩、信道编码与调制，并学习跨帧带宽分配\cite{tung2022deepwive}。本文将复杂恢复置于接收端，模拟路径不依赖节点侧神经编码。
-\subsection{参考辅助与多帧视频恢复}
-NeuriCam利用低分辨率灰度序列和稀疏高分辨率彩色参考，关键帧辅助压缩成像利用未编码关键帧与压缩观测\cite{veluri2023neuricam,huang2022khcvs}。本文异构观测的退化来自反向散射链路的幅相映射、动态记忆及无线解码。EDVR使用多尺度可变形对齐与时空注意力，BasicVSR利用跨帧传播、对齐及聚合\cite{wang2019edvr,chan2021basicvsr}。\praf{}以NAFNet单帧恢复和Farneback光流为基础\cite{chen2022nafnet,farneback2003}，面向模拟链路结构性失真设计先验引导的异构参考对齐与早融合。
