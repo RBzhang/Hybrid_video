@@ -48,3 +48,5 @@
 - system_wired8_quality.pdf ← fig_ws2_wired8_full_video.pdf
 
 固定上游 [f0ec7e5](https://github.com/RBzhang/hybrid_compansation/tree/f0ec7e549827eec91c9cf9b8b4db0fcd18e2e643)，三图blob SHA逐一核对一致，原定性图仍按原viewport排版，W4仍为原七档selected。未完成完整PDF编译。
+
+八档补充归档：wired8_joint_ci.pdf、wired8_scene_rho.pdf、wired8_scene_ecdf.pdf、wired8_scene_correlation.pdf、wired8_mismatch_selected7.pdf、system_wired8_qualitative_selected.pdf、system_wired8_neg30.png（seq262/frame68，中位收益）。全部与固定上游对应原图blob SHA一致；错配仅七档，定性为代表样本。正文保留原定性拆分布局，避免额外浮动页。
