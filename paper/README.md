@@ -1,9 +1,8 @@
 # TMC 中文论文工作稿
 
-> **2026-12-11 八档最新论文口径（替代下方历史七档）**：[八档核查报告](../docs/evaluation/Wired8_Paper_Results.md)。原始−30 dB存在，旧manifest白名单遗漏，现恢复27000帧。0/10/20/30/40/50/60/70 dB共216000接收记录、19440模拟测试目标、21600完整测试帧；27共同场景×8=216组合全正。PRAF-S 31.369 dB，配对+1.679 [1.4683,1.9147] dB，Q25 79.05%；完整Hybrid SSIM .928496（Raw .588199、SFP .882000），Q25 81.144%，未压缩数字载荷减少90%。原共享权重固定，新增30 dB匹配SFP及专用模型训练；八档专用均值31.435 dB，共享较其低0.066 dB；FiLM及错配仍为原七档选定条件；不含wireless。下方原七档数字及图作为历史记录，不用于新八档总体结论。
+> 2026-12-12：当前论文统一使用320×240蛇形扫描的实测协议；旧顺序扫描衰减批次已从当前主仓库与论文移除。新衰减采集尚待完成。
 
-> **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。七档10%参考Hybrid SSIM .928705（Raw .572338、SFP .879075），Q25 80.0265%，数字载荷减少90%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](../docs/evaluation/System_Baseline_Results_20261211.md)。
-
+> **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](../docs/evaluation/System_Baseline_Results_20261211.md)。
 
 ## 2026-12-11 第二轮：消除正文中的图表专页
 
@@ -12,7 +11,6 @@
 将高而窄的主实验四行定性图按原样本分为两个单栏图（中位、最低收益），并将四组有线定性图按原左右列分成两个单栏图（0/60 dB高收益组、50/60 dB近零收益组）。依据用户PDF内嵌的原矢量/图像对象BBox和实际图片边界确定viewport，仅裁空白、标题/脚注（图注重述），所有原始图像区域和样本保留；在本地IEEEtran XeLaTeX实测裁剪，确认四行、四组无缺失。Gated-Fusion架构与参考周期调度重画为单栏，原图源码保留；不改算法或实验结果。当前正文实验评估通栏图表由10减至8，全篇通栏数减少4；独立补充材料保持第一轮五张表不变。
 
 完整稿仍需使用 `latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex` 多轮编译、逐页视觉验收。同步环境无法通过Git网络检出完整工程，不能声称已经获得最终页数或完整PDF验证。本次实际验收限于源码静态检查与本地裁剪/绘图测试。旧第一轮方案在下方仅作历史记录。
-
 
 ## 2026-12-11 双栏浮动体排版修订
 
@@ -27,15 +25,7 @@ latexmk -xelatex -gg -interaction=nonstopmode -file-line-error -halt-on-error su
 
 验收：图表应接近首次引用，实验图表不应跨入讨论、结论或参考文献；检查页内空白、字号及主文/补充材料图表编号。当前远程修改仅静态检查与本地浮动策略最小测试，未完整编译主稿，最终页数不作承诺。
 
-
-> **2026-12-10 第三轮整合（历史七档）**：[最终实验结果与证据索引](../docs/evaluation/Final_Experiment_Results_20261210.md)。以下旧版本描述保留为历史记录；冲突时以最终报告及最新论文为准。
-
 [最终图表目录](Figures/final/README.md) 包含上游PDF快照及可编辑主实验三联图。论文已写入场景CI、公共目标、固定权重数字参考及估流消融；正式双栏排版与实际数字端到端证据仍需验收。
-
-
-> 历史七档评价口径（2026-12-10）：补充批次仅展示七档受控有线衰减（0、−10、−20、−40、−50、−60、−70 dB），189,000接收记录、17,010模拟测试帧。沿用原八条件混合训练的同一PRAF-S权重，不重训、不重新选权重；完整八条件数据、旧图和诊断保留为历史归档，不计入论文七档结果。七档等权均值：输入21.507、单帧先验29.616、专用31.432、FiLM共享31.359、PRAF-S 31.352 dB；PRAF-S相对匹配先验+1.736 dB（联合27场景重采样95% CI [1.5225,1.9732] dB；各档均值增益范围1.311–2.338 dB），比专用低0.080 dB，SSIM .921，Q25 77.8%。专用增益+1.815 dB。受控有线衰减不代表实际无线传播环境。
-
-[七档实验数据与核查](../docs/evaluation/Wired7_Paper_Results.md)；下方旧版本记录保留供追溯。
 
 > 术语口径（2026-12-08）：固定周期分配数字参考帧（Digital Reference Frame）与模拟观测帧（Analog Observation Frame），参考间隔记为 L；完整周期数字参考帧比例为 1/L。调度仅依据帧序号，不进行内容重要性判断或自适应选帧。历史代码、实验文件和字段中的 Key/GOP 保留原名，分别映射为数字参考帧/参考间隔。当前恢复仍使用理想 GT 数字参考或独立预对齐参考槽扰动，非实际数字无线解码。Xiph 八折评估结果已归档（2026-12-08）；按视频序列标识留出、逐折重训，不等同于同源内容族隔离或零样本泛化。
 
@@ -67,30 +57,22 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 | [射频硬件](Section/HardwareDesign.tex) | [电路设计](../docs/hardware/Backscatter_Hardware.md)，区分历史测试和当前批次 |
 | [模拟协议](Section/AnalogProtocol.tex) | [接收协议与实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)、[频率计划](../docs/hardware/frequency_synthesis_local_feedback_design.md) |
 | [链路特性](Section/LinkCharacterization.tex) | [Stage 1](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_DATA_ANALYSIS_REPORT.md)、[Stage 2](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE2_REPORT.md)、[Stage 3](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE3_REPORT.md)、[Stage 4](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE4_REPORT.md)、[Stage 5](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md) |
-| [视频重建](Section/Reconstruction.tex) | [五档模拟恢复核查](../docs/evaluation/Analog_Restoration_Results.md)、[八条件恢复核查](../docs/evaluation/Restoration_Results.md) |
+| [视频重建](Section/Reconstruction.tex) | [五档模拟恢复核查](../docs/evaluation/Analog_Restoration_Results.md) |
 | [实验评估](Section/Evaluation.tex) | 上述两组恢复报告及 [真实数据指南](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVED_DATA_GUIDE.md) |
 | [相关工作](Section/RelatedWorks.tex) | 已扩展为引言后的独立章节，按视觉反向散射、连续模拟射频结构、HDA/JSCC、异构参考恢复及研究定位组织；新增文献已落到技术正文，既有条目仍需投稿前书目终审 |
 | [结论](Section/Conclusion.tex) | 完成正文后凝练已验证贡献 |
 
 ## 论文口径
 
-主实验为 320×240、100–500 kSPS 的真实模拟 v2 数据；320×180 八衰减条件是另一接收批次的补充验证，两组同源 REDS 视频。当前恢复使用理想 GT 数字参考，L=5/10/20 已测试，L=17 尚未正式评估；不得把离线恢复写成真实数字 数字参考 的端到端性能。系统功耗、频谱资源、实际数字支路、在线延迟与公平基线待补；场景级置信区间及缓存完整性待复核。图表入口见 [Figures](Figures/README.md)。
+主实验为 320×240、100–500 kSPS 的真实模拟 v2 数据。当前恢复使用理想 GT 数字参考，L=5/10/20 已测试，L=17 尚未正式评估；不得把离线恢复写成真实数字 数字参考 的端到端性能。系统功耗、频谱资源、实际数字支路、在线延迟与公平基线待补；场景级置信区间及缓存完整性待复核。图表入口见 [Figures](Figures/README.md)。
 
 这是中文工作稿，不是可直接提交 TMC 的英文终稿；正式投稿时需按目标期刊当期要求核对英文排版、页数及投稿政策。旧课题作者照片、图表、Reference.lib 与编译产物未纳入。
-
 
 ## 第二轮修订
 
 [修订要求及验收清单](REVISION_PLAN.md) 记录已完成正文修订、图表重建计划及待补实验，保持真实模拟接收与理想 数字参考 评估的边界。
 
-
 第二轮图表使用 TikZ 与 PGFPlots（compat 1.18），请安装相应 TeX Live/MiKTeX 包。`Figures/measured/` 保留上游实测分析 PDF 原文件与哈希索引。正文、图源、数据及训练配置溯源见 [修订计划](REVISION_PLAN.md) 和 [图表说明](Figures/README.md)。
-
-2026-12-05：两分支最新证据见 [五档早融合核查](../docs/evaluation/Analog_Restoration_Results.md) 与 [八条件共享核查](../docs/evaluation/Restoration_Results.md)。原 V3 表作为可追溯基线保留；新数据和模型口径见 Reconstruction、Evaluation。严格无 数字参考 的实验需修复邻居槽替换后重测。
-
-论文主结果现统一为五档 BurstK6 base48/34k、八条件共享 Window v3 27.5k；原始 V3 指标作为历史对照，不重复充当主结果。上游固定版本不变，未增加实验数据。
-
-2026-12-06：主单模型更新为 base64/52k EMA，四成员集成单独列示；八条件最终权重为无 FiLM 27.5k（仍有 meta_gate），旧模型保留为历史对照。见 REVISION_PLAN.md。
 
 2026-12-07：五档新增退化感知训练及固定种子鲁棒性对照；理想参考主模型不变，受损参考采用DA候选。详见 [核查报告](../docs/evaluation/Analog_Restoration_Results.md) 和 Reconstruction/Evaluation。当前同步环境无法检出全仓库完成构建，尚待本地按上述完整编译命令验收。
 
