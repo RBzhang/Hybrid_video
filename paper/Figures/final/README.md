@@ -1,6 +1,6 @@
 # 最终恢复实验图表
 
-> **2026-12-11 八档最新论文口径（替代下方历史七档）**：[八档核查报告](../../../docs/evaluation/Wired8_Paper_Results.md)。原始−30 dB存在，旧manifest白名单遗漏，现恢复27000帧。0/10/20/30/40/50/60/70 dB共216000接收记录、19440模拟测试目标、21600完整测试帧；27共同场景×8=216组合全正。PRAF-S 31.369 dB，配对+1.679 [1.4683,1.9147] dB，Q25 79.05%；完整Hybrid SSIM .928496（Raw .588199、SFP .882000），Q25 81.144%，未压缩数字载荷减少90%。原共享权重固定、仅新增30 dB匹配SFP训练，原七档专用/FiLM及错配仍为历史/选定条件；不含wireless。下方原七档数字及图作为历史记录，不用于新八档总体结论。
+> **2026-12-11 八档最新论文口径（替代下方历史七档）**：[八档核查报告](../../../docs/evaluation/Wired8_Paper_Results.md)。原始−30 dB存在，旧manifest白名单遗漏，现恢复27000帧。0/10/20/30/40/50/60/70 dB共216000接收记录、19440模拟测试目标、21600完整测试帧；27共同场景×8=216组合全正。PRAF-S 31.369 dB，配对+1.679 [1.4683,1.9147] dB，Q25 79.05%；完整Hybrid SSIM .928496（Raw .588199、SFP .882000），Q25 81.144%，未压缩数字载荷减少90%。原共享权重固定，新增30 dB匹配SFP及专用模型训练；八档专用均值31.435 dB，共享较其低0.066 dB；FiLM及错配仍为原七档选定条件；不含wireless。下方原七档数字及图作为历史记录，不用于新八档总体结论。
 
 > **2026-12-11 系统对照更新**：新增完整视频四系统对照：五档20%参考Hybrid SSIM .932844（Raw .513412、SFP .697860），Q25 77.089%；未压缩数字有效载荷较理想全数字减少80%。七档10%参考Hybrid SSIM .928705（Raw .572338、SFP .879075），Q25 80.0265%，数字载荷减少90%。完整集包含参考，不能和原模拟目标统计混用；GT是理想无损假设，不是实际数字链路或总资源优势。 [完整报告](../../../docs/evaluation/System_Baseline_Results_20261211.md)。
 
@@ -50,3 +50,5 @@
 固定上游 [f0ec7e5](https://github.com/RBzhang/hybrid_compansation/tree/f0ec7e549827eec91c9cf9b8b4db0fcd18e2e643)，三图blob SHA逐一核对一致，原定性图仍按原viewport排版，W4仍为原七档selected。未完成完整PDF编译。
 
 八档补充归档：wired8_joint_ci.pdf、wired8_scene_rho.pdf、wired8_scene_ecdf.pdf、wired8_scene_correlation.pdf、wired8_mismatch_selected7.pdf、system_wired8_qualitative_selected.pdf、system_wired8_neg30.png（seq262/frame68，中位收益）。全部与固定上游对应原图blob SHA一致；错配仅七档，定性为代表样本。正文保留原定性拆分布局，避免额外浮动页。
+
+2026-12-12：三联图更新为完整八档Specialist对照，另同步W3/W6及W-S2重生成PDF，共7张，与上游 [f467e2f](https://github.com/RBzhang/hybrid_compansation/tree/f467e2fd558c479c3ecf35562ee4bce0b8f94752) blob SHA一致。旧七档图保留；W4及FiLM仍仅原七档。完整PDF尚未编译。
