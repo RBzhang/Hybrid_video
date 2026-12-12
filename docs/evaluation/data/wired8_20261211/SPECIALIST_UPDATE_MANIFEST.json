@@ -56,6 +56,37 @@
       "path": "docs/evaluation/data/wired8_20261211/paper/neg30/praf_cid3_test.json",
       "source": "runs/paper_figures_wired8_20261211/neg30/praf_cid3_test.json",
       "sha": "c907e4f13cb0dba3b934c02b7e8073a25250078e"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/UPSTREAM_RESULTS.md",
+      "source": "docs/WIRED8_RESULTS_20261211.md",
+      "sha": "b5ed5be68e8eccad6207d53a1cc58e85e4be2512"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/PROTOCOL_AUDIT.md",
+      "source": "docs/WIRED8_NEG30_PROTOCOL_AUDIT_20261211.md",
+      "sha": "149e0f2062964713722e82f534b6bfadabd14c55"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/neg30/frames_neg30.csv",
+      "source": "runs/paper_figures_wired8_20261211/neg30/frames_neg30.csv",
+      "sha": "eb51575be465d73a3ccdb07ec1b629869cf69055"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/system/audit.json",
+      "source": "runs/system_baselines_wired8_20261211/audit.json",
+      "sha": "b269a04c6aa7a01be54c42fc31bbc875fc7c0e48"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/system/manifest.json",
+      "source": "runs/system_baselines_wired8_20261211/manifest.json",
+      "sha": "f5b57b5c61bf826a7bbe147d0fc12d003611544f"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/UPSTREAM_README.md",
+      "source": "runs/paper_figures_wired8_20261211/README.md",
+      "sha": "08abe981ceb96dda9074c166ae450778a44c9ae1"
     }
-  ]
+  ],
+  "note": "Supersedes entries with the same path in INTEGRATION_MANIFEST.json, which records the original f0ec7e5 snapshot. Unchanged original files retain their earlier provenance."
 }
