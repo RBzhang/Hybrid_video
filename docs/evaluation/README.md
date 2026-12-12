@@ -10,7 +10,7 @@
 |---|---|---|
 | [五档模拟 v2 恢复](Analog_Restoration_Results.md) | 320×240、100–500 kSPS、L=5/10/20、多速率共享模型、理想 GT 数字参考 | [V3 CSV](data/analog_v3_metrics.csv) / [历史早融合 CSV](data/analog_burst_latest_metrics.csv) / [base64及集成 CSV](data/analog_base64_20261206.csv) |
 
-两组为相同 REDS 源视频的不同真实接收批次，CSV 是图表汇总指标，不是逐帧原始结果。
+CSV 是当前五档 REDS 实验的图表汇总指标，不是逐帧原始结果。
 ## 上游固定证据
 
 - [hybrid_receive @ 03732398](https://github.com/RBzhang/hybrid_receive/tree/03732398b6572008e4c1e0dc5b243fcd4def0e54)：接收协议、IQ、真实模拟链路 Stage 1–5 分析。
@@ -50,3 +50,7 @@
 2026-12-09：Xiph 同一八折、同折 NAFNet 先验，新增 L=20 训练的 BurstK6 base32，测试 L=20/10/5 的平均 PSNR 为 29.49/29.97/30.44 dB，SSIM 为 0.878/0.891/0.903；相同测试间隔下与 L=10/5 专训模型接近。固定 L=20 训练权重，测试间隔从20缩至10/5，32条序列等权均值分别提高0.54/1.03 dB，32/32条为正（非同帧配对）。第0折逐帧导出已由上游补齐，逐序列统计覆盖全部32条；L=10专训融合相对匹配先验的序列均值增益为3.78 dB，32/32为正。该结果支持已测三档参考间隔的共享权重部署（每折一个模型）；仍为理想数字参考的离线评估，未验证同源内容族隔离、严格同帧密度消融、真实数字无线闭环或系统资源收益。
 
 [实验核查](Xiph_Cross_Validation_Results.md) · [训练/测试矩阵](data/xiph_cv_density_matrix_20261209.csv) · [逐档](data/xiph_cv_density_rates_20261209.csv) · [逐折](data/xiph_cv_density_folds_20261209.csv) · [32序列](data/xiph_cv_density_sequences_20261209.csv) · [固定上游报告](https://github.com/RBzhang/hybrid_compansation/blob/d4b683914f0ee9e732a2b9bb6c93ba865ef0d815/docs/ANALOG_ADAPTATION.md)。
+
+## 下一轮采集
+
+[统一蛇形扫描受控衰减采集方案](Serpentine_Attenuation_Plan.md)（待执行）。

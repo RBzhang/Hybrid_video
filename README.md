@@ -34,6 +34,8 @@
 
 旧版多节点预算、10 MHz 倍频/VCO 候选及 L=10 离线实验的历史原稿可通过 [旧提交](https://github.com/RBzhang/Hybrid_video/tree/384e9b13638520a55d94c8b872e6e9be3e32030a) 查看；旧离线数值以修正后的主结果为准。未重新计算原始实测数据或修改硬件/接收机。
 
+下一轮实验：[统一蛇形扫描受控衰减采集方案](docs/evaluation/Serpentine_Attenuation_Plan.md)（待执行）。
+
 ## 项目结构
 
 - `paper/`：正式中文 TMC LaTeX 工作稿、章节与投稿图表。

@@ -14,7 +14,7 @@
 
 ## 2026-12-11 双栏浮动体排版修订
 
-根据24页旧稿的第18–24页积压现象，启用 stfloats 与 placeins，允许页顶/页底及浮动页的调度；不改变 IEEEtran 的版心和字号。评估按论证组设置少量 FloatBarrier，避免越过讨论、结论及参考文献。大尺寸图限制高宽且保持宽高比，单面板源退化估流改单栏。五张完整数值表移入独立 [supplement.tex](supplement.tex)，正文保留关键数值和补充表S1–S5索引，原表数据不变。需要 TeX Live/MiKTeX 安装 stfloats、placeins。
+根据24页旧稿的第18–24页积压现象，启用 stfloats 与 placeins，允许页顶/页底及浮动页的调度；不改变 IEEEtran 的版心和字号。评估按论证组设置少量 FloatBarrier，避免越过讨论、结论及参考文献。大尺寸图限制高宽且保持宽高比，单面板源退化估流改单栏。四张完整数值表保留于独立 [supplement.tex](supplement.tex)，正文保留关键数值和补充表S1–S4索引，原表数据不变。需要 TeX Live/MiKTeX 安装 stfloats、placeins。
 
 从 paper/ 运行全量重编译（避免旧 aux 标签及图号）：
 
@@ -58,7 +58,7 @@ latexmk -xelatex -gg -synctex=1 -interaction=nonstopmode -file-line-error -halt-
 | [模拟协议](Section/AnalogProtocol.tex) | [接收协议与实现](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVER_IMPLEMENTATION.md)、[频率计划](../docs/hardware/frequency_synthesis_local_feedback_design.md) |
 | [链路特性](Section/LinkCharacterization.tex) | [Stage 1](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_DATA_ANALYSIS_REPORT.md)、[Stage 2](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE2_REPORT.md)、[Stage 3](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE3_REPORT.md)、[Stage 4](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE4_REPORT.md)、[Stage 5](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/ANALOG_ANALYSIS_STAGE5_REPORT.md) |
 | [视频重建](Section/Reconstruction.tex) | [五档模拟恢复核查](../docs/evaluation/Analog_Restoration_Results.md) |
-| [实验评估](Section/Evaluation.tex) | 上述两组恢复报告及 [真实数据指南](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVED_DATA_GUIDE.md) |
+| [实验评估](Section/Evaluation.tex) | 上述五档恢复报告及 [真实数据指南](https://github.com/RBzhang/hybrid_receive/blob/03732398b6572008e4c1e0dc5b243fcd4def0e54/RECEIVED_DATA_GUIDE.md) |
 | [相关工作](Section/RelatedWorks.tex) | 已扩展为引言后的独立章节，按视觉反向散射、连续模拟射频结构、HDA/JSCC、异构参考恢复及研究定位组织；新增文献已落到技术正文，既有条目仍需投稿前书目终审 |
 | [结论](Section/Conclusion.tex) | 完成正文后凝练已验证贡献 |
 

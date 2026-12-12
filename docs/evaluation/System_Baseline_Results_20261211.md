@@ -2,7 +2,7 @@
 
 > 2026-12-12：当前论文统一使用320×240蛇形扫描的实测协议；旧顺序扫描衰减批次已从当前主仓库与论文移除。新衰减采集尚待完成。
 
-固定上游：[五档 REDS](https://github.com/RBzhang/hybrid_compansation/tree/0d78900a454c160ac572b485e65228d3b69e641d/runs/system_baselines_20261211)。未重训、未新采集；GT代表理想无损数字帧，非实际数字PHY接收。七档SFP使用原匹配权重对全部测试时刻补推理。保留此前仅模拟目标的所有恢复结果及统计口径；本报告补充完整视频（含参考位置）。
+固定上游：[五档 REDS](https://github.com/RBzhang/hybrid_compansation/tree/0d78900a454c160ac572b485e65228d3b69e641d/runs/system_baselines_20261211)。未重训、未新采集；GT代表理想无损数字帧，非实际数字PHY接收。保留此前仅模拟目标的所有恢复结果及统计口径；本报告补充完整视频（含参考位置）。
 
 ## 定义
 
