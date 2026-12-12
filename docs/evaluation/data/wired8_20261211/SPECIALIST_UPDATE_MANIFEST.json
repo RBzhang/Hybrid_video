@@ -1,0 +1,61 @@
+{
+  "upstream": "RBzhang/hybrid_compansation",
+  "commit": "f467e2fd558c479c3ecf35562ee4bce0b8f94752",
+  "files": [
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/w1_wired8.csv",
+      "source": "runs/paper_figures_wired8_20261211/w1_wired8.csv",
+      "sha": "cf297b65fbb7ba70b1754302223ae1845274ce40"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/audit.json",
+      "source": "runs/paper_figures_wired8_20261211/audit.json",
+      "sha": "b9c332ccc88f1564183eeca89a52d1e8568c0617"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/manifest.json",
+      "source": "runs/paper_figures_wired8_20261211/manifest.json",
+      "sha": "9be3cc9e345398861a907fe38145a3338f35ebf1"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/summary.json",
+      "source": "runs/paper_figures_wired8_20261211/summary.json",
+      "sha": "9e09d9df4952fe13eea2a372ada72b4f1eb1c13e"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/data_recovery/audit.json",
+      "source": "runs/paper_figures_wired8_20261211/data_recovery/audit.json",
+      "sha": "fcac4ef4c4ec19961749ba4241356c3f975c863f"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/data_recovery/protocol_audit.json",
+      "source": "runs/paper_figures_wired8_20261211/data_recovery/protocol_audit.json",
+      "sha": "09379d0835d8c44fbd637ed02d309d3bc16a1f2d"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/neg30/specialist_test.json",
+      "source": "runs/paper_figures_wired8_20261211/neg30/specialist_test.json",
+      "sha": "a6409394bd86e3d46c9b25ce5301756118d8e0f7"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/neg30/specialist_training.json",
+      "source": "runs/paper_figures_wired8_20261211/neg30/specialist_training.json",
+      "sha": "551e01555e2be33764700095d49a95dc16d715ba"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/neg30/specialist_samples.csv",
+      "source": "runs/paper_figures_wired8_20261211/neg30/specialist_samples.csv",
+      "sha": "e2aa12fb5ceb4700f2b612370fd539805c21e2d5"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/neg30/official_nafnet_test_fullframe.json",
+      "source": "runs/paper_figures_wired8_20261211/neg30/official_nafnet_test_fullframe.json",
+      "sha": "3246edb77fb5ec227ebfa870e1c6a5a76e50153c"
+    },
+    {
+      "path": "docs/evaluation/data/wired8_20261211/paper/neg30/praf_cid3_test.json",
+      "source": "runs/paper_figures_wired8_20261211/neg30/praf_cid3_test.json",
+      "sha": "c907e4f13cb0dba3b934c02b7e8073a25250078e"
+    }
+  ]
+}
