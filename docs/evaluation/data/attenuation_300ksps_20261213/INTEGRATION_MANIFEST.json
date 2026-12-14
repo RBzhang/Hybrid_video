@@ -1,0 +1,280 @@
+{
+  "source_receive": "58a2025f2412ab2204bc31b920502340f212da26",
+  "source_restore": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+  "verified_base": "7e5e16bc0f073997c779a1dc2822ae7ffced0d9a",
+  "scope": "Exact archived source files; corrected interpretation in Attenuation_Unified_Results_20261214.md. No full model rerun or PDF build.",
+  "files": [
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/receive/UPSTREAM_REPORT.md",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "ATTENUATION_300KSPS_ANALYSIS_REPORT.md",
+      "sha": "8e11fae50af8d48baaefeda7f926c94e60098ba6",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/receive/flat_iq_condition_summary.csv",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/flat_iq_condition_summary.csv",
+      "sha": "f52f486eb154ff3267a0cc88ad06495ee73e7c11",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/receive/image_condition_summary.csv",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/image_condition_summary.csv",
+      "sha": "016e6746e7e50fd0b18999829588b32be9dc517b",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/receive/iq_condition_summary.csv",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/iq_condition_summary.csv",
+      "sha": "fa9dd69ef4e50e5ec5ab2096a868abb2eca4968b",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/receive/paired_scene_change_summary.csv",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/paired_scene_change_summary.csv",
+      "sha": "ba6b20a2fc5189a14c36b37fc5e7d65393245e90",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/receive/spatial_condition_summary.csv",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/spatial_condition_summary.csv",
+      "sha": "366c55dbf80e734061edb8c77d1131acc9786f54",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/UPSTREAM_REPORT.md",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "docs/ATTENUATION_300KSPS_TRAINING_RESULTS.md",
+      "sha": "bbfc7ebaebce98aff7ca0bd1a133c7f1c3245b28",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/audit/300KSPS_90dB_retransmission_sources.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/audit/300KSPS_90dB_retransmission_sources.csv",
+      "sha": "c1d8f3b7ffc15f9061c38f96332b2b3cebbaf932",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/audit/cache_provenance.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/audit/cache_provenance.json",
+      "sha": "1ca1ed34fc2c644bbd9dfc5edeead51c05e1682d",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/audit/dataset_audit.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/audit/dataset_audit.json",
+      "sha": "55478727347fc7eac123c0292df19f295cff9e6f",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/checkpoints_index.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/checkpoints_index.csv",
+      "sha": "1aa5710ee3263b25d4b78cefc8c8580b1ab6e004",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/a1_test_l10.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/a1_test_l10.json",
+      "sha": "5a905e74da8af6660f193b886391d3b0631dc8aa",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/a1_test_l10_paired_praf_vs_sfp.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/a1_test_l10_paired_praf_vs_sfp.json",
+      "sha": "4f9802ee9496864c81349d4e8f3f3a1a3a14cf7b",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/a1_test_l10_paired_praf_vs_sfp_excl_retrans.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/a1_test_l10_paired_praf_vs_sfp_excl_retrans.json",
+      "sha": "dd7e58b1c3df72dc1adfbd52efc83a696f3fcf49",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/family_summary.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/family_summary.csv",
+      "sha": "8e1829e1e68d515b8ea3f283c72e54ebe697cd64",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/full_video.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/full_video.csv",
+      "sha": "df577ddf2565b673a6ec660a74ed216e2d180c65",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/per_condition.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/per_condition.csv",
+      "sha": "1c1b66b2b3ff7f4346ca3fe4429cf18d78479d99",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/per_scene.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/per_scene.csv",
+      "sha": "659b0b31fd2bb7d514916e971359c7bc492a5cbc",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/r0_test_l10.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/r0_test_l10.json",
+      "sha": "57c1acaf1c10d720eba383ab6eb7c9da1afe9a95",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/reference_only_l10.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/reference_only_l10.json",
+      "sha": "a6114a8130c630a0e7a536db3f21a28e739e0611",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/u1_att_test_l20.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/u1_att_test_l20.json",
+      "sha": "2160922e0a630dc85397ec59c45c4194b1115682",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/u1_att_test_l5.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/u1_att_test_l5.json",
+      "sha": "01cffe2315b7672e1e28f0c1b6c0deb936d2573c",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/u1_test_l10.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/u1_test_l10.json",
+      "sha": "e1fcc711a25bef18399a08a479dfb1c908932521",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/u1_test_l10_paired_praf_vs_sfp.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/u1_test_l10_paired_praf_vs_sfp.json",
+      "sha": "a6d5f53b2a10016ebab7695878ceb2a5b94bfe16",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/metrics/u1_test_l10_paired_praf_vs_sfp_excl_retrans.json",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/metrics/u1_test_l10_paired_praf_vs_sfp_excl_retrans.json",
+      "sha": "9167b7920592fad9f5223e2023cb4057b378608c",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/u1/metrics/family_summary.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/metrics/family_summary.csv",
+      "sha": "e95635008450a47add7b0fd695efedae50b3eb82",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/u1/metrics/full_video.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/metrics/full_video.csv",
+      "sha": "361e8a3f1dc64fba66aa140ba48609b2bcf98931",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/u1/metrics/per_condition.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/metrics/per_condition.csv",
+      "sha": "314f137183b8dd6be4dcaeff84b03d42559acd6a",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_300ksps_20261213/restore/u1/metrics/per_scene.csv",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/metrics/per_scene.csv",
+      "sha": "fbe09de58ab9c432df2a33cba0e20be9262e8c80",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/measured/attenuation_raw_quality.pdf",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/figures/01_full_reds_quality.pdf",
+      "sha": "d1ae1a5e6a9f6303849bf0193f2a17fb38fad137",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/measured/attenuation_flat_iq.pdf",
+      "source_repo": "RBzhang/hybrid_receive",
+      "source_commit": "58a2025f2412ab2204bc31b920502340f212da26",
+      "source_path": "analysis/results/attenuation_300ksps/figures/10_flat_iq_residual.pdf",
+      "sha": "512ac35718f3bfb68578575f444c3b9dff4da8ea",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/attenuation_u1_psnr.pdf",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/figures/F-AT1_psnr_vs_attenuation.pdf",
+      "sha": "024ac24871109eae4987550ed19b19886efe906b",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/attenuation_u1_gates.pdf",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/figures/F-AT2_joint_gates.pdf",
+      "sha": "a8069b919fac64862927fa2aef2bbf7fa0c0d862",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/attenuation_u1_fullvideo.pdf",
+      "source_repo": "RBzhang/hybrid_compansation",
+      "source_commit": "ec10256a4511c0bf8f898bdf07e1b52f0d4347e6",
+      "source_path": "runs/attenuation_300ksps_20261213/u1/figures/F-AT4_full_video.pdf",
+      "sha": "44c6b1dd5cf8249218d865a19d90d3ca2ccf4510",
+      "match": true
+    }
+  ]
+}
