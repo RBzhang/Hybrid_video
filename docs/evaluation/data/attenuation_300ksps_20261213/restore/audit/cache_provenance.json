@@ -1,0 +1,496 @@
+{
+  "task": "docs/ATTENUATION_300KSPS_TRAINING_TEST_PLAN_20261213.md §4.2 / §7",
+  "generated": "2026-12-14T06:15:21+0800",
+  "rules": {
+    "prior": "teacher-only: every frame including Key positions stores the SFP output; no GT is ever written into the prior",
+    "neighbours": "six analogue neighbours t-3..t+3 warped by offline Farneback flow estimated from the teacher-only restored target",
+    "key_slots": "one cache per L, built from the clean GT at that L's own prev/next Key positions with the same flow estimator; an L=5 reference can never enter an L=10 target or neighbour slot",
+    "loader_substitution": "a neighbour slot whose frame position is a Key of the current L is replaced by that Key's aligned digital slot at load time (recorded per frame as neighbour_key_substituted)",
+    "metadata": "the SFP metadata vector is frozen at its training gop=10, so the prior is independent of the evaluation L (audited in the run provenance)"
+  },
+  "images": {
+    "summary": {
+      "path": "data\\multi_channel_cache\\summary.json",
+      "sha256": "c19688e468b67db8f5f74ab92e2272c16e2236d0ec0643c92deaaa3d9d82647c"
+    },
+    "manifest_sha256_at_build": "4a932f03920d7efd02881315af824ba49044f6fbad4618b428c8c0260feb89b6",
+    "audit_sha256_at_build": "e160392dfd4ec2f0aae7d9c02625d7916d6b5acab01d5d7cff2f196835ec53a0",
+    "arrays": {
+      "clean": {
+        "path": "data\\multi_channel_cache\\clean.npy",
+        "sha256": "5472b1cf30f21b36a0495ca6cf627941e051c379f3027aa64a3e3d074b11ec45",
+        "bytes": 2073600128,
+        "reused": false
+      },
+      "att_r300_a000": {
+        "path": "data\\multi_channel_cache\\noisy_att_r300_a000.npy",
+        "sha256": "43f0d854214c812e75b00a281482158ab818a79145a0c58b0c052c3b2a864309",
+        "bytes": 2073600128,
+        "reused": false
+      },
+      "att_r300_a060": {
+        "path": "data\\multi_channel_cache\\noisy_att_r300_a060.npy",
+        "sha256": "542c45f37f171501aa66455e53c8d0c67b5b4c90eef13d69a1e2d23f32ab77e9",
+        "bytes": 2073600128,
+        "reused": false
+      },
+      "att_r300_a070": {
+        "path": "data\\multi_channel_cache\\noisy_att_r300_a070.npy",
+        "sha256": "ce970fb2b49af65e5a540373cd49142e35386a27cf974f340dead9baba4c5817",
+        "bytes": 2073600128,
+        "reused": false
+      },
+      "att_r300_a080": {
+        "path": "data\\multi_channel_cache\\noisy_att_r300_a080.npy",
+        "sha256": "17a4c881cb461d4fb79d8101211a555115a118b6aeb8200a3fc190994a7cf057",
+        "bytes": 2073600128,
+        "reused": false
+      },
+      "att_r300_a090": {
+        "path": "data\\multi_channel_cache\\noisy_att_r300_a090.npy",
+        "sha256": "3e6ae3227ac6a21ca83f2eb5f5ab90dceb16ad2bea6a94bc2d66891c60da58d7",
+        "bytes": 2073600128,
+        "reused": false
+      }
+    }
+  },
+  "restored_a1": {
+    "summary": {
+      "path": "data\\multi_channel_restored\\summary.json",
+      "sha256": "fe38ede50f4e3575f2f7217f8a3e1c1c5fd218ce20b77791ead12203964468fa"
+    },
+    "kind": "multi_channel_restored_cache",
+    "teacher_only": true,
+    "checkpoint_sha256": "986019770deeba43ec940d0f9fe6329317b1109fa86cd3714db90941f90f501e",
+    "shape": [
+      270,
+      100,
+      240,
+      320
+    ],
+    "conditions": [
+      {
+        "condition_id": "att_r300_a080",
+        "path": "data\\multi_channel_restored\\restored_att_r300_a080.npy",
+        "sha256": "2df42f4d239e46ebf70bd939fbbcb90bbe5322f9856e29c9ce0dc2e60d9ff797",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a090",
+        "path": "data\\multi_channel_restored\\restored_att_r300_a090.npy",
+        "sha256": "bba768715ec7c32326e47153a842459b55ec75907408e49358e1577cf39ec667",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a070",
+        "path": "data\\multi_channel_restored\\restored_att_r300_a070.npy",
+        "sha256": "95bbd47196de807d1ae80a5512eed37f3d5754bbdda3c4165a08c06d22e246ec",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a060",
+        "path": "data\\multi_channel_restored\\restored_att_r300_a060.npy",
+        "sha256": "b7d7904c410573ba0c722759c89e2b31dc26e69a9b8c79c8aa2072919074648c",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a000",
+        "path": "data\\multi_channel_restored\\restored_att_r300_a000.npy",
+        "sha256": "ac7db06dde3dd5c0a1ae4188ba014d3d12c1bd102f9f9c3cbbe6b0b5914f33fa",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      }
+    ]
+  },
+  "restored_u1": {
+    "summary": {
+      "path": "data\\multi_channel_restored_u1\\summary.json",
+      "sha256": "cd7e5c3006f8dbf27d3908680a12a44365e943ff9cddd14a051c63663f4666f6"
+    },
+    "kind": "multi_channel_restored_cache",
+    "teacher_only": true,
+    "checkpoint_sha256": "7cab8f1f959d5f41a2d565ea97ac6f9d6368ac438ecaad2a4c55835c23bb0c9c",
+    "shape": [
+      270,
+      100,
+      240,
+      320
+    ],
+    "conditions": [
+      {
+        "condition_id": "orig_r100",
+        "path": "data\\multi_channel_restored_u1\\restored_100.npy",
+        "sha256": "d4670a85a8d8c62e6a2fd32f966a0d52dd9d8273c4f91d8090e342b3628808cf",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "orig_r200",
+        "path": "data\\multi_channel_restored_u1\\restored_200.npy",
+        "sha256": "628d451fd2c34307dd3fb860511fe118badc50e3d37c0c241a22738433e8b778",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "orig_r300",
+        "path": "data\\multi_channel_restored_u1\\restored_300.npy",
+        "sha256": "8e22cd3821593501ff24a01f757b9c31d10e3ab0dd80b2d2448f8d65fa615453",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "orig_r400",
+        "path": "data\\multi_channel_restored_u1\\restored_400.npy",
+        "sha256": "518e830aee1e196516524fa46be13c578d88f50171d97591878c84dd11d03804",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "orig_r500",
+        "path": "data\\multi_channel_restored_u1\\restored_500.npy",
+        "sha256": "df1faafa697dbadb00f84c09c3e119a0d1185c6c6154a4cd9d1acf65717f1fcc",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a000",
+        "path": "data\\multi_channel_restored_u1\\restored_att_r300_a000.npy",
+        "sha256": "565de3131dc6a99e88bddb71654ab59faa43d4c9ac91b723b368e64533116738",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a060",
+        "path": "data\\multi_channel_restored_u1\\restored_att_r300_a060.npy",
+        "sha256": "aab1f25f229f2360c12b127541f2e4fba7be338025b60e05457874bbdaf4f1fa",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a070",
+        "path": "data\\multi_channel_restored_u1\\restored_att_r300_a070.npy",
+        "sha256": "03703b679baec457ff84e4273aae08def76aa8c26899c1898e65ec68c82a25aa",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a080",
+        "path": "data\\multi_channel_restored_u1\\restored_att_r300_a080.npy",
+        "sha256": "81fbcba03f99f0a2c3e852ed5fae5f971fee9d0d5a896ef33fe7cb5c3f0ef15c",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      },
+      {
+        "condition_id": "att_r300_a090",
+        "path": "data\\multi_channel_restored_u1\\restored_att_r300_a090.npy",
+        "sha256": "a5b91b0779d21ea61e3f95c379e1edaa224b090c3f1ce96ae744adeeb3ba75f3",
+        "coverage": "27000/27000",
+        "verify": {
+          "frames": 20,
+          "max_abs_diff": 1,
+          "over_one_lsb": 0
+        }
+      }
+    ]
+  },
+  "warped_u1": {
+    "summary": {
+      "path": "data\\multi_channel_warped_u1\\summary.json",
+      "sha256": "a8362d684fd106b781962da5fbf64fe30edc3f6eadb7031e91cf27b13a23ae15"
+    },
+    "flow": "Farneback scale 0.5 from the teacher-only restored target",
+    "offsets": [
+      -3,
+      -2,
+      -1,
+      1,
+      2,
+      3
+    ],
+    "gops": [
+      5,
+      20
+    ],
+    "teacher_cache": {
+      "path": "data\\multi_channel_restored_u1",
+      "sha256": "cd7e5c3006f8dbf27d3908680a12a44365e943ff9cddd14a051c63663f4666f6",
+      "teacher_only": true,
+      "checkpoint_sha256": "7cab8f1f959d5f41a2d565ea97ac6f9d6368ac438ecaad2a4c55835c23bb0c9c"
+    },
+    "conditions": {
+      "att_r300_a000": {
+        "neighbours": {
+          "path": null,
+          "sha256": null,
+          "offsets": null
+        },
+        "keys": {
+          "5": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a000_gop5.npy",
+            "sha256": "181ad4aeb3a5d854079c68f1d5dbf7dcdb4b28e45cb427d6faac90428c1a74a7"
+          },
+          "20": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a000_gop20.npy",
+            "sha256": "85fcdf8d5ea88d4fc644cffb70a49fc61a08f26464ccb5415a799cc10d29ba70"
+          }
+        }
+      },
+      "att_r300_a060": {
+        "neighbours": {
+          "path": null,
+          "sha256": null,
+          "offsets": null
+        },
+        "keys": {
+          "5": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a060_gop5.npy",
+            "sha256": "5ec07bc3e1890016c496f5edce00878bbde62393ea4c04e48611791a8a149ed9"
+          },
+          "20": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a060_gop20.npy",
+            "sha256": "17a3c6c5c1f1eb065a40322811d5bfc44bf67bed0d3c04c05bb7042e80db3454"
+          }
+        }
+      },
+      "att_r300_a070": {
+        "neighbours": {
+          "path": null,
+          "sha256": null,
+          "offsets": null
+        },
+        "keys": {
+          "5": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a070_gop5.npy",
+            "sha256": "65d953e9bb8d1bc10a5fca65f2cff10527ac2f5bdf1bc12bd374eff701794117"
+          },
+          "20": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a070_gop20.npy",
+            "sha256": "7677fe2bb6e1ebd6cf380b05677a0a06370414492e3d5b7c0b849caaf5925f0a"
+          }
+        }
+      },
+      "att_r300_a080": {
+        "neighbours": {
+          "path": null,
+          "sha256": null,
+          "offsets": null
+        },
+        "keys": {
+          "5": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a080_gop5.npy",
+            "sha256": "265ae86561ef1316d79db903f74fec516c40db77e861a5258a60c595ffc3f3bd"
+          },
+          "20": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a080_gop20.npy",
+            "sha256": "f8a32828dfb82078ebc0cf548863a797f0a2a996ab335b5cfdd6a1ae985f184c"
+          }
+        }
+      },
+      "att_r300_a090": {
+        "neighbours": {
+          "path": null,
+          "sha256": null,
+          "offsets": null
+        },
+        "keys": {
+          "5": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a090_gop5.npy",
+            "sha256": "82da0eb6d957796e0049314629008bf9df9d1958b70994e5afd6a44d2040eea1"
+          },
+          "20": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_att_r300_a090_gop20.npy",
+            "sha256": "afe09c1c1582f86b09d70e52be1bee51bd884617c027f39c44273d272b7675ef"
+          }
+        }
+      },
+      "orig_r100": {
+        "neighbours": {
+          "path": "data\\multi_channel_warped_u1\\warped_neighbors_100_6ref.npy",
+          "sha256": "50886e2d933088e38ddbacf07a73d6dae87c26dfb2d9280fbbe392294459e6bc",
+          "offsets": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ]
+        },
+        "keys": {
+          "10": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_100_gop10.npy",
+            "sha256": "8bf9ace0d43e97db8e4c026f8e11520954f2e5d533a5fa127773031303dbcda6"
+          }
+        }
+      },
+      "orig_r200": {
+        "neighbours": {
+          "path": "data\\multi_channel_warped_u1\\warped_neighbors_200_6ref.npy",
+          "sha256": "48dda10e3bcf263a1193d085e648068d95563bdf74b7799c4b4894f4499f6739",
+          "offsets": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ]
+        },
+        "keys": {
+          "10": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_200_gop10.npy",
+            "sha256": "ecbd9f9e0e68cc3885925873ffdb38bffff48457bf9f4fd9489a4dcd124e5bfa"
+          }
+        }
+      },
+      "orig_r300": {
+        "neighbours": {
+          "path": "data\\multi_channel_warped_u1\\warped_neighbors_300_6ref.npy",
+          "sha256": "65157d541ddf6b8c3b02524ea2ba1b5d713acede796cc2f8c3a0bc657a87d8f5",
+          "offsets": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ]
+        },
+        "keys": {
+          "10": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_300_gop10.npy",
+            "sha256": "0cf2a75b1d2cd6a2b4986c396386cf32c7b0e1fde4dcd621508f9ce721880af2"
+          }
+        }
+      },
+      "orig_r400": {
+        "neighbours": {
+          "path": "data\\multi_channel_warped_u1\\warped_neighbors_400_6ref.npy",
+          "sha256": "beab747086d610aef4f80a7e6b018fca2a43861a1c5dedaf0d37ba0f2febe1ea",
+          "offsets": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ]
+        },
+        "keys": {
+          "10": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_400_gop10.npy",
+            "sha256": "48ba1329476717919c62070efedb0a15df485fef43d9381dffd1033745719445"
+          }
+        }
+      },
+      "orig_r500": {
+        "neighbours": {
+          "path": "data\\multi_channel_warped_u1\\warped_neighbors_500_6ref.npy",
+          "sha256": "46f586bd6c2c166d6db1a7f0feade3d2d65bc161e146b93bdede229a3aac86ac",
+          "offsets": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ]
+        },
+        "keys": {
+          "10": {
+            "path": "data\\multi_channel_warped_u1\\warped_keys_500_gop10.npy",
+            "sha256": "ff83109f7b8bfc97a3307390b1ad77bad6323eea168ab2ee04bba40ddc8375aa"
+          }
+        }
+      }
+    }
+  },
+  "archived_summaries": {
+    "multi_channel_restored.summary.json": {
+      "path": "runs\\attenuation_300ksps_20261213\\audit\\cache_summaries\\multi_channel_restored.summary.json",
+      "sha256": "fe38ede50f4e3575f2f7217f8a3e1c1c5fd218ce20b77791ead12203964468fa"
+    },
+    "multi_channel_restored_r0.summary.json": {
+      "path": "runs\\attenuation_300ksps_20261213\\audit\\cache_summaries\\multi_channel_restored_r0.summary.json",
+      "sha256": "5e797162a2afe343dd418ea613a29ab0b344d8bde3348d831755bf49e493d884"
+    },
+    "multi_channel_warped.summary.json": {
+      "path": "runs\\attenuation_300ksps_20261213\\audit\\cache_summaries\\multi_channel_warped.summary.json",
+      "sha256": "d998af0860d2d1bdf14d8783c7fce865efb18b74f7e1a19c3c326a3f7d964a78"
+    },
+    "multi_channel_warped_r0.summary.json": {
+      "path": "runs\\attenuation_300ksps_20261213\\audit\\cache_summaries\\multi_channel_warped_r0.summary.json",
+      "sha256": "de610e177b16a8b28de8e7b4f618962818b47b60104effe9d226990e9ebacaa4"
+    }
+  },
+  "deleted_caches": {
+    "record": "runs\\attenuation_300ksps_20261213\\audit\\deleted_caches_u1.json",
+    "sha256": "bc7a602d1fef6607aeee54ee8bb9b10c621e20534eaaa70f338915bd47f3c5ac",
+    "note": "the A1/R0 reference arrays were removed to make room for the ten-condition U1 caches; their summaries (incl. every array SHA-256) are archived above and each rebuild command is in the deletion record"
+  },
+  "reproducibility": {
+    "teacher_verification": "each condition re-infers 20 sampled frames one at a time; max |diff| = 1 LSB and zero frames above 1 LSB (batch rounding)",
+    "independent_recompute": "see data/multi_channel_restored*/summary.json conditions[*].verify",
+    "cache_hashes": "every array SHA-256 is recorded in the summaries above (live or archived); the cache arrays themselves are not committed to Git"
+  }
+}
