@@ -2,7 +2,7 @@
 \section{测量研究：模拟反向散射保留了什么？}
 \label{sec:linkcharacterization}
 
-本节借助离散时间系统的时域响应与频域分析方法\cite{oppenheim2010dsp}，刻画真实链路而非预设图像退化。具体基于REDS\cite{nah2019reds} 270个视频场景（每场景100帧）在100--500 kSPS五档速率下的测量，包含135,000帧成功解码图像及75组滤波前IQ（50组自然图像与25组测试图）。每档包含27,000帧图像及15组IQ；200 kSPS的IQ采用重新采集的样本。
+本节借助离散时间系统的时域响应与频域分析方法\cite{oppenheim2010dsp}，刻画真实链路而非预设图像退化。具体基于REDS\cite{nah2019reds} 270个视频场景（每场景100帧）在100--500 kSPS五档速率下的测量，包含135,000帧成功解码图像及75组滤波前IQ（50组自然图像与25组测试图）。每档包含27,000帧图像及15组IQ；200 kSPS的IQ采用重新采集的样本。另在300 kSPS下采集五档附加衰减的135,000帧与229组IQ三件套，其中218组纳入IQ分析；两批使用相同320$\times$240蛇形扫描，但接收设置并非完全相同。
 
 \subsection{静态幅相响应}
 \label{subsec:static_amp_phase}
@@ -119,6 +119,20 @@ X_L&=\mathcal U_8(\mathcal P_8(X)),&X_H&=X-X_L,\\
 \caption{500 kSPS、$L=17$时直接参考融合的PSNR。}
 \label{fig:simple_fusion_motivation}
 \end{figure}
+\subsection{固定速率下的受控衰减}
+\label{subsec:attenuation_measurement}
+固定300 kSPS，采集0、60、70、80、90 dB标称附加衰减的相同27,000个源帧，每档均为270场景、每场景100帧成功保存的解码图像。标称衰减记为$A$，并非实际接收SNR。90 dB中275个源身份来自补采，不能据此计算丢帧率。全量数据以270场景配对重采样3000次；PSNR为逐帧均值，SSIM仍采用7像素窗，与后续恢复评价的11像素窗区分。
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=.92\textwidth,height=.24\textheight,keepaspectratio]{measured/attenuation_raw_quality.pdf}
+\caption{300 kSPS五档附加衰减的全量接收图像统计，每档27,000个成功保存帧。}
+\label{fig:attenuation_raw_quality}
+\end{figure*}
+图~\ref{fig:attenuation_raw_quality}中五档平均PSNR为21.043、21.038、20.999、20.600和18.083 dB，SSIM为0.5953、0.5943、0.5856、0.5177和0.3089。90 dB相对0 dB的配对PSNR变化为$-2.960$ dB（95\% CI $[-3.107,-2.820]$），高频RMSE由20.74增至27.79灰度级，时间差误差由24.99增至40.23。低衰减域画质接近，80--90 dB下退化更加明显；这支持在真实多条件数据上学习共享恢复，而非将衰减简化为独立白噪声。
+
+选定自然图像与测试图共229组IQ三件套；90 dB第二次自然图像采集因帧序歧义整批11组排除，剩余218组用于IQ分析（自然图像141组，测试图77组；无可靠GT身份者不用于配对画质）。以5 MSPS IQ在时域下变频150 kHz后计算PSD，恒灰图的圆周相位残差标准差中位数随五档衰减由0.0065、0.0155、0.0441、0.1418增至0.5111 rad，相对幅度变异系数由0.0103增至0.3770；行条纹幅度由1.24增至18.41灰度级。首帧空间残差诊断中横向相邻误差相关由0.640增至0.765，行均值误差标准差由2.81增至6.24灰度级。上述关联不单独证明器件噪声因果。可检测自然图像调制OBW95中位数由22.93降至13.98 kHz，受高频跌入噪底影响，不能解释为发射带宽收窄；IQ功率未标定至dBm，亦不能推断绝对接收SNR或灵敏度。衰减测量及旧速率测量共270,000条真实接收图像记录。
+
 \subsection{对混合恢复的启示}
 \label{subsec:implications_for_restoration}
 
