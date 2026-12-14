@@ -1,6 +1,6 @@
 # 最终恢复实验图表
 
-> 2026-12-12：当前论文统一使用320×240蛇形扫描的实测协议；旧顺序扫描衰减批次已从当前主仓库与论文移除。新衰减采集尚待完成。
+> 2026-12-14：统一320×240蛇形扫描；新增300 kSPS五档衰减与原五档速率共270,000条接收记录。U1十条件L=10融合29.549 dB、较匹配SFP +5.124 dB（场景CI [4.532,5.803]）；A1/U1密度均值已纠正，尚有缓存/元数据与共同目标审计待补。 [最新核查报告](../../../docs/evaluation/Attenuation_Unified_Results_20261214.md)
 
 上游固定版本 [analog](https://github.com/RBzhang/hybrid_compansation/tree/b9fa785ef6feea3d94fdb65adf58bebc929ead7d/runs/paper_figures_final_20261210)。原PDF复制时逐个核对Git blob SHA。主实验另用PGFPlots同数据重绘以区分SFP-12k/24k，旧PDF保留。图表数据见 [最终证据报告](../../../docs/evaluation/Final_Experiment_Results_20261210.md)。
 
@@ -26,3 +26,8 @@
 | system_reference_only.pdf | [F-S4](https://github.com/RBzhang/hybrid_compansation/tree/0d78900a454c160ac572b485e65228d3b69e641d/runs/system_baselines_20261211) | 补充仅参考低成本生成 |
 
 保留PDF复制时Git blob SHA一致。主实验F-S3沿用原四列图及裁剪，重标注PDF留在上游，不重复加入高大通栏图。完整视频和模拟目标分开；GT不设有限PSNR。未重新编译。
+
+## 2026-12-14 十条件统一模型
+
+- `attenuation_u1_psnr.pdf`：U1 L10五档衰减恢复图，正文引用。
+- `attenuation_u1_gates.pdf`、`attenuation_u1_fullvideo.pdf`：L10联合达标率、完整视频归档。均来自固定上游 ec10256，未重绘。

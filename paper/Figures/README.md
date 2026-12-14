@@ -1,6 +1,6 @@
 # 论文图表目录
 
-> 2026-12-12：当前论文统一使用320×240蛇形扫描的实测协议；旧顺序扫描衰减批次已从当前主仓库与论文移除。新衰减采集尚待完成。
+> 2026-12-14：统一320×240蛇形扫描；新增300 kSPS五档衰减与原五档速率共270,000条接收记录。U1十条件L=10融合29.549 dB、较匹配SFP +5.124 dB（场景CI [4.532,5.803]）；A1/U1密度均值已纠正，尚有缓存/元数据与共同目标审计待补。 [最新核查报告](../../docs/evaluation/Attenuation_Unified_Results_20261214.md)
 
 > **2026-12-10 第三轮整合（当前）**：[最终实验结果与证据索引](../../docs/evaluation/Final_Experiment_Results_20261210.md)。以下旧版本描述保留为历史记录；冲突时以最终报告及最新论文为准。
 
@@ -55,3 +55,5 @@
 `key_quality_sweep.tex`：依据 [L=5](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop5.json) 和 [L=10](https://github.com/RBzhang/hybrid_compansation/blob/e5b6379a270f35a263eb4a776ecef030b9646bd0/runs/key_robustness_gop10.json) 五档均值计算相对同一子集 clean 的损失；只改独立已预对齐 数字参考 槽。未验证实际数字包错误。
 
 2026-12-07：`key_quality_sweep.tex` 替换为同种子 Base/DA 四曲线，来源 6e768c62b04a28d3b21e68b418b5decbf845c1cc 的四个 key_robustness_gop{5,10}_{base,deg}.json；图中损失相对各自 clean，表中增益为同条件 DA−Base。原无种子数据保留在历史提交与报告。
+
+新增 `measured/attenuation_raw_quality.pdf`、`measured/attenuation_flat_iq.pdf` 与 `final/attenuation_u1_*.pdf`，均为固定上游PDF快照，详见最新核查报告。
