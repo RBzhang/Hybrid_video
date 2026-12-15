@@ -1,0 +1,176 @@
+{
+  "source_commit": "f9e626bba2b571a8ab8f7304c2ef66b249888e0f",
+  "source_repository": "RBzhang/hybrid_compansation",
+  "verified_base": "7d2cd0257f80087cb02f2cd6fcb06b895abf4d30",
+  "files": [
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/README.md",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/README.md",
+      "sha": "3416ff4287f599206ea2908834c07fb048d7403e",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/audit/builder_tests.txt",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/audit/builder_tests.txt",
+      "sha": "8a45747c4094ec92a07ea580983a11e16fea17f3",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/audit/provenance_reconciliation.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/audit/provenance_reconciliation.json",
+      "sha": "e529e0a7e01a1224dfec8376bbe11311da1f87be",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/audit/regression.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/audit/regression.json",
+      "sha": "7f6a9c76488aa068d3ef58337c99f43b020bd48d",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/audit/report_numbers.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/audit/report_numbers.json",
+      "sha": "356b73eb89b2282985b2df545d11855b4e7b735c",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/audit/slot_audit_summary.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/audit/slot_audit_summary.json",
+      "sha": "4cb3a3d901684c7b2c9068f298be18c23785b2fb",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/audit/source_ablation_manifest.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/audit/source_ablation_manifest.json",
+      "sha": "b76443199f1d73b825c4b56116dc4f0830517bb3",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/configs/commands.md",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/configs/commands.md",
+      "sha": "956a5765f6d4dccefa96913acfd67b32c9508523",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/a1_sfpfix_l20.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/a1_sfpfix_l20.json",
+      "sha": "0e7f0a32fe5043a492f5583d98f3b448b488acf4",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/a1_sfpfix_l5.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/a1_sfpfix_l5.json",
+      "sha": "b45ba1ef4b94ff07c44a53c92bf44b9e2f836ebf",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/alignment_by_distance.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/alignment_by_distance.csv",
+      "sha": "06a2ebf835331ebfa291e1317463505cce50488d",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/d1_specialist_paired_ci.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/d1_specialist_paired_ci.csv",
+      "sha": "a479c2ceb0a7c229369c573cf7bfecd24aeb6f97",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/error_structure.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/error_structure.csv",
+      "sha": "5c2c237b4a7e432567c38111b25f18a79c47b696",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/error_structure_ci.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/error_structure_ci.csv",
+      "sha": "c7869501a1f08baec692525d1d2cfee453ce81bd",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/heldout_vs_a1_paired_ci.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/heldout_vs_a1_paired_ci.csv",
+      "sha": "8c43e73118f93ec6bf3eab6255f26a08cae0f82f",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/r0_sfpfix_l10.json",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/r0_sfpfix_l10.json",
+      "sha": "7af31c98607ae58a6adbe297baf739b1564966c5",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/retransmission_sensitivity_models_paired.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/retransmission_sensitivity_models_paired.csv",
+      "sha": "07bd42f7be72feb76d8b6888a6b2173be777079d",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/source_ablation.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/source_ablation.csv",
+      "sha": "13b23fe3e6572c8c8f75f50f911bcdcbcaffd5de",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/source_ablation_paired_ci.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/source_ablation_paired_ci.csv",
+      "sha": "0885bbe71b9bdbd34058d38760776c4e7e762e51",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/u1_common_targets.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/u1_common_targets.csv",
+      "sha": "91ede31f35e6405db9b5337a3237993d05215aaf",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/u1_density_paired_ci.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/u1_density_paired_ci.csv",
+      "sha": "c7dee62d493e923ed1f4ae43af0fff264ed9d60b",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/u1_full_video.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/u1_full_video.csv",
+      "sha": "065d6747c7b3e4340264fe270aae8cabd81fe3bb",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/u1_per_condition.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/u1_per_condition.csv",
+      "sha": "a3b46f8f8e5dc9dfd05fc5419d68decb2ce6ddba",
+      "match": true
+    },
+    {
+      "path": "docs/evaluation/data/attenuation_revision_20261214/metrics/u1_per_scene.csv",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/metrics/u1_per_scene.csv",
+      "sha": "cc4aee1ea52f2fa303c8bee5b8e004d269f6aee2",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/F-REV1_u1_density.pdf",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/figures/F-REV1_u1_density.pdf",
+      "sha": "11e5abb7d82001a9e340a797e22319d08e8b0fda",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/F-REV2_source_ablation.pdf",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/figures/F-REV2_source_ablation.pdf",
+      "sha": "79d618fd18a371f6c511d667ce9ffca5f78a90e5",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/D3_aligned_key_psnr_by_distance.pdf",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/figures/D3_aligned_key_psnr_by_distance.pdf",
+      "sha": "59669105de7c624f208e8101531b31277f5dff5f",
+      "match": true
+    },
+    {
+      "path": "paper/Figures/final/F-AT5_qualitative_low_gain.pdf",
+      "source": "runs/attenuation_300ksps_20261213/revision_20261214/figures/F-AT5_qualitative_low_gain.pdf",
+      "sha": "abe85b6698135bcfa9e47c1fbe81b1a96a22829f",
+      "match": true
+    }
+  ],
+  "note": "Exact upstream copies; corrected interpretation in U1_System_Evaluation_20261215.md. New overall and factor plots are generated TeX from these CSVs, not upstream PDF copies."
+}
