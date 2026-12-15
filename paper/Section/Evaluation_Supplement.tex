@@ -113,3 +113,46 @@ $A$ (dB)&$L=5$&$L=10$&$L=20$&$L=5$&$L=10$&$L=20$\\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\begin{table*}[!tb]
+\centering
+\caption{历史R0五档速率结构对照（$L=5$）（每档2160帧，无损参考；PSNR单位dB，SSIM及$Q_{25}$为\praf{}）。}
+\label{tab:analog_v3_rates}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+kSPS & 原始 & SFP-12k & SFP-24k & Gated-Fusion & \praf{} & SSIM & $Q_{25}$\\
+\midrule
+100 & 23.78 & 27.03 & 27.49 & 30.49 & \textbf{33.54} & .954 & 98.6\%\\
+200 & 21.64 & 24.74 & 25.00 & 28.97 & \textbf{31.70} & .933 & 86.8\%\\
+300 & 20.61 & 23.61 & 23.80 & 28.07 & \textbf{30.42} & .916 & 73.7\%\\
+400 & 19.91 & 22.78 & 22.94 & 27.06 & \textbf{29.28} & .898 & 57.0\%\\
+500 & 19.42 & 22.24 & 22.36 & 26.16 & \textbf{28.33} & .880 & 40.7\%\\
+\midrule
+均值 & 21.07 & 24.08 & 24.32 & 28.15 & \textbf{30.65} & .916 & 71.4\%\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[!tbp]
+\centering
+\caption{U1十条件三种参考比例的完整非参考目标集PSNR（dB），固定权重，各$L$使用各自目标集合。}
+\label{tab:u1_all_density}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+条件 & $L=5$ & $L=10$ & $L=20$\\
+\midrule
+100 kSPS&33.418&32.154&31.012\\
+200 kSPS&31.739&30.319&28.988\\
+300 kSPS&30.497&29.096&27.751\\
+400 kSPS&29.296&27.965&26.666\\
+500 kSPS&28.304&27.090&25.862\\
+0 dB&32.509&30.961&29.520\\
+60 dB&32.495&30.946&29.502\\
+70 dB&32.215&30.679&29.246\\
+80 dB&30.920&29.475&28.097\\
+90 dB&27.908&26.808&25.692\\
+\bottomrule
+\end{tabular}
+\end{table*}

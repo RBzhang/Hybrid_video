@@ -1,0 +1,39 @@
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,xtick={100,200,300,400,500},xmin=85,xmax=515,xlabel={Pixel rate (kSPS)},ylabel={PSNR (dB)},title={(a) PSNR},title style={font=\scriptsize},tick label style={font=\scriptsize},ymin=17,ymax=34,legend style={font=\tiny,at={(.02,.98)},anchor=north west,fill=white,draw=none}]
+\addplot[color=rawgray,mark=square*,line width=.7pt] coordinates {(100,23.7743) (200,21.6406) (300,20.6086) (400,19.9067) (500,19.4157)};
+\addlegendentry{RAW}
+\addplot[color=analoggreen,mark=triangle*,line width=.7pt] coordinates {(100,27.1789) (200,24.8926) (300,23.7693) (400,22.9251) (500,22.3713)};
+\addlegendentry{SFP}
+\addplot[color=methodviolet,mark=*,line width=.7pt] coordinates {(100,32.1544) (200,30.3188) (300,29.0958) (400,27.9653) (500,27.0899)};
+\addlegendentry{PRAF}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,xtick={100,200,300,400,500},xmin=85,xmax=515,xlabel={Pixel rate (kSPS)},ylabel={SSIM},title={(b) SSIM},title style={font=\scriptsize},tick label style={font=\scriptsize},ymin=.25,ymax=1]
+\addplot[color=rawgray,mark=square*,line width=.7pt] coordinates {(100,0.6630) (200,0.5453) (300,0.4869) (400,0.4470) (500,0.4250)};
+\addplot[color=analoggreen,mark=triangle*,line width=.7pt] coordinates {(100,0.8328) (200,0.7394) (300,0.6801) (400,0.6346) (500,0.6033)};
+\addplot[color=methodviolet,mark=*,line width=.7pt] coordinates {(100,0.9369) (200,0.9100) (300,0.8875) (400,0.8638) (500,0.8430)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,xtick={0,60,70,80,90},xmin=-5,xmax=95,xlabel={Attenuation (dB)},ylabel={PSNR (dB)},title={(c) PSNR},title style={font=\scriptsize},tick label style={font=\scriptsize},ymin=17,ymax=34]
+\addplot[color=rawgray,mark=square*,line width=.7pt] coordinates {(0,21.3087) (60,21.3072) (70,21.2708) (80,20.8764) (90,18.2703)};
+\addplot[color=analoggreen,mark=triangle*,line width=.7pt] coordinates {(0,25.8613) (60,25.7993) (70,25.4275) (80,24.1438) (90,21.8829)};
+\addplot[color=methodviolet,mark=*,line width=.7pt] coordinates {(0,30.9606) (60,30.9462) (70,30.6792) (80,29.4748) (90,26.8076)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,xtick={0,60,70,80,90},xmin=-5,xmax=95,xlabel={Attenuation (dB)},ylabel={SSIM},title={(d) SSIM},title style={font=\scriptsize},tick label style={font=\scriptsize},ymin=.25,ymax=1]
+\addplot[color=rawgray,mark=square*,line width=.7pt] coordinates {(0,0.5922) (60,0.5915) (70,0.5831) (80,0.5183) (90,0.3104)};
+\addplot[color=analoggreen,mark=triangle*,line width=.7pt] coordinates {(0,0.7927) (60,0.7894) (70,0.7699) (80,0.7006) (90,0.5779)};
+\addplot[color=methodviolet,mark=*,line width=.7pt] coordinates {(0,0.9256) (60,0.9250) (70,0.9199) (80,0.8957) (90,0.8297)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}

@@ -1,0 +1,39 @@
+% U1 L10 full-video metrics; source: docs/evaluation/data/attenuation_revision_20261214/metrics/u1_full_video.csv
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,ybar,bar width=7pt,bar shift=0pt,xmin=.5,xmax=4.5,xtick={1,2,3,4},xticklabels={Raw,SFP,Hyb.,GT},tick label style={font=\scriptsize},ymin=0,ymax=35,ylabel={dB},title={(a) Pooled PSNR},title style={font=\scriptsize}]
+\addplot[fill=rawgray,draw=none] coordinates {(1,20.3471)};
+\addplot[fill=analoggreen,draw=none] coordinates {(2,23.7772)};
+\addplot[fill=methodviolet,draw=none] coordinates {(3,28.7878)};
+\node[font=\footnotesize,text=keyblue] at (axis cs:4,31) {$\infty$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,ybar,bar width=7pt,bar shift=0pt,xmin=.5,xmax=4.5,xtick={1,2,3,4},xticklabels={Raw,SFP,Hyb.,GT},tick label style={font=\scriptsize},ymin=0,ymax=1.05,title={(b) SSIM},title style={font=\scriptsize}]
+\addplot[fill=rawgray,draw=none] coordinates {(1,.5162726)};
+\addplot[fill=analoggreen,draw=none] coordinates {(2,.7121181)};
+\addplot[fill=methodviolet,draw=none] coordinates {(3,.9043375)};
+\addplot[fill=keyblue,draw=none] coordinates {(4,1)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,ybar,bar width=5pt,xmin=.5,xmax=4.5,xtick={1,2,3,4},xticklabels={Raw,SFP,Hyb.,GT},tick label style={font=\scriptsize},ymin=0,ymax=112,ylabel={\%},title={(c) Quality gates},title style={font=\scriptsize},legend style={font=\tiny,at={(.02,.98)},anchor=north west,fill=white,draw=none}]
+\addplot[fill=methodviolet!75,draw=none] coordinates {(1,0)(2,.07778)(3,60.2778)(4,100)};
+\addlegendentry{$Q_{25}$}
+\addplot[fill=keyblue!60,draw=none] coordinates {(1,0)(2,0)(3,25.6037)(4,100)};
+\addlegendentry{$Q_{30}$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.245\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[paperaxis,width=\linewidth,height=3.75cm,ybar,bar width=7pt,bar shift=0pt,xmin=.5,xmax=4.5,xtick={1,2,3,4},xticklabels={Raw,SFP,Hyb.,GT},tick label style={font=\scriptsize},ymin=0,ymax=105,ylabel={\% of full digital},title={(d) Digital payload},title style={font=\scriptsize}]
+\addplot[fill=methodviolet,draw=none] coordinates {(3,10)};
+\addplot[fill=keyblue,draw=none] coordinates {(4,100)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
